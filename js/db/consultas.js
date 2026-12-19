@@ -1,0 +1,348 @@
+/* js/db/consultas.js — consultas nomeadas BFCO.q.* (MD §4; PLANO §1.5).
+   Toda tela usa estas funções quando o número aparece em mais de uma tela: o mesmo valor em todo lugar.
+   Agregados de rede (indicadores_*, contas_responsaveis, academy_indicadores) nunca são recalculados de linhas parciais;
+   só a frequência da rede é calculada (ponderada por estudantes), nunca escrita. */
+(function (BFCO) {
+  'use strict';
+  var db = BFCO.db, D = BFCO.datas;
+  var q = BFCO.q;
+
+  function soma(lista, campo) { return lista.reduce(function (s, l) { return s + (Number(l[campo]) || 0); }, 0); }
+  function arred(n, casas) { var f = Math.pow(10, casas === undefined ? 1 : casas); return Math.round(n * f) / f; }
+  function porId(lista, pk) { var m = {}; lista.forEach(function (l) { m[l[pk || 'id']] = l; }); return m; }
+
+  /* ---------- Rede e escola ---------- */
+  q.totaisRede = function () {
+    var ind = db.select('indicadores_escola'), contas = db.select('contas_responsaveis');
+    var estudantes = soma(ind, 'estudantes');
+    var ponderada = estudantes ? ind.reduce(function (s, l) { return s + l.frequencia_periodo * l.estudantes; }, 0) / estudantes : 0;
+    var vinculadas = soma(contas, 'vinculadas'), acessaram = soma(contas, 'acessaram_periodo');
+    return {
+      escolas: db.count('escolas'), estudantes: estudantes, turmas: soma(ind, 'turmas'), professores: soma(ind, 'professores'),
+      capacidade: soma(ind, 'capacidade'), contasVinculadas: vinculadas, contasAcessaram: acessaram,
+      adesaoPct: vinculadas ? arred(100 * acessaram / vinculadas, 1) : 0,
+      frequenciaPonderada: arred(ponderada, 1)
+    };
+  };
+  q.escola = function (escolaId) { return db.get('escolas', escolaId); };
+  q.escolas = function () { return db.select('escolas', null, { ordenar: 'nome_curto' }); };
+  q.indicadoresEscola = function (escolaId) {
+    var ind = db.get('indicadores_escola', escolaId);
+    if (!ind) { return null; }
+    var pend = {};
+    db.select('pendencias_escola', { escola_id: escolaId }).forEach(function (p) { pend[p.tipo] = p.quantidade; });
+    if (escolaId === 'hz') { pend.diarios = q.diariosPendentes(escolaId, D.HOJE).length; }
+    var escola = db.get('escolas', escolaId);
+    return Object.assign({}, ind, {
+      escola: escola, turnos: escola ? escola.turnos.length : 0, ocupacaoPct: ind.capacidade ? arred(100 * ind.estudantes / ind.capacidade, 1) : 0,
+      pendencias: pend, contas: db.get('contas_responsaveis', escolaId)
+    });
+  };
+  q.indicadoresMensais = function (escolaId) {
+    return db.select('indicadores_escola_mensal', escolaId ? { escola_id: escolaId } : null, { ordenar: 'mes' });
+  };
+  q.estudantesPorEtapa = function (escolaId) { return db.select('estudantes_por_etapa', escolaId ? { escola_id: escolaId } : null); };
+  // Turmas com aula de hoje cujo diário ainda não foi salvo (Horizonte: calculado de aulas)
+  q.diariosPendentes = function (escolaId, data) {
+    var turmas = {}, lista = [];
+    db.select('aulas', { data: data || D.HOJE, diario_situacao: 'pendente' }).forEach(function (a) {
+      var t = db.get('turmas', a.turma_id);
+      if (!t || t.escola_id !== escolaId || turmas[t.id]) { return; }
+      turmas[t.id] = true;
+      lista.push(t);
+    });
+    return lista;
+  };
+
+  /* ---------- Pessoas ---------- */
+  q.usuarioDemo = function (perfil, persona) {
+    var lista = db.select('usuarios_demo', { perfil: perfil });
+    if (perfil === 'estudante' && persona) {
+      for (var i = 0; i < lista.length; i++) { if (lista[i].ref_id === persona) { return lista[i]; } }
+    }
+    return lista[0] || null;
+  };
+  q.usuarioDemoAtual = function () {
+    var st = BFCO.store, perfil = st.get('perfil');
+    if (!perfil) { return null; }
+    return q.usuarioDemo(perfil, perfil === 'estudante' ? st.get('personaEstudante') : null);
+  };
+  q.estudante = function (estudanteId) { return db.get('estudantes', estudanteId); };
+  q.matriculaAtiva = function (estudanteId) { return db.um('matriculas', { estudante_id: estudanteId, situacao: 'ativa' }); };
+  q.turmaDoEstudante = function (estudanteId) {
+    var m = q.matriculaAtiva(estudanteId);
+    return m ? db.get('turmas', m.turma_id) : null;
+  };
+  q.turma = function (turmaId) {
+    var t = db.get('turmas', turmaId);
+    if (!t) { return null; }
+    return Object.assign({}, t, { escola: db.get('escolas', t.escola_id), serie: db.get('series', t.serie_id), sala: db.get('salas', t.sala_id), regente: db.get('profissionais', t.regente_id), estudantes: db.count('matriculas', { turma_id: turmaId, situacao: 'ativa' }) });
+  };
+  q.turmasDaEscola = function (escolaId) {
+    return db.select('turmas', { escola_id: escolaId }).map(function (t) { return q.turma(t.id); })
+      .sort(function (a, b) { return (a.serie.ordem - b.serie.ordem) || (a.nome < b.nome ? -1 : 1); });
+  };
+  q.estudantesDaTurma = function (turmaId) {
+    return db.select('matriculas', { turma_id: turmaId, situacao: 'ativa' })
+      .map(function (m) { return db.get('estudantes', m.estudante_id); })
+      .filter(Boolean)
+      .sort(function (a, b) { return a.nome < b.nome ? -1 : (a.nome > b.nome ? 1 : 0); });
+  };
+  q.turmasDoProfessor = function (profissionalId) {
+    var vistos = {}, lista = [];
+    db.select('turma_disciplinas', { profissional_id: profissionalId }).forEach(function (td) {
+      if (vistos[td.turma_id]) { vistos[td.turma_id].disciplinas.push(db.get('disciplinas', td.disciplina_id)); return; }
+      var t = q.turma(td.turma_id);
+      if (!t) { return; }
+      vistos[td.turma_id] = Object.assign(t, { disciplinas: [db.get('disciplinas', td.disciplina_id)] });
+      lista.push(vistos[td.turma_id]);
+    });
+    return lista.sort(function (a, b) { return a.nome < b.nome ? -1 : 1; });
+  };
+  q.disciplinasDaTurma = function (turmaId) {
+    return db.select('turma_disciplinas', { turma_id: turmaId }).map(function (td) {
+      return Object.assign({}, td, { disciplina: db.get('disciplinas', td.disciplina_id), profissional: db.get('profissionais', td.profissional_id) });
+    }).sort(function (a, b) { return a.disciplina.nome < b.disciplina.nome ? -1 : 1; });
+  };
+  // Estudantes vinculados a um responsável (só vínculos autorizados), com turma e escola
+  q.estudantesDaFamilia = function (responsavelId) {
+    return db.select('vinculos', { responsavel_id: responsavelId, autorizado: true }).map(function (v) {
+      var e = db.get('estudantes', v.estudante_id), tb = q.turmaDoEstudante(v.estudante_id), t = tb ? q.turma(tb.id) : null;
+      return Object.assign({}, e, { vinculo: v, turma: t, escola: t ? t.escola : null, pode_ver_academy: v.pode_ver_academy });
+    });
+  };
+  q.vinculoAutorizado = function (responsavelId, estudanteId) {
+    return !!db.um('vinculos', { responsavel_id: responsavelId, estudante_id: estudanteId, autorizado: true });
+  };
+  q.responsaveisDoEstudante = function (estudanteId) {
+    return db.select('vinculos', { estudante_id: estudanteId }).map(function (v) { return Object.assign({}, db.get('responsaveis', v.responsavel_id), { vinculo: v }); });
+  };
+  q.idadeEstudante = function (estudanteId) { var e = db.get('estudantes', estudanteId); return e ? D.idade(e.data_nascimento) : null; };
+  q.linhaAcademyDoEstudante = function (estudanteId) {
+    var idade = q.idadeEstudante(estudanteId);
+    if (idade === null) { return null; }
+    var linhas = db.select('academy_linhas', { oferta_escolar: true });
+    for (var i = 0; i < linhas.length; i++) { if (idade >= linhas[i].idade_min && idade <= linhas[i].idade_max) { return linhas[i]; } }
+    return null;
+  };
+
+  /* ---------- Frequência e diário ---------- */
+  function faixaPeriodo(periodoId) {
+    var p = periodoId ? db.get('periodos', periodoId) : db.get('periodos', D.periodoAtual().id);
+    return p ? { de: p.inicio, ate: p.fim, periodo: p } : { de: null, ate: null, periodo: null };
+  }
+  q.frequenciaEstudante = function (estudanteId, periodoId) {
+    var f = faixaPeriodo(periodoId);
+    var aulas = porId(db.select('aulas', function (a) { return D.entre(a.data, f.de, f.ate); }));
+    var c = { presencas: 0, ausencias: 0, justificadas: 0, total: 0 };
+    db.select('frequencias', { estudante_id: estudanteId }).forEach(function (fr) {
+      if (!aulas[fr.aula_id]) { return; }
+      c.total++;
+      if (fr.situacao === 'presente') { c.presencas++; } else if (fr.situacao === 'justificada') { c.justificadas++; } else { c.ausencias++; }
+    });
+    c.pct = c.total ? arred(100 * c.presencas / c.total, 1) : null;
+    c.semRegistros = c.total === 0;
+    c.periodo = f.periodo;
+    return c;
+  };
+  q.frequenciaTurma = function (turmaId, periodoId) {
+    var f = faixaPeriodo(periodoId);
+    var aulas = porId(db.select('aulas', function (a) { return a.turma_id === turmaId && D.entre(a.data, f.de, f.ate); }));
+    var total = 0, presentes = 0;
+    db.select('frequencias', function (fr) { return !!aulas[fr.aula_id]; }).forEach(function (fr) { total++; if (fr.situacao === 'presente') { presentes++; } });
+    return { pct: total ? arred(100 * presentes / total, 1) : null, total: total, presentes: presentes, periodo: f.periodo };
+  };
+  // Aulas do dia e a chamada (ou a sugestão "presente" para salvar)
+  q.diarioDoDia = function (turmaId, data) {
+    data = data || D.HOJE;
+    var aulas = db.select('aulas', { turma_id: turmaId, data: data }, { ordenar: 'ordem' }).map(function (a) {
+      return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), profissional: db.get('profissionais', a.profissional_id) });
+    });
+    var estudantes = q.estudantesDaTurma(turmaId);
+    var registros = {};
+    aulas.forEach(function (a) { db.select('frequencias', { aula_id: a.id }).forEach(function (fr) { registros[fr.estudante_id] = fr; }); });
+    var salvo = aulas.length > 0 && aulas.every(function (a) { return a.diario_situacao === 'salvo'; });
+    var chamada = estudantes.map(function (e) {
+      var r = registros[e.id];
+      return { estudante: e, situacao: r ? r.situacao : 'presente', sugerido: !r, justificativa_id: r ? r.justificativa_id : null };
+    });
+    return { data: data, turma: q.turma(turmaId), aulas: aulas, chamada: chamada, salvo: salvo, pendente: aulas.length > 0 && !salvo };
+  };
+
+  /* ---------- Agenda ---------- */
+  function itemEvento(e) {
+    return { id: e.id, origem: 'evento', tipo: e.tipo, titulo: e.titulo, descricao: e.descricao, inicio: e.inicio, fim: e.fim, local: e.local, publico: e.publico, escopo: e.escopo, turma_id: e.turma_id, escola_id: e.escola_id, atividade_id: e.atividade_id, evento: e };
+  }
+  function itemAtividade(a) {
+    var d = db.get('disciplinas', a.disciplina_id);
+    return { id: 'atv:' + a.id, origem: 'atividade', tipo: 'entrega', titulo: 'Entrega: ' + a.titulo, descricao: (d ? d.nome : '') + ' · ' + BFCO.textos.rotulo('tipoAtividade', a.tipo), inicio: a.prazo + 'T23:59', fim: null, local: null, publico: 'todos', escopo: 'turma', turma_id: a.turma_id, escola_id: null, atividade_id: a.id, atividade: a, disciplina: d };
+  }
+  q.agendaTurma = function (turmaId, de, ate) {
+    var turma = db.get('turmas', turmaId);
+    if (!turma) { return []; }
+    var itens = db.select('eventos', function (e) {
+      if (!D.entre(e.inicio, de, ate)) { return false; }
+      if (e.escopo === 'turma') { return e.turma_id === turmaId; }
+      if (e.escopo === 'escola') { return e.escola_id === turma.escola_id; }
+      return e.escopo === 'rede';
+    }).map(itemEvento);
+    var comEvento = {};
+    itens.forEach(function (i) { if (i.atividade_id) { comEvento[i.atividade_id] = true; } });
+    db.select('atividades', function (a) { return a.turma_id === turmaId && a.situacao === 'publicada' && a.prazo && !comEvento[a.id] && D.entre(a.prazo, de, ate); })
+      .forEach(function (a) { itens.push(itemAtividade(a)); });
+    itens.forEach(function (i) { if (i.atividade_id && !i.atividade) { i.atividade = db.get('atividades', i.atividade_id); if (i.atividade) { i.disciplina = db.get('disciplinas', i.atividade.disciplina_id); } } });
+    return itens.sort(function (a, b) { return a.inicio < b.inicio ? -1 : (a.inicio > b.inicio ? 1 : 0); });
+  };
+  q.agendaFamilia = function (responsavelId, estudanteId, de, ate) {
+    if (!q.vinculoAutorizado(responsavelId, estudanteId)) { return []; }
+    var turma = q.turmaDoEstudante(estudanteId);
+    var itens = turma ? q.agendaTurma(turma.id, de, ate).filter(function (i) { return i.publico !== 'equipe' && !(i.origem === 'atividade' && i.atividade && !i.atividade.visivel_familia); }) : [];
+    db.select('reunioes', function (r) { return r.responsavel_id === responsavelId && (!r.estudante_id || r.estudante_id === estudanteId) && D.entre(r.inicio, de, ate) && r.situacao !== 'cancelada'; })
+      .forEach(function (r) {
+        var p = db.get('profissionais', r.profissional_id);
+        itens.push({ id: 'reu:' + r.id, origem: 'reuniao', tipo: 'reuniao', titulo: 'Reunião com ' + (p ? p.nome : 'a escola'), descricao: BFCO.textos.situacao('reuniao', r.situacao).rotulo, inicio: r.inicio, fim: null, local: null, publico: 'familias', escopo: 'escola', escola_id: r.escola_id, reuniao: r });
+      });
+    return itens.sort(function (a, b) { return a.inicio < b.inicio ? -1 : (a.inicio > b.inicio ? 1 : 0); });
+  };
+  q.agendaEscola = function (escolaId, de, ate) {
+    return db.select('eventos', function (e) { return D.entre(e.inicio, de, ate) && (e.escopo === 'rede' || e.escola_id === escolaId); }).map(itemEvento)
+      .sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; });
+  };
+
+  /* ---------- Atividades, boletim ---------- */
+  q.atividadesEstudante = function (estudanteId) {
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (!turma) { return []; }
+    return db.select('atividades', { turma_id: turma.id, situacao: 'publicada', visivel_estudante: true }, { ordenar: 'prazo' }).map(function (a) {
+      var ent = db.um('entregas', { atividade_id: a.id, estudante_id: estudanteId });
+      return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), profissional: db.get('profissionais', a.profissional_id), entrega: ent, situacaoEntrega: ent ? ent.situacao : 'pendente' });
+    });
+  };
+  q.atividadesTurma = function (turmaId) {
+    return db.select('atividades', { turma_id: turmaId }, { ordenar: ['-publicada_em', '-prazo'] }).map(function (a) {
+      var ents = db.select('entregas', { atividade_id: a.id });
+      var c = { total: ents.length, entregue: 0, pendente: 0, em_revisao: 0, devolvida: 0, atrasada: 0 };
+      ents.forEach(function (e) { c[e.situacao] = (c[e.situacao] || 0) + 1; });
+      return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), entregas: c });
+    });
+  };
+  q.boletim = function (estudanteId) {
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (!turma) { return { disciplinas: [], periodos: [] }; }
+    var periodos = db.select('periodos', null, { ordenar: 'ordem' });
+    var avals = porId(db.select('avaliacoes', { turma_id: turma.id, publicada_familia: true }));
+    var acum = {};
+    db.select('notas', { estudante_id: estudanteId }).forEach(function (n) {
+      var av = avals[n.avaliacao_id];
+      if (!av) { return; }
+      var k = av.disciplina_id;
+      acum[k] = acum[k] || {};
+      acum[k][av.periodo_id] = acum[k][av.periodo_id] || { soma: 0, peso: 0, notas: [] };
+      acum[k][av.periodo_id].soma += n.valor * (av.peso || 1);
+      acum[k][av.periodo_id].peso += (av.peso || 1);
+      acum[k][av.periodo_id].notas.push(Object.assign({}, n, { avaliacao: av }));
+    });
+    var disciplinas = Object.keys(acum).map(function (k) {
+      var porPeriodo = {};
+      periodos.forEach(function (p) { var a = acum[k][p.id]; porPeriodo[p.id] = a ? arred(a.soma / a.peso, 1) : null; });
+      return { disciplina: db.get('disciplinas', k), porPeriodo: porPeriodo, detalhe: acum[k] };
+    }).sort(function (a, b) { return a.disciplina.nome < b.disciplina.nome ? -1 : 1; });
+    return { disciplinas: disciplinas, periodos: periodos, frequencia: q.frequenciaEstudante(estudanteId) };
+  };
+
+  /* ---------- Notificações ---------- */
+  q.notificacoes = function (usuarioDemoId) {
+    var ud = db.get('usuarios_demo', usuarioDemoId);
+    if (!ud) { return { lista: [], naoLidas: 0 }; }
+    var tipoRef = { profissionais: 'profissional', responsaveis: 'responsavel', estudantes: 'estudante' }[ud.ref_tabela];
+    var lista = db.select('notificacoes', function (n) {
+      return (n.destinatario_tipo === 'usuario_demo' && n.destinatario_id === ud.id) || (n.destinatario_tipo === tipoRef && n.destinatario_id === ud.ref_id);
+    }, { ordenar: '-criada_em' });
+    return { lista: lista, naoLidas: lista.filter(function (n) { return !n.lida; }).length, usuario: ud };
+  };
+
+  /* ---------- Merenda ---------- */
+  q.cardapioSemana = function (escolaId, dataRef) {
+    return D.diasDaSemana(dataRef || D.HOJE).map(function (data) {
+      var linhas = db.select('cardapios', { escola_id: escolaId, data: data }, { ordenar: 'refeicao' });
+      var sit = linhas.length ? linhas[0].situacao : (D.diaLetivo(data) ? 'planejado' : 'sem_aula');
+      return { data: data, letivo: D.diaLetivo(data), feriado: D.feriado(data), situacao: sit, refeicoes: linhas, hoje: data === D.HOJE };
+    });
+  };
+
+  /* ---------- Academy ---------- */
+  q.aulasDoCurso = function (cursoId) {
+    var modulos = db.select('academy_modulos', { curso_id: cursoId }, { ordenar: 'ordem' });
+    var aulas = [];
+    modulos.forEach(function (m) { db.select('academy_aulas', { modulo_id: m.id }, { ordenar: 'ordem' }).forEach(function (a) { aulas.push(Object.assign({}, a, { modulo: m })); }); });
+    return { modulos: modulos, aulas: aulas };
+  };
+  q.progressoCurso = function (matriculaId) {
+    var m = db.get('academy_matriculas', matriculaId);
+    if (!m) { return null; }
+    var curso = db.get('academy_cursos', m.curso_id);
+    var ac = q.aulasDoCurso(m.curso_id);
+    var feitas = {};
+    db.select('academy_progresso', { matricula_id: matriculaId }).forEach(function (p) { feitas[p.aula_id] = p; });
+    var concluidas = ac.aulas.filter(function (a) { return !!feitas[a.id]; }).length;
+    var total = ac.aulas.length;
+    var pct = total ? Math.round(100 * concluidas / total) : 0;
+    var proxima = null;
+    for (var i = 0; i < ac.aulas.length; i++) { if (!feitas[ac.aulas[i].id]) { proxima = ac.aulas[i]; break; } }
+    var porModulo = ac.modulos.map(function (mod) {
+      var as = ac.aulas.filter(function (a) { return a.modulo_id === mod.id; });
+      var c = as.filter(function (a) { return !!feitas[a.id]; }).length;
+      return { modulo: mod, total: as.length, concluidas: c, pct: as.length ? Math.round(100 * c / as.length) : 0 };
+    });
+    var concluido = total > 0 && concluidas === total;
+    var minutosFeitos = ac.aulas.filter(function (a) { return !!feitas[a.id]; }).reduce(function (s, a) { return s + (a.duracao_min || 0); }, 0);
+    return {
+      matricula: m, curso: curso, linha: curso ? db.get('academy_linhas', curso.linha_id) : null, total: total, concluidas: concluidas, pct: pct,
+      proxima: proxima, porModulo: porModulo, concluido: concluido, feitas: feitas, aulas: ac.aulas, modulos: ac.modulos, minutosFeitos: minutosFeitos,
+      situacao: concluido ? 'concluido' : (concluidas > 0 ? 'em_andamento' : 'nao_iniciado'),
+      certificado: db.um('academy_certificados', { matricula_id: matriculaId })
+    };
+  };
+  q.matriculasAcademy = function (estudanteId) {
+    return db.select('academy_matriculas', { estudante_id: estudanteId }, { ordenar: '-iniciada_em' }).map(function (m) { return q.progressoCurso(m.id); });
+  };
+  q.cursosDaLinha = function (linhaId) { return db.select('academy_cursos', linhaId ? { linha_id: linhaId } : null, { ordenar: 'titulo' }); };
+  // Ativos, conclusões e horas sempre separados; nunca somados entre si (CTX §13.2)
+  q.academyRede = function (filtros) {
+    filtros = filtros || {};
+    var linhas = db.select('academy_indicadores', function (l) {
+      return (!filtros.escolaId || l.escola_id === filtros.escolaId) && (!filtros.linhaId || l.linha_id === filtros.linhaId);
+    });
+    function agrupar(campo) {
+      var m = {};
+      linhas.forEach(function (l) { m[l[campo]] = m[l[campo]] || { chave: l[campo], estudantes_ativos: 0, conclusoes: 0, horas: 0 }; m[l[campo]].estudantes_ativos += l.estudantes_ativos; m[l[campo]].conclusoes += l.conclusoes; m[l[campo]].horas += l.horas; });
+      return Object.keys(m).map(function (k) { return m[k]; });
+    }
+    var totais = { estudantes_ativos: soma(linhas, 'estudantes_ativos'), conclusoes: soma(linhas, 'conclusoes'), horas: soma(linhas, 'horas') };
+    var rede = q.totaisRede();
+    totais.participacaoPct = rede.estudantes ? arred(100 * totais.estudantes_ativos / rede.estudantes, 1) : 0;
+    return { totais: totais, porLinha: agrupar('linha_id'), porEscola: agrupar('escola_id'), temas: db.select('academy_temas_uso', null, { ordenar: '-inscricoes' }) };
+  };
+
+  /* ---------- Operações, comunicação (apoio às telas) ---------- */
+  q.conversasDe = function (filtro) {
+    return db.select('conversas', filtro).map(function (c) {
+      var msgs = db.select('mensagens', { conversa_id: c.id }, { ordenar: 'enviada_em' });
+      return Object.assign({}, c, { mensagens: msgs, ultima: msgs[msgs.length - 1] || null, profissional: db.get('profissionais', c.profissional_id), responsavel: c.responsavel_id ? db.get('responsaveis', c.responsavel_id) : null, estudante: c.estudante_id ? db.get('estudantes', c.estudante_id) : null });
+    }).sort(function (a, b) { var ua = a.ultima ? a.ultima.enviada_em : '', ub = b.ultima ? b.ultima.enviada_em : ''; return ua < ub ? 1 : -1; });
+  };
+  q.comunicadosPara = function (opts) {
+    // opts: { escolaId, turmaId, publico: ['familias','todos'] }
+    return db.select('comunicados', function (c) {
+      if (c.agendado_para && c.agendado_para > D.AGORA) { return false; }
+      if (opts.publico && opts.publico.indexOf(c.publico) < 0) { return false; }
+      if (c.escopo === 'rede') { return true; }
+      if (c.escopo === 'escola') { return c.escola_id === opts.escolaId; }
+      return c.turma_id === opts.turmaId;
+    }, { ordenar: '-publicado_em' }).map(function (c) {
+      var leituras = db.select('leituras_comunicado', { comunicado_id: c.id });
+      return Object.assign({}, c, { leituras: leituras.length, confirmadas: leituras.filter(function (l) { return l.confirmado; }).length, autor: db.get('profissionais', c.autor_id) });
+    });
+  };
+  q.leituraDe = function (comunicadoId, responsavelId) { return db.um('leituras_comunicado', { comunicado_id: comunicadoId, responsavel_id: responsavelId }); };
+})(window.BFCO);

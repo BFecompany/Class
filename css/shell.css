@@ -1,3 +1,87 @@
-/* css/shell.css — casca do protótipo: faixa de demonstração, sidebar, topbar, shell mobile,
-   mockup de aparelho e apresentação. Preenchido a partir da etapa E1/E2 (PLANO §1.13, §1.14, §1.17).
+/* css/shell.css — casca do protótipo: faixa de demonstração, shell provisório (E1), camadas flutuantes e toast.
+   Sidebar, topbar, shell mobile, mockup de aparelho e apresentação chegam na E2/E8 (PLANO §1.13, §1.14, §1.17).
    Regra: só var(--…) dos tokens de design-system.css; nunca literal de cor, raio ou sombra. */
+
+/* ---------- Base da página ---------- */
+#app{min-height:calc(100vh - var(--demo-bar-h));}
+.pular-conteudo{position:absolute;top:calc(var(--demo-bar-h) + 8px);left:8px;z-index:var(--z-toast);height:36px;padding:0 14px;border-radius:var(--r);background:var(--brand-primary);color:var(--brand-primary-text);font-weight:600;font-size:13px;transform:translateY(-200%);opacity:0;}
+.pular-conteudo:focus-visible{transform:none;opacity:1;}
+.sem-js{max-width:720px;margin:48px auto;padding:var(--space-6);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);}
+
+/* ---------- Faixa de demonstração (PLANO §1.14): separada visualmente do produto ---------- */
+#faixa-demo{position:sticky;top:0;z-index:var(--z-menu);}
+.demo-bar{display:flex;align-items:center;gap:var(--space-3);height:var(--demo-bar-h);padding:0 var(--space-4);background:var(--surface-2);border-bottom:1px solid var(--border);}
+.demo-bar-selo{display:flex;align-items:center;min-width:0;}
+.demo-selo-curto{display:none;}
+.demo-bar-acoes{display:flex;align-items:center;gap:var(--space-1);margin-left:auto;min-width:0;}
+.demo-bar-compacto{display:none;margin-left:auto;}
+.demo-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-sm);color:var(--txt-2);font-size:12.5px;font-weight:500;white-space:nowrap;transition:background .12s,color .12s;}
+.demo-btn:hover{background:var(--mute-bg);color:var(--txt-1);}
+.demo-btn[aria-expanded="true"]{background:var(--acc-bg);color:var(--brand-primary);}
+.demo-btn .mat{font-size:17px;color:var(--txt-3);}
+.demo-btn:hover .mat,.demo-btn[aria-expanded="true"] .mat{color:inherit;}
+.demo-btn-seta{font-size:16px !important;margin-left:-4px;}
+.demo-btn-txt{overflow:hidden;text-overflow:ellipsis;max-width:34ch;}
+
+/* ---------- Shell provisório da E1 ---------- */
+.shell-prov{display:flex;flex-direction:column;min-height:calc(100vh - var(--demo-bar-h));}
+.shell-prov-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5);min-height:var(--topbar-h);padding:var(--space-2) var(--space-5);background:var(--surface);border-bottom:1px solid var(--border);}
+.shell-prov-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-left:auto;font-size:13px;color:var(--txt-2);}
+.shell-prov-persona{font-weight:600;color:var(--txt-1);}
+.shell-prov-ctx-txt{color:var(--txt-3);}
+.shell-prov-nav{display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-3) var(--space-5);background:var(--surface);border-bottom:1px solid var(--border-2);}
+.shell-prov-nav .filter-chip{text-decoration:none;}
+.shell-prov-nav .filter-chip .mat{font-size:16px;}
+.view-root{flex:1 1 auto;container-type:inline-size;width:100%;max-width:1280px;margin:0 auto;padding:var(--space-6) var(--space-5) 80px;}
+.view-root:focus-visible{outline:none;}
+.shell-prov-voltar{margin-bottom:var(--space-4);}
+.shell-prov-ft{padding:var(--space-3) var(--space-5);border-top:1px solid var(--border);background:var(--surface);}
+
+/* ---------- Estrutura comum de view ---------- */
+.view{display:flex;flex-direction:column;gap:var(--space-5);}
+.view-hd{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--space-3) var(--space-4);}
+.view-titulo{font-size:26px;}
+.view-titulo:focus{outline:none;}
+.view-titulo:focus-visible{outline:2px solid var(--brand-primary);outline-offset:4px;border-radius:var(--r-sm);}
+.view-sub{margin-top:var(--space-2);color:var(--txt-2);font-size:14px;max-width:72ch;line-height:1.55;}
+.grade-2{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 760px){.grade-2{grid-template-columns:1fr 1fr;}}
+.lista-simples{list-style:none;display:flex;flex-direction:column;gap:var(--space-2);}
+.ag-item{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--border-2);font-size:13px;}
+.ag-item:last-child{border-bottom:0;}
+.ag-quando{font-family:var(--mono);font-size:12px;color:var(--txt-3);min-width:9ch;}
+.ag-titulo{flex:1 1 16ch;color:var(--txt-1);}
+.trk-compacto{width:96px;}
+
+/* ---------- Camadas flutuantes (popover sem véu) e toast ---------- */
+.camada-livre{position:fixed;inset:0;pointer-events:none;z-index:var(--z-menu);}
+.camada-livre > *{pointer-events:auto;}
+.pop-flutuante{position:fixed;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;}
+.pop-txt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;}
+.pop-rotulo{line-height:1.3;}
+.pop-desc{font-size:11.5px;color:var(--txt-3);line-height:1.3;}
+.pop-item.is-ativo{background:var(--acc-bg);color:var(--brand-primary);}
+.pop-item.is-ativo .mat{color:var(--brand-primary);}
+.pop-check{margin-left:auto;}
+.pop-item:disabled{color:var(--txt-4);cursor:not-allowed;}
+.toast-txt{flex:1 1 auto;}
+.toast-fechar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r-sm);color:var(--brand-sidebar-font);margin-right:-6px;}
+.toast-fechar:hover{background:var(--sb-hover);}
+.toast-fechar .mat{font-size:16px;}
+.toast-fechar:focus-visible,.toast-acao:focus-visible{outline:2px solid var(--brand-sidebar-font);outline-offset:2px;}
+
+/* ---------- Telas estreitas (< 600px): faixa compacta, shell sem moldura ---------- */
+@media (max-width: 599px){
+  .demo-bar{padding:0 var(--space-3);gap:var(--space-2);}
+  .demo-selo-longo{display:none;}
+  .demo-selo-curto{display:inline-flex;}
+  .demo-bar-acoes{display:none;}
+  .demo-bar-compacto{display:flex;}
+  .shell-prov-hd{padding:var(--space-2) var(--space-3);gap:var(--space-2) var(--space-3);}
+  .shell-prov-ctx{margin-left:0;width:100%;}
+  .shell-prov-nav{padding:var(--space-2) var(--space-3);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+  .shell-prov-nav .filter-chip{flex-shrink:0;min-height:44px;}
+  .view-root{padding:var(--space-4) var(--space-3) 72px;}
+  .view-titulo{font-size:22px;}
+  .pular-conteudo{left:var(--space-3);}
+}

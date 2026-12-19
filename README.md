@@ -14,10 +14,12 @@ Tudo o que a página precisa está no repositório: fontes (`assets/fonts`), íc
 | Etapa | Conteúdo | Situação |
 |---|---|---|
 | E0 | Fundação visual: tokens, classes da fundação, fontes locais, marca, `escape.js`, `dom.js`, `conferir.sh`, vitrine em `index.html` | feita |
-| E1 | Dados em memória, estado, roteador, faixa de demonstração | próxima |
+| E1 | Dados em memória (tabelas normalizadas, seed determinístico), estado, roteador por hash, faixa de demonstração, escolha de perfil, Reiniciar, páginas provisórias | feita |
 | E2–E10 | Shells, perfis, Academy, apresentação, revisão | pendentes |
 
-Enquanto a E1 não chega, `index.html` mostra a **vitrine da fundação**: cada token e cada classe do design system, com as fontes e os ícones carregados localmente.
+`index.html` abre em `#/apresentacao/1` (moldura provisória da apresentação). **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar.
+
+Modo de desenvolvimento: abra `index.html?dev=1` e vá a `#/_vitrine` para ver a **verificação do dataset** (somas do contexto, integridade referencial, separação Academy × currículo, determinismo) e a vitrine da fundação. No console: `BFCO.db.verificar()`, `BFCO.db.select('atividades', { turma_id: 'hz-5a' })`, `BFCO.q.totaisRede()`, `BFCO.db.reset()`.
 
 ## Estrutura
 
@@ -27,8 +29,8 @@ assets/fonts/              woff2 + licenças (ORIGEM.md diz de onde veio cada ar
 assets/brand/              arquivos oficiais da marca (não editar)
 css/fonts.css              @font-face locais com fallback de sistema
 css/design-system.css      :root com todos os tokens + classes da fundação (único lugar com literal de cor)
-css/shell.css              casca (faixa de demonstração, sidebar, topbar, mobile) — a partir da E1/E2
-css/telas.css              layout por tela — a partir da E3
+css/shell.css              casca: faixa de demonstração e shell provisório (sidebar, topbar e mobile na E2)
+css/telas.css              layout por tela (comuns e vitrine; perfis a partir da E3)
 js/core/ns.js              window.BFCO (namespace; scripts clássicos, sem ES modules)
 js/core/escape.js          escapeHtml, safeHref
 js/core/dom.js             h(), html`` com escape automático, limpar(), focoSeguro()

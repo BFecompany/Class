@@ -1,0 +1,77 @@
+/* js/core/store.js — estado de interface, separado dos dados (PLANO §1.6).
+   Em memória; só a preferência de sidebar fixada vai ao localStorage ('bfco_sidebar_pinned_v1', DS §5.6.1 i).
+   store.set emite 'store:mudou'; store.reset volta aos padrões (exceto sidebar fixada). */
+(function (BFCO) {
+  'use strict';
+  var CHAVE_SIDEBAR = 'bfco_sidebar_pinned_v1';
+
+  var PADROES = {
+    perfil: null,                    // secretaria · gestao · professor · familia · estudante (null = ainda não escolhido)
+    escolaId: 'hz',                  // contexto da Gestão escolar
+    turmaId: 'hz-5a',                // turma do Professor
+    estudanteFamiliaId: 'est-001',   // estudante selecionado pela Família
+    personaEstudante: 'est-001',     // est-001 (Kids) · est-em-01 (Future)
+    layoutMobile: 'celular',         // celular · web
+    marca: 'bfco',                   // bfco · rede
+    passoApresentacao: 1             // 1–13
+  };
+  var VALORES = {
+    perfil: [null, 'secretaria', 'gestao', 'professor', 'familia', 'estudante'],
+    layoutMobile: ['celular', 'web'],
+    marca: ['bfco', 'rede'],
+    personaEstudante: ['est-001', 'est-em-01'],
+    estudanteFamiliaId: ['est-001', 'est-em-01']
+  };
+
+  var estado = {};
+  var sidebarFixada = false;
+
+  function lerSidebar() {
+    try { return window.localStorage.getItem(CHAVE_SIDEBAR) === '1'; } catch (e) { return false; }
+  }
+  function gravarSidebar(v) {
+    try { if (v) { window.localStorage.setItem(CHAVE_SIDEBAR, '1'); } else { window.localStorage.removeItem(CHAVE_SIDEBAR); } } catch (e) { /* sem armazenamento: segue só em memória */ }
+  }
+
+  function init() {
+    Object.keys(PADROES).forEach(function (k) { estado[k] = PADROES[k]; });
+    sidebarFixada = lerSidebar();
+    aplicarMarca();
+    return estado;
+  }
+  function get(chave) { return chave === undefined ? Object.assign({}, estado) : estado[chave]; }
+  function set(chave, valor) {
+    if (!(chave in PADROES)) { throw new Error('store: chave desconhecida "' + chave + '"'); }
+    if (VALORES[chave] && VALORES[chave].indexOf(valor) < 0) { throw new Error('store: valor inválido para "' + chave + '": ' + valor); }
+    var anterior = estado[chave];
+    if (anterior === valor) { return false; }
+    estado[chave] = valor;
+    if (chave === 'marca') { aplicarMarca(); }
+    BFCO.bus.emit('store:mudou', { chave: chave, valor: valor, anterior: anterior });
+    return true;
+  }
+  function reset() {
+    var mudou = [];
+    Object.keys(PADROES).forEach(function (k) { if (estado[k] !== PADROES[k]) { mudou.push(k); } estado[k] = PADROES[k]; });
+    aplicarMarca();
+    BFCO.bus.emit('store:reiniciado', { chaves: mudou });
+    return mudou;
+  }
+  function aplicarMarca() {
+    var html = document.documentElement;
+    if (estado.marca === 'rede') { html.setAttribute('data-marca', 'rede'); } else { html.removeAttribute('data-marca'); }
+  }
+  function getSidebarFixada() { return sidebarFixada; }
+  function setSidebarFixada(v) {
+    sidebarFixada = !!v;
+    gravarSidebar(sidebarFixada);
+    BFCO.bus.emit('store:mudou', { chave: 'sidebarFixada', valor: sidebarFixada });
+  }
+  function padroes() { return Object.assign({}, PADROES); }
+
+  BFCO.store = {
+    init: init, get: get, set: set, reset: reset, padroes: padroes,
+    getSidebarFixada: getSidebarFixada, setSidebarFixada: setSidebarFixada, CHAVE_SIDEBAR: CHAVE_SIDEBAR
+  };
+  BFCO.core.store = BFCO.store;
+})(window.BFCO);
