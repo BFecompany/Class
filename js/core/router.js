@@ -270,6 +270,7 @@
     BFCO.bus.on('store:mudou', function (info) {
       if (info.chave === 'sidebarFixada') { return; }
       if (info.chave === 'perfil') { return; } // a troca de perfil sempre vem acompanhada de navegação
+      if (info.chave === 'layoutMobile') { recarregar(); return; } // troca de shell: janela ↔ página cheia, mockup ↔ web
       atualizar();
     });
     BFCO.bus.on('demo:reiniciada', function () { recarregar(); });

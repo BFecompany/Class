@@ -15,7 +15,8 @@ Tudo o que a página precisa está no repositório: fontes (`assets/fonts`), íc
 |---|---|---|
 | E0 | Fundação visual: tokens, classes da fundação, fontes locais, marca, `escape.js`, `dom.js`, `conferir.sh`, vitrine em `index.html` | feita |
 | E1 | Dados em memória (tabelas normalizadas, seed determinístico), estado, roteador por hash, faixa de demonstração, escolha de perfil, Reiniciar, páginas provisórias | feita |
-| E2–E10 | Shells, perfis, Academy, apresentação, revisão | pendentes |
+| E2 | Shells (sidebar com três estados e alfinete, topbar, shell mobile, mockup de aparelho, sub-shell da Academy) e componentes base (janela, modal, toast, popover, pilha de camadas, tabela, filtros, estado vazio, abas, segmentado, calendário, gráficos SVG) | feita |
+| E3–E10 | Perfis, Academy, apresentação, revisão | pendentes |
 
 `index.html` abre em `#/apresentacao/1` (moldura provisória da apresentação). **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar.
 
@@ -29,11 +30,13 @@ assets/fonts/              woff2 + licenças (ORIGEM.md diz de onde veio cada ar
 assets/brand/              arquivos oficiais da marca (não editar)
 css/fonts.css              @font-face locais com fallback de sistema
 css/design-system.css      :root com todos os tokens + classes da fundação (único lugar com literal de cor)
-css/shell.css              casca: faixa de demonstração e shell provisório (sidebar, topbar e mobile na E2)
+css/shell.css              casca: faixa de demonstração, sidebar, topbar, shell mobile, mockup de aparelho
 css/telas.css              layout por tela (comuns e vitrine; perfis a partir da E3)
 js/core/ns.js              window.BFCO (namespace; scripts clássicos, sem ES modules)
 js/core/escape.js          escapeHtml, safeHref
 js/core/dom.js             h(), html`` com escape automático, limpar(), focoSeguro()
+js/ui/                     componentes (janela, modal, toast, popover, tabela, filtros, calendário, gráficos…)
+js/shell/                  nav (mapa de menus), faixa de demonstração, sino, desktop, mobile, aparelho, layout
 ferramentas/conferir.sh    greps de conformidade
 documentacao/              contexto do produto, design system, plano de execução, modelo de dados
 ```
@@ -48,7 +51,7 @@ bash ferramentas/conferir.sh
 
 Falha se houver literal de cor, raio ou sombra fora de `css/design-system.css`, `innerHTML` fora de `js/core/dom.js`, URL externa, `type="module"` ou `fetch(`.
 
-Roteiro manual de cada etapa (PLANO §6): abrir por `file://`; DevTools → Network → Offline → recarregar (fontes e ícones continuam); Tab por todos os controles (foco visível); ativar "reduzir movimento" no sistema; larguras 1440, 1280 e 390 px sem rolagem horizontal.
+Roteiro manual de cada etapa (PLANO §6): abrir por `file://`; DevTools → Network → Offline → recarregar (fontes e ícones continuam); Tab por todos os controles (foco visível); ativar "reduzir movimento" no sistema; larguras 1440, 1280, 1024, 430, 390 e 360 px sem rolagem horizontal. Sidebar: começa em trilho, abre ao passar o mouse ou ao focar por teclado, recolhe com Esc e ao navegar; o alfinete fixa (única preferência salva no navegador). Família e Estudante: mockup de celular no desktop, alternância Celular / Web; abaixo de 600px a tela mobile ocupa a janela.
 
 ## Licenças das fontes
 

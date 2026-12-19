@@ -1,5 +1,5 @@
-/* js/ui/modal.js — pilha de camadas (BFCO.ui.camadas), modal pequeno (BFCO.ui.modal.confirmar) e janela centralizada
-   mínima (BFCO.ui.janela.abrir). PLANO §1.10; DS §5.24, §10.4. Completado na E2.
+/* js/ui/modal.js — pilha de camadas (BFCO.ui.camadas) e modal pequeno (BFCO.ui.modal.confirmar). A janela centralizada
+   fica em js/ui/janela.js. PLANO §1.10; DS §5.24, §10.4.
    Regras: nada abre pela direita; Esc fecha a camada do topo e devolve o foco a quem abriu; Tab circula dentro de
    janela e modal; o que está sob janela/modal recebe inert; prefers-reduced-motion zera transições (CSS). */
 (function (BFCO) {
@@ -10,7 +10,8 @@
   var FOCAVEIS = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
   function raizCamadas() {
-    var el = document.getElementById('camadas');
+    // só o filho direto de <body>: uma view nunca pode "capturar" a raiz das camadas por repetir o id
+    var el = document.body.querySelector(':scope > #camadas');
     if (!el) { el = h('div', { id: 'camadas' }); document.body.appendChild(el); }
     return el;
   }
@@ -30,7 +31,8 @@
   }
 
   /* opts: { conteudo (nó), veu (bool), tipo ('modal'|'janela'|'popover'), aoFechar(motivo), focoInicial (nó|seletor),
-             abridor (nó que recebe o foco de volta; padrão: document.activeElement), devolverFoco (padrão true) } */
+             abridor (nó que recebe o foco de volta; padrão: document.activeElement), devolverFoco (padrão true),
+             interceptarFechar(motivo) → false impede o fechamento por Esc/clique fora (a janela usa para confirmar descarte) } */
   function abrir(opts) {
     var id = ++seq;
     var abridor = opts.abridor || document.activeElement;
@@ -46,7 +48,7 @@
     atualizarInert();
     // clique no véu/fora do conteúdo fecha (modal e janela): só quando o alvo é o próprio wrapper
     if (opts.veu) {
-      wrapper.addEventListener('mousedown', function (ev) { if (ev.target === wrapper && opts.fecharForaOk !== false) { fechar(id, 'fora'); } });
+      wrapper.addEventListener('mousedown', function (ev) { if (ev.target === wrapper && opts.fecharForaOk !== false) { pedir(id, 'fora'); } });
     }
     // armadilha de foco
     wrapper.addEventListener('keydown', function (ev) {
@@ -78,8 +80,16 @@
     if (motivo !== 'rota' && cam.abridor && document.body.contains(cam.abridor) && cam.opts.devolverFoco !== false) { BFCO.dom.focoSeguro(cam.abridor); }
     return true;
   }
+  // fechamento pedido por Esc ou clique fora: a camada pode interceptar (ex.: janela com formulário alterado)
+  function pedir(id, motivo) {
+    var cam = null;
+    for (var k = 0; k < pilha.length; k++) { if (pilha[k].id === id) { cam = pilha[k]; } }
+    if (!cam) { return false; }
+    if (cam.opts.interceptarFechar && cam.opts.interceptarFechar(motivo) === false) { return false; }
+    return fechar(id, motivo);
+  }
   function topo() { return pilha.length ? pilha[pilha.length - 1] : null; }
-  function fecharTopo(motivo) { var t = topo(); return t ? fechar(t.id, motivo) : false; }
+  function fecharTopo(motivo) { var t = topo(); return t ? pedir(t.id, motivo) : false; }
   function fecharTodas(motivo) { while (pilha.length) { fechar(pilha[pilha.length - 1].id, motivo); } }
   function fecharTipo(tipo, motivo) { pilha.filter(function (c) { return c.opts.tipo === tipo; }).forEach(function (c) { fechar(c.id, motivo); }); }
 
@@ -87,7 +97,7 @@
     if (ev.key === 'Escape' && pilha.length) { ev.preventDefault(); fecharTopo('esc'); }
   });
 
-  BFCO.ui.camadas = { abrir: abrir, fechar: fechar, fecharTopo: fecharTopo, fecharTodas: fecharTodas, fecharTipo: fecharTipo, topo: topo, quantidade: function () { return pilha.length; } };
+  BFCO.ui.camadas = { abrir: abrir, fechar: fechar, pedir: pedir, fecharTopo: fecharTopo, fecharTodas: fecharTodas, fecharTipo: fecharTipo, topo: topo, quantidade: function () { return pilha.length; } };
 
   /* ---------- Modal pequeno (.modal-card): confirmar ---------- */
   function confirmar(opts) {
@@ -114,21 +124,4 @@
   }
   BFCO.ui.modal = { confirmar: confirmar };
 
-  /* ---------- Janela centralizada (.win) mínima: formulários e detalhes (completa na E2) ---------- */
-  function abrirJanela(opts) {
-    opts = opts || {};
-    var idTitulo = 'win-t-' + (++seq);
-    var largura = opts.largura === 880 ? 'w-880' : (opts.largura === 720 ? 'w-720' : '');
-    var camId;
-    var btnFechar = h('button', { type: 'button', class: 'btn-icon', 'aria-label': 'Fechar', onclick: function () { BFCO.ui.camadas.fechar(camId, 'fechar'); } }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'close'));
-    var cabecalho = h('div', { class: 'win-hd' },
-      opts.icone ? h('span', { class: 'cti ' + (opts.familia || '') }, h('span', { class: 'mat', 'aria-hidden': 'true' }, opts.icone)) : null,
-      h('div', null, h('h2', { class: 'win-title', id: idTitulo }, opts.titulo || ''), opts.subtitulo ? h('div', { class: 'win-sub' }, opts.subtitulo) : null),
-      btnFechar);
-    var corpo = h('div', { class: 'win-bd' }, opts.corpo);
-    var win = h('div', { class: 'win ' + largura, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': idTitulo }, cabecalho, corpo, opts.rodape ? h('div', { class: 'win-ft' }, opts.rodape) : null);
-    camId = BFCO.ui.camadas.abrir({ conteudo: win, veu: true, tipo: 'janela', focoInicial: opts.focoInicial || btnFechar, abridor: opts.abridor || null, aoFechar: opts.aoFechar, fecharForaOk: opts.fecharForaOk });
-    return { id: camId, el: win, fechar: function (motivo) { BFCO.ui.camadas.fechar(camId, motivo || 'fechar'); } };
-  }
-  BFCO.ui.janela = { abrir: abrirJanela };
 })(window.BFCO);

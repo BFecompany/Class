@@ -52,7 +52,9 @@ checar "sem handler inline on*= em index.html"  '<[^>]+[[:space:]]on[a-z]+='    
 checar "sem document.write"                     'document\.write'                   "${js_todos[@]}" "${html_entrada[@]}"
 
 echo "== 3. Sem recurso externo =="
-checar "sem http:// ou https:// em index.html, css/ e js/" 'https?://' "${html_entrada[@]}" "${js_todos[@]}" $(find css -name '*.css' 2>/dev/null | sort)
+# O namespace XML do SVG (www.w3.org/2000/svg) é um identificador exigido por createElementNS, não um recurso baixado: fica fora da regra.
+achados_url=$(grep -nE -- "https?://" "${html_entrada[@]}" "${js_todos[@]}" $(find css -name "*.css" 2>/dev/null | sort) 2>/dev/null | grep -v "www\.w3\.org/2000/svg")
+if [ -n "$achados_url" ]; then falha "sem http:// ou https:// em index.html, css/ e js/"; printf "%s\n" "$achados_url" | sed "s/^/        /"; else ok "sem http:// ou https:// em index.html, css/ e js/ (só o namespace XML do SVG)"; fi
 checar "sem @import em css/"                    '@import'                           $(find css -name '*.css' 2>/dev/null | sort)
 
 echo "== 4. Scripts clássicos, sem rede =="

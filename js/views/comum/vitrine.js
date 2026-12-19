@@ -1,7 +1,8 @@
 /* js/views/comum/vitrine.js — C4 vitrine de componentes e verificação de dados (#/_vitrine, só com ?dev=1).
    1) roda BFCO.db.verificar() e mostra cada asserção (falha vira .callout.danger); 2) soma de verificação do seed
    (determinismo) e volumes por tabela; 3) estado do store e rotas registradas; 4) a vitrine da fundação (E0),
-   movida de index.html (vitrine-fundacao.js) com os blocos dinâmicos de tokens, ícones e segurança de DOM. */
+   movida de index.html (vitrine-fundacao.js) com os blocos dinâmicos de tokens, ícones e segurança de DOM;
+   5) as seções da E2 (shells e componentes em funcionamento), em vitrine-componentes.js. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, html = BFCO.html, T = BFCO.textos;
@@ -110,7 +111,7 @@
   BFCO.views.comum.vitrine = {
     titulo: function () { return 'Vitrine e verificação (dev)'; },
     tabelas: ['*'],
-    render: function () {
+    render: function (ctx) {
       var fundacao = h('div', { class: 'vit-fundacao' }, html.confiavel(BFCO.views.comum.vitrineFundacaoHtml || ''));
       blocosDinamicosFundacao(fundacao);
       return h('section', { class: 'view view-vitrine' },
@@ -118,11 +119,13 @@
           h('div', null, h('span', { class: 'sum-eyebrow' }, 'Modo de desenvolvimento (?dev=1)'), h('h1', { class: 'view-titulo', tabindex: '-1' }, 'Vitrine de componentes e verificação de dados')),
           BFCO.views.comum._bits.selo()),
         h('nav', { class: 'vit-sumario', 'aria-label': 'Seções da vitrine' },
-          ['verificacao', 'estado', 'marca', 'tokens', 'tipografia', 'icones', 'botoes', 'selos', 'familias', 'callouts', 'formulario', 'indicadores', 'tabela', 'andamento', 'camadas', 'diversos', 'seguranca', 'checklist'].map(function (s) {
-            return h('a', { class: 'filter-chip', href: '#' + s }, s.charAt(0).toUpperCase() + s.slice(1));
+          ['verificacao', 'estado'].concat(BFCO.views.comum.vitrineComponentesIds || []).concat(['marca', 'tokens', 'tipografia', 'icones', 'botoes', 'selos', 'familias', 'callouts', 'formulario', 'indicadores', 'tabela', 'andamento', 'camadas-fundacao', 'diversos', 'seguranca', 'checklist']).map(function (s) {
+            return h('a', { class: 'filter-chip', href: '#' + s }, s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' '));
           })),
         secaoVerificacao(),
         secaoEstado(),
+        h('h2', { class: 'vit-h-fundacao' }, 'Shells e componentes (E2)'),
+        h('div', { class: 'vit-fundacao' }, BFCO.views.comum.vitrineComponentes ? BFCO.views.comum.vitrineComponentes(ctx) : null),
         h('h2', { class: 'vit-h-fundacao' }, 'Fundação visual (E0)'),
         fundacao);
     }

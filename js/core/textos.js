@@ -26,6 +26,7 @@
     registroRestrito: 'Registro restrito a profissionais autorizados',
     canalInstitucional: 'Canal institucional, com registro',
     conversaEstudante: 'Conversa com registro, acompanhada pela escola',
+    tecnologia: 'Tecnologia BF&CO. Class',
     emConstrucao: 'Em construção nesta etapa',
     emBreve: 'Disponível em breve na demonstração'
   };

@@ -92,3 +92,19 @@
 .vit-barra .legenda{display:flex;justify-content:space-between;}
 .vit-saida{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--r);padding:10px 12px;white-space:pre-wrap;word-break:break-all;color:var(--txt-2);}
 @container (max-width: 599px){.vit-tipo .t1{font-size:32px;}}
+
+/* ---------- C4 Vitrine: seções da E2 (componentes e shells) ---------- */
+.vit-acoes{display:flex;flex-wrap:wrap;gap:var(--space-2);}
+.vit-cq{container-type:inline-size;padding:var(--space-3);background:var(--bg);border:1px dashed var(--border);border-radius:var(--r-lg);min-width:0;}
+.vit-cq.estreito{width:var(--device-w);max-width:100%;}
+.vit-cq-grade{display:grid;grid-template-columns:1fr;gap:var(--space-3);}
+@container (min-width: 600px){.vit-cq-grade{grid-template-columns:1fr 1fr;}}
+.vit-cq-rotulo{display:block;margin-bottom:var(--space-2);}
+.vit-cq-cards{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:flex-start;}
+.vit-cq-cards > .vit-cq:last-child{flex:1 1 480px;}
+.vit-estado{font-family:var(--mono);font-size:12px;color:var(--txt-2);}
+.vit-shells{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4);}
+.vit-shells .card-bd{display:flex;flex-direction:column;gap:var(--space-3);height:100%;}
+.vit-shells p{color:var(--txt-2);font-size:13px;line-height:1.55;flex:1 1 auto;}
+.vit-janela-form{display:flex;flex-direction:column;gap:var(--space-4);}
+.vit-pilha{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;}
