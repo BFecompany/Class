@@ -1,0 +1,63 @@
+name: Validar documentacao
+
+on:
+  push:
+    branches: [staging, main]
+  pull_request:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Conferir arquivos obrigatorios
+        run: |
+          set -e
+          for f in documentacao/BFCO_CLASS_CONTEXT.md documentacao/BFCO_Class_Apresentacao_do_Produto.pdf; do
+            if [ ! -s "$f" ]; then
+              echo "::error file=$f::Arquivo ausente ou vazio"
+              exit 1
+            fi
+            echo "OK: $f"
+          done
+
+      - name: Conferir integridade dos Markdown
+        run: |
+          set -e
+          status=0
+          for f in $(find documentacao -name '*.md'); do
+            # UTF-8 valido
+            if ! iconv -f UTF-8 -t UTF-8 "$f" > /dev/null 2>&1; then
+              echo "::error file=$f::Codificacao nao e UTF-8 valida"; status=1
+            fi
+            # Marcadores de conflito de merge
+            if grep -nE '^(<<<<<<<|>>>>>>>) ' "$f"; then
+              echo "::error file=$f::Marcadores de conflito de merge encontrados"; status=1
+            fi
+            # Blocos de codigo fechados (numero par de cercas ```)
+            fences=$(grep -c '^\s*```' "$f" || true)
+            if [ $((fences % 2)) -ne 0 ]; then
+              echo "::error file=$f::Bloco de codigo (```) nao fechado"; status=1
+            fi
+            # Pelo menos um titulo
+            if ! grep -qE '^#{1,6} ' "$f"; then
+              echo "::error file=$f::Nenhum titulo encontrado"; status=1
+            fi
+          done
+          exit $status
+
+      - name: Conferir PDFs
+        run: |
+          set -e
+          for f in $(find documentacao -name '*.pdf'); do
+            if [ "$(head -c 5 "$f")" != "%PDF-" ]; then
+              echo "::error file=$f::Arquivo nao e um PDF valido"; exit 1
+            fi
+            echo "OK: $f"
+          done
