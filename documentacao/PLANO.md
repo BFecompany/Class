@@ -33,7 +33,7 @@ Um sistema de demonstração comercial que abre com duplo clique em `index.html`
 ### 1.2 Interpretação de "SQL, sem base de dados"
 
 **Adotado:** não há banco, backend nem API. Os dados vivem em JavaScript como **tabelas normalizadas** com `id` e chaves estrangeiras (MD §3), acessadas por funções de consulta (`BFCO.db.select('atividades', { turma_id: 'hz-5a' })`) e por consultas nomeadas (MD §4). O desenho já serve de modelo para um SQL futuro (MD §5).
-**Alternativa registrada (§8, P1):** SQLite no navegador (sql.js/WASM) também roda em `file://` se o `.wasm` for embutido em base64, mas acrescenta ~1 MB, uma dependência e complexidade sem ganho visível na reunião. Não adotada salvo pedido do dono.
+**Decisão do dono (§8, P1):** é exatamente esta leitura. Nesta fase não se cria banco nenhum (nem Supabase, nem SQLite, nem outro serviço), por custo e porque o objetivo é a apresentação comercial. Também não se geram arquivos `.sql` nem se usa sql.js; isso fica para quando o projeto for para produção. O `modelo-de-dados.md` segue como referência para o banco futuro.
 
 ### 1.3 Estrutura de pastas
 
@@ -628,14 +628,14 @@ A chamada de **hoje** (14/09) nasce sem registro: o professor vê todos sugerido
 |---|---|
 | Kids (6–10) | Lógica e sequências · Criatividade digital · Escolhas conscientes no dia a dia |
 | Junior (11–14) | Pensamento computacional · Cidadania digital · Organização de projetos |
-| Future (15–17) | **Fundamentos de tecnologia** (12 h ilustrativas, 3 módulos, 9 etapas) · IA responsável · Comunicação e carreira · Educação financeira responsável · Marketing e CRM introdutórios · Processos e administração |
+| Future (15–17) | Cursos preparatórios online (temas definidos pelo dono): **Fundamentos de tecnologia** (12 h ilustrativas, 3 módulos, 9 etapas; é o curso do fluxo da demonstração e cobre "princípios de tecnologia") · IA básica e uso responsável · Administração e processos · Educação financeira · Fundamentos de gestão · Comunicação e carreira · Marketing e CRM introdutórios |
 | Professional (adultos) | citada só como oferta independente, sem cursos no catálogo do estudante |
 
 Nada de kit, robótica física, aula presencial, diploma técnico ou curso "já existente". Kids usa simulação na tela (ex.: ordenar blocos de instrução numa sequência).
 
 Matrículas seed:
 
-- Estudante EM 01: **Fundamentos de tecnologia** com 8 de 9 etapas concluídas (89%; falta "Concluir etapa" na última) · **Comunicação e carreira** concluído, com modelo de certificado disponível · IA responsável com 40%.
+- Estudante EM 01: **Fundamentos de tecnologia** com 8 de 9 etapas concluídas (89%; falta "Concluir etapa" na última) · **Comunicação e carreira** concluído, com modelo de certificado disponível · IA básica e uso responsável com 40%.
 - Estudante 01: **Lógica e sequências** (Kids) com 50%.
 
 Conteúdo escrito para o demo: as 9 etapas de Fundamentos de tecnologia (texto curto + uma questão de múltipla escolha em 3 delas) e 4 etapas de Lógica e sequências. Os demais cursos só têm título, resumo, objetivos e módulos.
@@ -993,12 +993,12 @@ Respostas de 19/12/2026. As linhas "em aberto" mantêm a suposição até a resp
 
 | # | Tema | Situação | O que vale no plano |
 |---|---|---|---|
-| P1 | O que "SQL" quer dizer no pedido | **Em aberto** — pergunta enviada a quem escreveu o prompt de planejamento | Tabelas normalizadas em JS + MD, sem SQLite (§1.2). Se a resposta mudar isso, rever E1 antes de executá-la |
+| P1 | O que "SQL" quer dizer no pedido | **Decidido: opção 1** (resposta de quem escreveu o prompt) | Tabelas normalizadas em JS acessadas por funções de consulta, estado só em memória, "Reiniciar demonstração" volta ao início; sem banco, backend, API, dependência externa, arquivos `.sql` ou sql.js (§1.2) |
 | P2 | Atualizar "Stack e estrutura" do CLAUDE.md | **Decidido: sim** | E0 atualiza a seção |
 | P3 | Internet para baixar as fontes | **Decidido: sim** | Fable baixa as fontes na E0 |
 | P4 | SVG oficial do logo e do monograma | **Decidido: o dono vai adicionar ao projeto** | E0 usa os oficiais; se ainda não estiverem lá, provisórios pela DS §6, trocados depois |
 | P5 | Ensino médio na E. M. Mirante | **Decidido: sim** | Estudante EM 01 na 2ª série EM da E. M. Mirante |
-| P6 | Catálogo de cursos da Academy (nomes, temas, cargas horárias ilustrativas) e faixas etárias (Kids 6–10, Junior 11–14, Future 15–17) | **Em aberto** — confirmar se pode seguir o CTX §12.2 | Os do CTX §12.2 e da §5.5, todos rotulados "catálogo ilustrativo, a validar" |
+| P6 | Catálogo de cursos da Academy e faixas etárias | **Decidido: seguir o CTX §12.2**, com os temas que o dono listou para os cursos preparatórios online: Administração, Educação financeira, Princípios de tecnologia, IA básica, Gestão e outros | Catálogo da §5.5, todo rotulado "catálogo ilustrativo"; faixas Kids 6–10, Junior 11–14, Future 15–17; termos do CTX §2.2: "curso livre online", "formação complementar", "curso preparatório de competências" |
 | P7 | Cor da Academy | **Decidido: sugestão do planejador** | Academy e pedagogia compartilham o violeta, como propõe o CTX §14.3. O DS só tem seis famílias de cor e todas já têm dono; criar uma sétima quebraria a regra "não inventar" do DS §10.3. A separação fica por área própria, marca "BF&CO. Academy", selo "Formação complementar" em toda tela e ícones próprios (§2.1, §2.4) |
 | P8 | Ícones finais | **Decidido: os da §2.4** | — |
 | P9 | Registrar os componentes novos no DS | **Decidido: não precisa** | Especificação fica só na §1.17 deste plano |
