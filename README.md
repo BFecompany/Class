@@ -1,0 +1,53 @@
+# BF&CO. Class — protótipo HTML interativo
+
+Apresentação comercial e demonstração navegável do **BF&CO. Class** (gestão de redes municipais de ensino) e da **BF&CO. Academy** (formação complementar online). Protótipo estático, em português do Brasil, com dados fictícios. Não é sistema de produção: sem backend, login, banco, API, envio de mensagens, pagamento ou certificado real.
+
+## Como abrir
+
+1. Dê **duplo clique em `index.html`**. Abre direto pelo protocolo `file://`, sem servidor, sem instalação e sem internet.
+2. Navegadores testados: Chrome e Edge atuais. Firefox também abre pelo `file://` (as fontes ficam em subpasta de `index.html`, o que o Firefox permite).
+
+Tudo o que a página precisa está no repositório: fontes (`assets/fonts`), ícones (Material Symbols, também em `assets/fonts`) e marca (`assets/brand`). Nada é baixado da rede.
+
+## Estado atual
+
+| Etapa | Conteúdo | Situação |
+|---|---|---|
+| E0 | Fundação visual: tokens, classes da fundação, fontes locais, marca, `escape.js`, `dom.js`, `conferir.sh`, vitrine em `index.html` | feita |
+| E1 | Dados em memória, estado, roteador, faixa de demonstração | próxima |
+| E2–E10 | Shells, perfis, Academy, apresentação, revisão | pendentes |
+
+Enquanto a E1 não chega, `index.html` mostra a **vitrine da fundação**: cada token e cada classe do design system, com as fontes e os ícones carregados localmente.
+
+## Estrutura
+
+```text
+index.html                 entrada única
+assets/fonts/              woff2 + licenças (ORIGEM.md diz de onde veio cada arquivo)
+assets/brand/              arquivos oficiais da marca (não editar)
+css/fonts.css              @font-face locais com fallback de sistema
+css/design-system.css      :root com todos os tokens + classes da fundação (único lugar com literal de cor)
+css/shell.css              casca (faixa de demonstração, sidebar, topbar, mobile) — a partir da E1/E2
+css/telas.css              layout por tela — a partir da E3
+js/core/ns.js              window.BFCO (namespace; scripts clássicos, sem ES modules)
+js/core/escape.js          escapeHtml, safeHref
+js/core/dom.js             h(), html`` com escape automático, limpar(), focoSeguro()
+ferramentas/conferir.sh    greps de conformidade
+documentacao/              contexto do produto, design system, plano de execução, modelo de dados
+```
+
+O plano completo, com a estrutura final de pastas e as etapas, está em `documentacao/PLANO.md`. As regras que não podem ser quebradas estão em `CLAUDE.md`.
+
+## Conferência
+
+```bash
+bash ferramentas/conferir.sh
+```
+
+Falha se houver literal de cor, raio ou sombra fora de `css/design-system.css`, `innerHTML` fora de `js/core/dom.js`, URL externa, `type="module"` ou `fetch(`.
+
+Roteiro manual de cada etapa (PLANO §6): abrir por `file://`; DevTools → Network → Offline → recarregar (fontes e ícones continuam); Tab por todos os controles (foco visível); ativar "reduzir movimento" no sistema; larguras 1440, 1280 e 390 px sem rolagem horizontal.
+
+## Licenças das fontes
+
+Tinos e IBM Plex: SIL Open Font License 1.1. Material Symbols Outlined: Apache 2.0. Textos em `assets/fonts/`.

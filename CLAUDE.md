@@ -8,14 +8,14 @@ Leia `documentacao/BFCO_CLASS_CONTEXT.md` integralmente antes de qualquer tarefa
 - Idioma da interface: português do Brasil.
 
 ## Stack e estrutura
-- HTML/CSS/JS puros, sem build e sem dependências externas em tempo de execução. Deve abrir com duplo clique em `index.html` (file://), então **não usar ES modules**; usar `<script>` clássicos com um namespace global `BFCO`.
-- Fontes (Tinos, IBM Plex Sans/Mono) e Material Symbols Outlined empacotados em `assets/`, com fallback.
-- `css/tokens.css`: todas as cores, raios, espaçamentos, sombras e fontes em `:root`. Nunca repetir literais nas telas.
-- `css/components.css`: botões, cards, tabelas, pílulas, modais, toasts, shell.
-- `js/data.js`: dataset fictício único (Rede Municipal Exemplo, E. M. Horizonte, 5º ano A, Professor(a) 01, Estudante 01, Responsável 01...).
-- `js/state.js`: estado em memória derivado do dataset; `resetDemo()` restaura tudo.
-- `js/router.js`: navegação por hash (`#/professor/diario`).
-- `js/views/*.js`: uma view por perfil/área.
+- HTML/CSS/JS puros, sem build e sem dependências externas em tempo de execução. Deve abrir com duplo clique em `index.html` (file://), então **não usar ES modules**; usar `<script>` clássicos com um namespace global `BFCO` (`js/core/ns.js`). Sem `fetch`, sem URL externa.
+- Fontes (Tinos, IBM Plex Sans/Mono) e Material Symbols Outlined empacotados em `assets/fonts/` (woff2 + licenças), declarados em `css/fonts.css` com fallback de sistema. Marca oficial em `assets/brand/` (não editar).
+- `css/design-system.css`: `:root` com todos os tokens (cores, raios, sombras, espaços, medidas, fontes, escala de gráfico, tokens do Class) + classes da fundação (botões, cards, pílulas, quadrados de ícone, callouts, campos, chips, abas, modal, janela, popover, toast, tabela, andamento, indicadores). É o **único** lugar com literal de cor, raio ou sombra (com `css/marca-rede.css`, o white label). Nunca repetir literais nas telas.
+- `css/shell.css`: faixa de demonstração, sidebar, topbar, shell mobile, mockup de aparelho, apresentação. `css/telas.css`: layout por tela, só `var(--…)`.
+- `js/core/`: `ns.js`, `escape.js` (`escapeHtml`, `safeHref`), `dom.js` (`h()`, `html` com crases (template marcado com escape automático)), `datas.js`, `aleatorio.js`, `bus.js`, `textos.js`, `store.js` (estado de interface + reset), `router.js` (rotas por hash, `#/professor/diario`).
+- `js/db/`: dataset fictício único em tabelas normalizadas (`esquema.js`, `seed-*.js`, `db.js`, `consultas.js`, `verificar.js`); `BFCO.db.reset()` restaura tudo. Sem banco, sem SQL gerado.
+- `js/ui/`: componentes; `js/shell/`: navegação por perfil, faixa de demonstração, desktop, mobile, aparelho; `js/views/<perfil>/`: uma view por tela; `js/apresentacao/`: os 13 passos; `js/app.js`: inicialização.
+- `ferramentas/conferir.sh`: greps de conformidade (literais, `innerHTML`, recurso externo, módulos). Estrutura completa e ordem de carregamento: `documentacao/PLANO.md` §1.3 e §1.4.
 
 ## Regras inegociáveis
 1. Academy é formação complementar online da BF&CO. Nunca altera notas, frequência, histórico ou grade oficial; fica em menu/área separada.

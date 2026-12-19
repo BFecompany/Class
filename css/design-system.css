@@ -1,0 +1,485 @@
+/* ============================================================================
+   BF&CO. Class — css/design-system.css
+   Fundação visual do protótipo. Fonte única de tokens e das classes da fundação.
+   Base: DESIGN_SYSTEM_BFCO.md v2.1 (§10 e §11 vencem §1–9) + PLANO §1.17 (tokens do Class).
+   Regra central (DS §11): tela consome token; nunca escreve cor, raio ou sombra solta.
+   Este é o ÚNICO arquivo (com css/marca-rede.css, white label) onde literal de cor,
+   raio e sombra pode aparecer. ferramentas/conferir.sh garante isso.
+   ============================================================================ */
+
+:root{
+  /* --- Raio (DS §10.2) --- */
+  --r-sm:6px;            /* controle pequeno, item de menu */
+  --r:8px;               /* botão, campo, quadrado de ícone */
+  --r-lg:12px;           /* cartão, dropdown, toast */
+  --r-xl:16px;           /* modal, janela, painel */
+  --r-cti-big:10px;      /* quadrado de ícone grande (DS §10.10) */
+  --radius-sm:var(--r-sm);--radius-md:var(--r);--radius-lg:var(--r-lg);--radius-xl:var(--r-xl);
+  --radius-full:9999px;  /* selo, chip, avatar */
+
+  /* --- Sombra (DS §10.2): só indica camada --- */
+  --sh-1:0 1px 2px rgba(10,29,77,.05);     /* cartão */
+  --sh-2:0 6px 20px rgba(10,29,77,.10);    /* hover, dropdown, toast */
+  --sh-4:0 24px 60px rgba(10,29,77,.22);   /* modal, janela, painel */
+  --sh-acao:0 2px 6px rgba(10,67,214,.28);        /* botão primário (DS §4.2) */
+  --sh-acao-hover:0 3px 10px rgba(10,67,214,.34);
+
+  /* --- Superfície --- */
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --surface-2:#F8FAFC;
+  --border:#DFE4EC;
+  --border-2:#EBEEF4;          /* divisória interna */
+  --border-hover:#B9C6EA;
+
+  /* --- Texto --- */
+  --txt-1:#0B1220;             /* corpo */
+  --txt-2:#334155;             /* secundário */
+  --txt-3:#64748B;             /* descrição: 4,76:1 sobre --surface; sobre --bg (4,40:1) use --txt-2 em texto pequeno */
+  --txt-4:#94A3B8;             /* discreto, só decorativo (ícone de vazio, placeholder) */
+
+  /* --- Ação --- */
+  --brand-primary:#0A43D6;
+  --acc:var(--brand-primary);
+  --acc-dark:#0833A8;          /* hover */
+  --acc-light:#E8EEFD;
+  --acc-bg:#F3F6FE;
+  --acc-active:rgba(10,67,214,.16);   /* anel de foco */
+  --brand-primary-text:#FFFFFF;
+
+  /* --- Navy --- */
+  --navy:#0A1D4D;
+  --navy-2:#16306B;
+  --navy-10:#E6EAF5;           /* fundo de avatar, selo e quadrado de ícone navy */
+  --navy-05:rgba(10,29,77,.05);
+  --veil:rgba(10,29,77,.50);   /* véu de modal e janela (DS §10.4) */
+
+  /* --- Sidebar (DS §5.6.1; branco sobre o navy, literais registrados no DS §2.7) --- */
+  --brand-sidebar-bg:var(--navy);
+  --brand-sidebar-font:#FFFFFF;
+  --brand-sidebar-muted:rgba(255,255,255,.72);
+  --sb-caption:rgba(255,255,255,.50);  /* 4,95:1 sobre o navy */
+  --sb-tagline:rgba(255,255,255,.58);
+  --sb-line:rgba(255,255,255,.10);
+  --sb-hover:rgba(255,255,255,.07);
+
+  /* --- Situação (DS §10.2) --- */
+  --green:#15803D;  --green-bg:#EAF7EE;  --green-border:#BFE3CB;
+  /* --green-bg difere do DS (#E3F4E8): aquele par dá 4,39:1; este dá 4,55:1 (CLAUDE.md regra 8) */
+  --red:#C62828;    --red-bg:#FDECEC;    --red-border:#F6CACA;
+  --amber:#B45309;  --amber-bg:#FEF3C7;  --amber-border:#F3D48A;
+  --info:#0A43D6;   --info-bg:#E8EEFD;   --info-border:#B9C6EA;
+  --mute:#475569;   --mute-bg:#F1F5F9;   --mute-border:#CBD5E1;
+
+  /* --- Família (DS §10.2; mapa do Class em PLANO §2.1). Cor só em quadrado de ícone e selo.
+         Texto sobre -bg é sempre --txt-1; a cor da família fica no ícone (≥3:1, WCAG 1.4.11). --- */
+  --cat-cyan:#0891B2;   --cat-cyan-bg:#E0F7FA;
+  --cat-violet:#7C3AED; --cat-violet-bg:#EDE9FE;
+  --cat-pink:#DB2777;   --cat-pink-bg:#FCE7F3;
+  --cat-orange:#EA580C; --cat-orange-bg:#FFEDD5;
+  --cat-slate:#64748B;  --cat-slate-bg:#F1F5F9;
+
+  /* --- Gráficos: escala só de navy (DS §5.19.4) --- */
+  --brand-chart-color:#0A1D4D;
+  --chart-1:#0A1D4D;  /* 100% */
+  --chart-2:#3B4A71;  /* 80% */
+  --chart-3:#6C7794;  /* 60% */
+  --chart-4:#9DA5B8;  /* 40% */
+  --chart-5:#C2C7D3;  /* 25% */
+  --chart-6:#E2E4EA;  /* 12% */
+
+  /* --- Espaço e medidas --- */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --sidebar-w:244px;
+  --sidebar-w-collapsed:80px;
+  --topbar-h:60px;
+
+  /* --- Camadas (z-index; DS §5.6.1 f) --- */
+  --z-topbar:10;--z-sidebar:30;--z-veil:40;--z-popover:45;--z-menu:50;--z-modal:60;--z-toast:9999;
+
+  /* --- Fonte (pilhas com fallback de sistema; arquivos em css/fonts.css) --- */
+  --font:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+  --font-serif:'Tinos',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;
+  --font-icons:'Material Symbols Outlined';
+
+  /* --- Tokens do Class (PLANO §1.17) --- */
+  --demo-bar-h:40px;      /* faixa de demonstração */
+  --device-w:390px;       /* mockup de aparelho */
+  --device-h:844px;
+  --device-r:44px;
+  --mobile-nav-h:64px;    /* barra inferior mobile */
+  --mobile-top-h:56px;    /* topo mobile */
+}
+
+/* ============================================================================
+   Base
+   ============================================================================ */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;font-family:var(--font);font-size:13.5px;line-height:1.5;color:var(--txt-1);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+h1,h2,h3,h4{margin:0;font-family:var(--font-serif);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--txt-1);}
+h1{font-size:26px;}h2{font-size:20px;}h3{font-size:17px;}h4{font-size:15px;}
+p{margin:0;}
+ul,ol{margin:0;padding:0;}
+button,input,select,textarea{font:inherit;color:inherit;margin:0;}
+button{background:none;border:0;padding:0;cursor:pointer;}
+button:disabled{cursor:not-allowed;}
+a{color:var(--brand-primary);}
+img,svg{display:block;max-width:100%;}
+code,kbd,samp,.mono{font-family:var(--mono);}
+hr{border:0;border-top:1px solid var(--border-2);margin:0;}
+[hidden]{display:none !important;}
+[inert]{pointer-events:none;}
+
+/* Foco visível (DS §10.2): contorno azul; dentro do navy, contorno branco para dentro */
+:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px;}
+.on-navy :focus-visible,.on-navy:focus-visible{outline:2px solid var(--brand-sidebar-font);outline-offset:-2px;}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:var(--radius-full);border:2px solid var(--surface);}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ============================================================================
+   Ícones — Material Symbols Outlined por ligadura (DS §10.10)
+   Tamanho vem do contêiner (.btn-primary .mat, .pill .mat…), não do ícone solto.
+   ============================================================================ */
+.mat,.matf{font-family:var(--font-icons);font-weight:normal;font-style:normal;font-size:18px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;flex-shrink:0;}
+.mat{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+.matf{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;} /* só estado ligado */
+.mat.lg,.matf.lg{font-size:24px;}
+
+/* ============================================================================
+   Marca (DS §6; arquivos oficiais em assets/brand, não editar)
+   Símbolo = quadrado sólido em CSS, sem raio e sem letra. Wordmark em Tinos: "BF&CO." 700 + "Class" 400.
+   ============================================================================ */
+.logo{display:inline-flex;align-items:flex-end;gap:11px;text-decoration:none;color:inherit;}
+.logo-mark{width:30px;height:30px;border-radius:0;background:var(--brand-primary);flex-shrink:0;}
+.logo-name{font-family:var(--font-serif);font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1;color:var(--txt-1);white-space:nowrap;}
+.logo-name-light{font-weight:400;opacity:.78;}
+.on-navy .logo-name{color:var(--brand-sidebar-font);}
+.logo.lg .logo-mark{width:40px;height:40px;}
+.logo.lg .logo-name{font-size:23px;}
+.logo-mono{display:block;width:44px;height:34px;object-fit:contain;flex-shrink:0;}   /* monograma do trilho (DS §6.4) */
+.assinatura{display:block;width:200px;max-width:100%;height:auto;}                    /* PNG 200×50: nunca maior que isso */
+.on-navy{background:var(--navy);color:var(--brand-sidebar-font);}
+
+/* ============================================================================
+   Botões (DS §10.4). Um .btn-primary por vista.
+   ============================================================================ */
+.btn-primary,.btn-secondary,.btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r);border:1px solid transparent;font-family:var(--font);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none;transition:background .12s,border-color .12s,color .12s,box-shadow .12s;}
+.btn-primary{background:var(--brand-primary);color:var(--brand-primary-text);box-shadow:var(--sh-acao);}
+.btn-primary:hover{background:var(--acc-dark);box-shadow:var(--sh-acao-hover);}
+.btn-primary:disabled,.btn-primary[aria-disabled="true"]{background:var(--border);color:var(--txt-4);box-shadow:none;}
+.btn-secondary{background:var(--surface);color:var(--txt-1);border-color:var(--border);}
+.btn-secondary:hover{border-color:var(--brand-primary);color:var(--brand-primary);background:var(--acc-bg);}
+.btn-secondary:disabled{background:var(--surface-2);color:var(--txt-4);border-color:var(--border-2);}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:var(--red-border);}
+.btn-danger:hover{background:var(--red);color:var(--brand-primary-text);border-color:var(--red);}
+.btn-primary .mat,.btn-secondary .mat{font-size:17px;margin-left:-2px;}
+.btn-danger .mat{font-size:16px;margin-left:-2px;}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px;}
+.btn-icon{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--txt-3);transition:background .12s,color .12s;}
+.btn-icon:hover{background:var(--mute-bg);color:var(--txt-1);}
+.btn-icon.is-danger:hover{background:var(--red-bg);color:var(--red);}
+.btn-icon .mat{font-size:18px;}
+.btn-icon.lg{width:36px;height:36px;}
+.btn-icon.lg .mat{font-size:21px;}
+.btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+
+/* Link de ação (DS §10.4) */
+.lnk{display:inline-flex;align-items:center;gap:4px;color:var(--brand-primary);font-size:13px;font-weight:500;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;}
+.lnk:hover{text-decoration:underline;}
+.lnk .mat{font-size:16px;}
+
+/* ============================================================================
+   Cartão (DS §10.4)
+   ============================================================================ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-1);}
+.card-hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border-2);}
+.card-title{font-family:var(--font-serif);font-size:16.5px;font-weight:700;line-height:1.25;color:var(--txt-1);}
+.card-sub{font-size:12.5px;color:var(--txt-3);margin-top:2px;}
+.card-acoes{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.card-bd{padding:18px;}
+.card-ft{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--border-2);background:var(--surface-2);border-radius:0 0 var(--r-lg) var(--r-lg);}
+.card.is-link{cursor:pointer;transition:border-color .12s,box-shadow .12s;}
+.card.is-link:hover{border-color:var(--border-hover);box-shadow:var(--sh-2);}
+
+/* ============================================================================
+   Situação — selo em pílula, sempre ícone + texto (DS §10.3)
+   ============================================================================ */
+.pill{--pc:var(--mute);--pc-bg:var(--mute-bg);display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:var(--radius-full);background:var(--pc-bg);color:var(--pc);font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;vertical-align:middle;}
+.pill .mat,.pill .matf{font-size:14px;width:1em;overflow:hidden;}
+.pill.sm{font-size:11px;padding:2px 7px 2px 5px;gap:4px;}
+.pill.sm .mat,.pill.sm .matf{font-size:12px;}
+.pill.ok{--pc:var(--green);--pc-bg:var(--green-bg);}
+.pill.info{--pc:var(--info);--pc-bg:var(--info-bg);}
+.pill.warn{--pc:var(--amber);--pc-bg:var(--amber-bg);}
+.pill.bad{--pc:var(--red);--pc-bg:var(--red-bg);}
+.pill.nv{--pc:var(--navy);--pc-bg:var(--navy-10);}
+/* selo de classificação por família: fundo da família, ícone na cor, texto neutro */
+.pill.c-rede,.pill.c-aluno,.pill.c-pedag,.pill.c-com,.pill.c-oper,.pill.c-equipe{--pc:var(--txt-1);--pc-bg:var(--cc-bg);}
+.pill.c-rede .mat,.pill.c-aluno .mat,.pill.c-pedag .mat,.pill.c-com .mat,.pill.c-oper .mat,.pill.c-equipe .mat{color:var(--cc);}
+.pill.mono{font-family:var(--mono);font-weight:500;}
+
+/* ============================================================================
+   Família — cor + ícone num quadrado (DS §10.3, §10.10; mapa em PLANO §2.1)
+   ============================================================================ */
+.c-rede{--cc:var(--navy);--cc-bg:var(--navy-10);}
+.c-aluno{--cc:var(--cat-cyan);--cc-bg:var(--cat-cyan-bg);}
+.c-pedag{--cc:var(--cat-violet);--cc-bg:var(--cat-violet-bg);}
+.c-com{--cc:var(--cat-pink);--cc-bg:var(--cat-pink-bg);}
+.c-oper{--cc:var(--cat-orange);--cc-bg:var(--cat-orange-bg);}
+.c-equipe{--cc:var(--cat-slate);--cc-bg:var(--cat-slate-bg);}
+.cti{--cc:var(--navy);--cc-bg:var(--navy-10);width:32px;height:32px;border-radius:var(--r);background:var(--cc-bg);color:var(--cc);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cti .mat,.cti .matf{font-size:18px;width:1em;overflow:hidden;}
+.cti.sm{width:22px;height:22px;border-radius:var(--r-sm);}
+.cti.sm .mat,.cti.sm .matf{font-size:14px;}
+.cti.big{width:40px;height:40px;border-radius:var(--r-cti-big);}
+.cti.big .mat,.cti.big .matf{font-size:24px;}
+/* quadrado com tom de situação: quando o ícone representa um estado, não uma família */
+.cti.ok{--cc:var(--green);--cc-bg:var(--green-bg);}
+.cti.info{--cc:var(--info);--cc-bg:var(--info-bg);}
+.cti.warn{--cc:var(--amber);--cc-bg:var(--amber-bg);}
+.cti.bad{--cc:var(--red);--cc-bg:var(--red-bg);}
+.cti.nv{--cc:var(--navy);--cc-bg:var(--navy-10);}
+.ind-ic{--cc:var(--navy);--cc-bg:var(--navy-10);width:28px;height:28px;border-radius:var(--r-sm);background:var(--cc-bg);color:var(--cc);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ind-ic .mat{font-size:17px;width:1em;overflow:hidden;}
+
+/* ============================================================================
+   Callout — aviso, faixa, nota (DS §10.4)
+   ============================================================================ */
+.callout{display:flex;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);}
+.callout > .mat{font-size:19px;color:var(--txt-3);margin-top:1px;}
+.callout-k{display:block;font-size:12.5px;font-weight:600;color:var(--txt-1);margin-bottom:2px;}
+.callout p,.callout-p{font-size:13px;color:var(--txt-2);line-height:1.55;}
+.callout.info{background:var(--acc-bg);border-color:var(--info-border);}
+.callout.info > .mat{color:var(--info);}
+.callout.ok{background:var(--green-bg);border-color:var(--green-border);}
+.callout.ok > .mat{color:var(--green);}
+.callout.warn{background:var(--amber-bg);border-color:var(--amber-border);}
+.callout.warn > .mat{color:var(--amber);}
+.callout.danger{background:var(--red-bg);border-color:var(--red-border);}
+.callout.danger > .mat{color:var(--red);}
+.callout.ok p,.callout.warn p,.callout.danger p{color:var(--txt-1);}
+
+/* ============================================================================
+   Formulário (DS §10.4, §11.3)
+   ============================================================================ */
+.field{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:12px;font-weight:600;color:var(--txt-2);}
+.field-label .req{color:var(--red);margin-left:2px;}
+.input-field{display:block;width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--txt-1);font-family:var(--font);font-size:13.5px;line-height:1.4;transition:border-color .12s,box-shadow .12s;}
+.input-field::placeholder{color:var(--txt-4);}
+.input-field:hover{border-color:var(--border-hover);}
+.input-field:focus,.input-field:focus-visible{outline:none;border-color:var(--brand-primary);box-shadow:0 0 0 3px var(--acc-active);}
+.input-field:disabled{background:var(--surface-2);color:var(--txt-4);}
+textarea.input-field{min-height:88px;resize:vertical;}
+select.input-field{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:none;}
+.select-wrap{position:relative;}
+.select-wrap > .mat{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--txt-3);pointer-events:none;}
+.field.is-invalid .input-field{border-color:var(--red);}
+.field.is-invalid .input-field:focus{box-shadow:0 0 0 3px var(--red-bg);}
+.field-hint{font-size:12px;color:var(--txt-3);}
+.field-error{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--red);}
+.field-error .mat{font-size:14px;}
+.field-row{display:flex;flex-wrap:wrap;gap:16px;}
+.field-row > .field{flex:1 1 200px;}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;}
+.check input{width:16px;height:16px;margin:0;accent-color:var(--brand-primary);}
+
+/* Chip de filtro: pílula; ativo navy cheio */
+.filter-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--txt-2);font-size:12.5px;font-weight:500;white-space:nowrap;transition:background .12s,border-color .12s,color .12s;}
+.filter-chip:hover{border-color:var(--border-hover);color:var(--txt-1);}
+.filter-chip .mat{font-size:15px;}
+.filter-chip.active,.filter-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--brand-sidebar-font);font-weight:600;}
+.filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+
+/* Controle segmentado: trilho --mute-bg; opção ativa branca com sombra leve */
+.seg{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--mute-bg);border-radius:var(--r);}
+.seg-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:var(--r-sm);color:var(--txt-2);font-size:13px;font-weight:500;white-space:nowrap;transition:background .12s,color .12s,box-shadow .12s;}
+.seg-btn:hover{color:var(--txt-1);}
+.seg-btn .mat{font-size:16px;}
+.seg-btn.active,.seg-btn[aria-pressed="true"],.seg-btn[aria-checked="true"]{background:var(--surface);color:var(--txt-1);font-weight:600;box-shadow:var(--sh-1);}
+.seg.sm .seg-btn{height:24px;padding:0 9px;font-size:12px;}
+
+/* Abas: texto com traço de 2px na ativa */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--txt-3);font-size:13px;font-weight:500;white-space:nowrap;transition:color .12s,border-color .12s;}
+.tab:hover{color:var(--txt-1);}
+.tab .mat{font-size:17px;}
+.tab.active,.tab[aria-selected="true"]{color:var(--txt-1);font-weight:600;border-bottom-color:var(--brand-primary);}
+.tab-count{font-family:var(--mono);font-size:11.5px;color:var(--txt-3);background:var(--mute-bg);border-radius:var(--radius-full);padding:1px 7px;}
+
+/* Chave liga/desliga: trilho em pílula, botão redondo, azul quando ligada */
+.tgl{position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0;vertical-align:middle;}
+.tgl input{position:absolute;opacity:0;width:0;height:0;margin:0;}
+.tgl-track{position:absolute;inset:0;border-radius:var(--radius-full);background:var(--border);transition:background .15s;cursor:pointer;}
+.tgl-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:var(--sh-1);transition:transform .15s;pointer-events:none;}
+.tgl input:checked + .tgl-track{background:var(--brand-primary);}
+.tgl input:checked ~ .tgl-thumb{transform:translateX(16px);}
+.tgl input:focus-visible + .tgl-track{box-shadow:0 0 0 3px var(--acc-active);}
+.tgl input:disabled + .tgl-track{opacity:.5;cursor:not-allowed;}
+.tgl-row{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;}
+
+/* ============================================================================
+   Camadas (DS §10.4, §5.24; PLANO §1.10). Nada abre pela direita.
+   ============================================================================ */
+.veil{position:fixed;inset:0;background:var(--veil);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:var(--z-veil);}
+.camada{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;z-index:var(--z-modal);}
+@keyframes camada-entra{from{opacity:0;transform:translateY(2%);}to{opacity:1;transform:none;}}
+
+/* Modal pequeno: confirmar, descartar */
+.modal-card{width:min(440px,calc(100vw - 48px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--sh-4);overflow:hidden;animation:camada-entra .2s ease-out;}
+.modal-hd{padding:20px 22px 4px;}
+.modal-title{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.25;}
+.modal-bd{padding:8px 22px 20px;font-size:13.5px;color:var(--txt-2);line-height:1.55;overflow-y:auto;}
+.modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px;background:var(--surface-2);border-top:1px solid var(--border-2);}
+
+/* Janela centralizada: formulário, detalhe, documento. Larguras 560 / 720 / 880 */
+.win{--win-w:560px;width:min(var(--win-w),calc(100vw - 48px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--sh-4);overflow:hidden;animation:camada-entra .2s ease-out;}
+.win.w-720{--win-w:720px;}
+.win.w-880{--win-w:880px;}
+.win-hd{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--border-2);flex-shrink:0;}
+.win-title{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.25;}
+.win-sub{font-size:12.5px;color:var(--txt-3);margin-top:2px;}
+.win-hd .btn-icon{margin-left:auto;}
+.win-bd{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px 22px;}
+.win-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;background:var(--surface-2);border-top:1px solid var(--border-2);flex-shrink:0;}
+.win-ft .lnk{margin-right:auto;}
+
+/* Popover e menu: lista sob o botão que a abriu */
+.pop{min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-2);padding:6px;z-index:var(--z-menu);}
+.pop-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:var(--r-sm);color:var(--txt-1);font-size:13px;text-align:left;text-decoration:none;transition:background .12s;}
+.pop-item:hover{background:var(--mute-bg);}
+.pop-item .mat{font-size:17px;color:var(--txt-3);}
+.pop-item.is-danger,.pop-item.is-danger .mat{color:var(--red);}
+.pop-item.is-danger:hover{background:var(--red-bg);}
+.pop-sep{height:1px;background:var(--border-2);margin:6px 4px;}
+.pop-k{padding:6px 10px 4px;font-size:11.5px;font-weight:600;color:var(--txt-3);}
+
+/* Notificações sob o sino (DS §5.24) */
+.np-pop{width:min(400px,calc(100vw - 24px),100%);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-4);overflow:hidden;z-index:var(--z-popover);}
+.np-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--border-2);}
+.np-title{font-family:var(--font-serif);font-size:16px;font-weight:700;}
+.np-hd .btn-icon{margin-left:auto;}
+.np-list{max-height:420px;overflow-y:auto;}
+.np-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border-2);}
+.np-item:last-child{border-bottom:0;}
+.np-item.is-nova{background:var(--acc-bg);}
+.np-txt{font-size:13px;color:var(--txt-1);line-height:1.4;}
+.np-meta{font-size:12px;color:var(--txt-3);margin-top:2px;}
+.np-ft{padding:10px 14px;border-top:1px solid var(--border-2);text-align:center;}
+.np-vazio{padding:28px 14px;text-align:center;color:var(--txt-3);font-size:13px;}
+
+/* Toast: confirmação honesta de toda ação simulada */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 32px));padding:10px 14px;background:var(--navy);color:var(--brand-sidebar-font);border-radius:var(--r-lg);box-shadow:var(--sh-2);font-size:12.5px;font-weight:500;line-height:1.4;z-index:var(--z-toast);animation:camada-entra .2s ease-out;}
+.toast .mat{font-size:18px;}
+.toast-acao{color:var(--brand-sidebar-font);font-weight:600;text-decoration:underline;white-space:nowrap;}
+.toast.is-static{position:static;transform:none;}
+
+/* ============================================================================
+   Estado vazio (DS §10.4)
+   ============================================================================ */
+.hint-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 24px;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--surface);text-align:center;}
+.hint-card > .mat{font-size:34px;color:var(--txt-4);}
+.hint-title{font-family:var(--font-serif);font-size:18px;font-weight:700;}
+.hint-card p{font-size:13px;color:var(--txt-3);max-width:40ch;}
+.hint-card .btn-secondary,.hint-card .btn-primary{margin-top:6px;}
+
+/* ============================================================================
+   Andamento — barra de segmentos e passos numerados (DS §10.3; PLANO §2.3)
+   ============================================================================ */
+.trk{display:flex;align-items:center;gap:3px;}
+.trk-b{flex:1 1 0;height:6px;border-radius:3px;background:var(--border-2);}
+.trk-b.on{background:var(--brand-primary);}
+.trk-l{font-size:12px;color:var(--txt-3);white-space:nowrap;margin-left:8px;}
+.trk-l b{font-family:var(--mono);font-weight:500;color:var(--txt-1);}
+.card-step{width:22px;height:22px;border-radius:50%;background:var(--brand-primary);color:var(--brand-primary-text);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;flex-shrink:0;}
+.card-step.done{background:var(--green);}
+.card-step.todo{background:var(--surface);color:var(--txt-3);border:1px solid var(--border);}
+.steps{display:flex;flex-wrap:wrap;gap:14px 20px;}
+.step{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt-2);}
+.step.cur{color:var(--txt-1);font-weight:600;}
+
+/* Barra de proporção (frequência, ocupação): escala de navy, não é andamento */
+.prop{height:6px;border-radius:3px;background:var(--border-2);overflow:hidden;}
+.prop-fill{height:100%;border-radius:3px;background:var(--brand-chart-color);}
+.prop-fill.warn{background:var(--amber);}
+.prop.lg{height:8px;border-radius:4px;}
+
+/* ============================================================================
+   Frase-resumo e faixa de indicadores (DS §10.5)
+   ============================================================================ */
+.sum-eyebrow{font-size:12px;font-weight:500;color:var(--txt-3);margin-bottom:6px;}
+.sum-sentence{font-family:var(--font-serif);font-size:26px;font-weight:400;line-height:1.22;letter-spacing:-.01em;color:var(--txt-1);max-width:38ch;}
+.sum-sentence strong{font-weight:700;}
+.ind-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.ind-stat{display:flex;flex-direction:column;gap:8px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-1);text-align:left;color:inherit;text-decoration:none;}
+a.ind-stat,button.ind-stat{cursor:pointer;transition:border-color .12s,box-shadow .12s;}
+a.ind-stat:hover,button.ind-stat:hover{border-color:var(--border-hover);box-shadow:var(--sh-2);}
+.ind-k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--txt-2);}
+.ind-v{font-family:var(--font-serif);font-size:32px;font-weight:700;line-height:1.05;color:var(--txt-1);}
+.ind-v .of{font-size:16px;font-weight:400;color:var(--txt-3);margin-left:2px;}
+.ind-d{font-size:12.5px;color:var(--txt-3);}
+.ind-d b{color:var(--txt-1);font-weight:600;}
+.ind-stat.is-warn{border-color:var(--amber-border);background:var(--amber-bg);} /* plano, sem gradiente (K9) */
+.ind-stat.is-warn .ind-k{color:var(--amber);}
+
+/* ============================================================================
+   Tabela (DS §10.4)
+   ============================================================================ */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-1);overflow:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{position:sticky;top:0;background:var(--surface-2);color:var(--txt-3);font-size:11.5px;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border-2);color:var(--txt-1);vertical-align:middle;}
+.tbl tbody tr:last-child td{border-bottom:0;}
+.tbl tbody tr:hover td{background:var(--acc-bg);}
+.tbl .td-num,.tbl .th-num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;}
+.tbl .td-acoes{text-align:right;white-space:nowrap;}
+.tbl .td-sec{color:var(--txt-3);}
+.tbl .td-pessoa{display:flex;align-items:center;gap:10px;}
+.tbl-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--border-2);font-size:12.5px;color:var(--txt-3);}
+
+/* ============================================================================
+   Diversos
+   ============================================================================ */
+/* Avatar redondo com iniciais (DS §10.4): sem cor por pessoa */
+.mono-av{width:32px;height:32px;border-radius:50%;background:var(--navy-10);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:13px;font-weight:600;flex-shrink:0;letter-spacing:.01em;}
+.mono-av.sm{width:24px;height:24px;font-size:11px;}
+.mono-av.md{width:36px;height:36px;font-size:14px;}
+.mono-av.lg{width:48px;height:48px;font-size:18px;}
+.mono-av.on-navy{background:var(--navy-2);color:var(--brand-sidebar-font);}
+
+/* Skeleton: bloco liso pulsando por opacidade, sem shimmer (DS §5.19.5) */
+.skel{display:block;background:var(--border-2);border-radius:var(--r-sm);animation:skel-pulse 1.2s ease-in-out infinite;}
+.skel.txt{height:12px;}
+.skel.ttl{height:18px;width:60%;}
+.skel.av{width:32px;height:32px;border-radius:50%;}
+@keyframes skel-pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
+
+/* Legenda de gráfico: nome e valor escritos, a cor nunca é o único portador */
+.chart-leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--txt-2);list-style:none;}
+.chart-leg li{display:inline-flex;align-items:center;gap:7px;}
+.chart-sw{width:12px;height:12px;border-radius:3px;background:var(--chart-1);flex-shrink:0;}
+.chart-sw.s2{background:var(--chart-2);}.chart-sw.s3{background:var(--chart-3);}.chart-sw.s4{background:var(--chart-4);}.chart-sw.s5{background:var(--chart-5);}.chart-sw.s6{background:var(--chart-6);}
+.chart-leg .v{font-family:var(--mono);color:var(--txt-1);}
+
+/* Legenda e rótulo (DS §10.4): 12px/600, sem caixa-alta */
+.legenda{font-size:12px;font-weight:600;color:var(--txt-3);}
+.txt-2{color:var(--txt-2);}.txt-3{color:var(--txt-3);}
+.small{font-size:12.5px;}
+.stack{display:flex;flex-direction:column;gap:var(--space-3);}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);}
+.divider{height:1px;background:var(--border-2);}
+
+/* ============================================================================
+   Movimento reduzido (DS §10.2, §11.4 K11): nada anima
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:0s !important;scroll-behavior:auto !important;}
+  .modal-card,.win,.toast{animation:none;}
+  .skel{animation:none;}
+}
