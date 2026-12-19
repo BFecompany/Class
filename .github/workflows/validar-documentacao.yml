@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Conferir arquivos obrigatorios
         run: |
@@ -43,7 +43,7 @@ jobs:
             # Blocos de codigo fechados (numero par de cercas ```)
             fences=$(grep -c '^\s*```' "$f" || true)
             if [ $((fences % 2)) -ne 0 ]; then
-              echo "::error file=$f::Bloco de codigo (```) nao fechado"; status=1
+              echo "::error file=$f::Bloco de codigo com cerca de crases nao fechado"; status=1
             fi
             # Pelo menos um titulo
             if ! grep -qE '^#{1,6} ' "$f"; then
