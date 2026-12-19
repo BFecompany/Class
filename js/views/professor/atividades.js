@@ -136,7 +136,15 @@
       local.busca = local.busca || '';
       local.tabela = local.tabela || {};
       var turmaId = ctx.store.get('turmaId'), turma = q.turma(turmaId);
-      var todas = q.atividadesTurma(turmaId);
+      var ORDEM = { publicada: 0, agendada: 1, rascunho: 2 };
+      // ordem padrão: publicadas (mais recentes primeiro), depois agendadas, depois rascunhos (correção pós-E3)
+      var todas = q.atividadesTurma(turmaId).slice().sort(function (a, b) {
+        var ra = ORDEM[a.situacao] === undefined ? 9 : ORDEM[a.situacao], rb = ORDEM[b.situacao] === undefined ? 9 : ORDEM[b.situacao];
+        if (ra !== rb) { return ra - rb; }
+        var pa = a.publicada_em || '', pb = b.publicada_em || '';
+        if (pa !== pb) { return pa > pb ? -1 : 1; }
+        return (a.prazo || '') > (b.prazo || '') ? -1 : 1;
+      });
       var lista = todas.filter(function (a) { return (local.filtro === 'todas' || a.situacao === local.filtro) && (!local.busca || ui.filtros.casa(a.titulo + ' ' + (a.disciplina ? a.disciplina.nome : ''), local.busca)); });
       var contagens = { todas: todas.length };
       todas.forEach(function (a) { contagens[a.situacao] = (contagens[a.situacao] || 0) + 1; });

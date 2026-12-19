@@ -21,7 +21,10 @@
         return h('section', { class: 'view' }, P.cabecalho({ eyebrow: P.eyebrowPerfil(ctx.def), titulo: 'Início' }), P.vazio({ icone: 'family_restroom', titulo: 'Nenhum estudante vinculado', texto: 'Escolha um estudante no topo da tela.' }));
       }
       var tb = q.turmaDoEstudante(estId), turma = tb ? q.turma(tb.id) : null;
-      var agenda = q.agendaFamilia(respId, estId, D.HOJE, D.somarDias(D.HOJE, 14)).slice(0, 5);
+      // atividades com notificação não lida ("Nova") vêm primeiro; o resto segue por data; no máximo 5 (correção pós-E3)
+      var agenda = q.agendaFamilia(respId, estId, D.HOJE, D.somarDias(D.HOJE, 14)).map(function (i, idx) {
+        return { item: i, idx: idx, nova: i.atividade_id ? !!q.notificacaoNaoLida('responsavel', respId, 'atividades', i.atividade_id) : false };
+      }).sort(function (a, b) { return (a.nova === b.nova) ? a.idx - b.idx : (a.nova ? -1 : 1); }).slice(0, 5);
       var freq = q.frequenciaEstudante(estId);
       var hojeAusente = false;
       if (turma) {
@@ -39,9 +42,8 @@
           h('div', { class: 'est-card-txt' }, h('h2', { class: 'est-card-nome' }, est.nome), h('p', { class: 'est-card-sub' }, turma ? turma.nome + ' · ' + T.rotulo('turno', turma.turno) + ' · ' + turma.escola.nome_curto : 'Sem matrícula ativa'))),
         ui.seloDemo({ sm: true }));
 
-      var compromissos = agenda.length ? h('div', { class: 'lista-simples' }, agenda.map(function (i) {
-        var nova = i.atividade_id ? !!q.notificacaoNaoLida('responsavel', respId, 'atividades', i.atividade_id) : false;
-        return P.itemAgenda(i, { href: hrefAgenda(i), nova: nova });
+      var compromissos = agenda.length ? h('div', { class: 'lista-simples' }, agenda.map(function (x) {
+        return P.itemAgenda(x.item, { href: hrefAgenda(x.item), nova: x.nova });
       })) : P.vazio({ icone: 'event_available', titulo: 'Nada marcado nos próximos 14 dias' });
 
       var cardFreq = P.card('Frequência · ' + (freq.periodo ? freq.periodo.nome : ''), h('div', { class: 'stack' },

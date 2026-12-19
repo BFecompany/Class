@@ -194,7 +194,8 @@ button.tb-ctx .mat{font-size:17px;color:var(--txt-3);}
 .pop-item:disabled{color:var(--txt-4);cursor:not-allowed;}
 .pop-item:focus-visible{outline-offset:-2px;}
 .np-pop .np-list{overscroll-behavior:contain;}
-.np-item.is-clicavel{cursor:pointer;width:100%;text-align:left;color:inherit;}
+.np-item.is-clicavel{cursor:pointer;width:100%;text-align:left;color:inherit;text-decoration:none;}
+a.np-item:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2px;}
 .np-item.is-clicavel:hover{background:var(--surface-2);}
 .np-item.is-nova.is-clicavel:hover{background:var(--acc-light);}
 .np-item > div{min-width:0;flex:1 1 auto;}

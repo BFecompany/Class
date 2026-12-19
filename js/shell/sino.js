@@ -27,6 +27,22 @@
   }
   function atualizarTodos() { Array.prototype.forEach.call(document.querySelectorAll('[data-sino]'), sincronizar); }
 
+  // Destino de uma notificação com referência (correção pós-E3): atividade abre o compromisso/atividade do perfil em uso;
+  // conversa abre a conversa. Sem destino, o item só marca como lida.
+  function destino(n, ud) {
+    if (!ud || !n.ref_tabela || !n.ref_id) { return null; }
+    var perfil = ud.perfil, id = n.ref_id, db = BFCO.db;
+    if (n.ref_tabela === 'atividades' && db.get('atividades', id)) {
+      if (perfil === 'familia') { var e = db.um('eventos', { atividade_id: id }); return '#/familia/agenda/' + (e ? e.id : 'atv:' + id); }
+      if (perfil === 'estudante') { return '#/estudante/atividades/' + id; }
+      if (perfil === 'professor') { return '#/professor/atividades/' + id; }
+    }
+    if (n.ref_tabela === 'conversas' && db.get('conversas', id)) {
+      if (perfil === 'familia') { return '#/familia/mensagens/' + id; }
+      if (perfil === 'professor') { return '#/professor/mensagens?conversa=' + id; }
+    }
+    return null;
+  }
   function quando(iso) {
     var d = D.soData(iso), hora = D.soHora(iso);
     if (d === D.HOJE) { return 'hoje' + (hora ? ', ' + hora : ''); }
@@ -47,10 +63,16 @@
     function render() {
       var d = dados();
       var itens = d.lista.map(function (n) {
-        var pt = ui.porTipo(n.tipo);
-        return h('button', { type: 'button', class: 'np-item is-clicavel' + (n.lida ? '' : ' is-nova'), 'aria-label': (n.lida ? '' : 'Não lida: ') + n.titulo + ', ' + quando(n.criada_em) + '. Ativar para marcar como lida', onclick: function () { marcar(n); render(); } },
-          ui.cti(pt.icone, pt.familia, { tam: 'sm' }),
-          h('div', null, h('div', { class: 'np-txt' }, n.titulo), h('div', { class: 'np-meta' }, T.rotulo('tipoNotificacao', n.tipo) + ' · ' + quando(n.criada_em))));
+        var pt = ui.porTipo(n.tipo), href = destino(n, d.usuario);
+        var corpo = [ui.cti(pt.icone, pt.familia, { tam: 'sm' }),
+          h('div', null, h('div', { class: 'np-txt' }, n.titulo), h('div', { class: 'np-meta' }, T.rotulo('tipoNotificacao', n.tipo) + ' · ' + quando(n.criada_em) + (href ? ' · abrir' : '')))];
+        var cls = 'np-item is-clicavel' + (n.lida ? '' : ' is-nova');
+        var rotulo = (n.lida ? '' : 'Não lida: ') + n.titulo + ', ' + quando(n.criada_em);
+        if (href) {
+          // link: marca como lida e navega (a troca de rota fecha o popover; BFCO.router.ir cobre a rota já aberta)
+          return h('a', { class: cls, href: href, 'aria-label': rotulo + '. Ativar para abrir', onclick: function (ev) { ev.preventDefault(); marcar(n); if (registro) { registro.fechar('acao'); } BFCO.router.ir(href); } }, corpo);
+        }
+        return h('button', { type: 'button', class: cls, 'aria-label': rotulo + '. Ativar para marcar como lida', onclick: function () { marcar(n); render(); } }, corpo);
       });
       BFCO.dom.limpar(painel);
       painel.appendChild(h('div', { class: 'np-hd' },
