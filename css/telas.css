@@ -108,3 +108,166 @@
 .vit-shells p{color:var(--txt-2);font-size:13px;line-height:1.55;flex:1 1 auto;}
 .vit-janela-form{display:flex;flex-direction:column;gap:var(--space-4);}
 .vit-pilha{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;}
+
+/* ======================================================================================================
+   E3 — Fluxo integrado Professor → Família → Estudante. Só var(--…); componentes vêm da fundação.
+   ====================================================================================================== */
+
+/* ---------- Partes comuns (partes.js): cabeçalho, itens de agenda, detalhe em janela ---------- */
+.view-hd-txt{min-width:0;flex:1 1 320px;}
+.view-hd-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.view-hd-acoes .seg{flex-wrap:wrap;}
+.ag-link{text-decoration:none;color:inherit;border-radius:var(--r-sm);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;width:100%;text-align:left;font:inherit;}
+.ag-link:hover .ag-titulo{color:var(--brand-primary);}
+.ag-link:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px;}
+.ag-corpo{flex:1 1 16ch;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.ag-corpo .ag-titulo{flex:none;}
+.ag-desc{font-size:12.5px;color:var(--txt-3);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ag-selos{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto;}
+.det{display:flex;flex-direction:column;gap:var(--space-4);}
+.det-topo{display:flex;align-items:flex-start;gap:var(--space-3);}
+.det-sub{margin-top:var(--space-2);font-family:var(--font-serif);font-size:17px;color:var(--txt-1);line-height:1.35;}
+.det-dl{display:grid;grid-template-columns:minmax(9ch,auto) 1fr;gap:6px var(--space-4);font-size:13px;}
+.det-dl dt{color:var(--txt-3);}
+.det-dl dd{margin:0;color:var(--txt-1);min-width:0;overflow-wrap:anywhere;}
+.det-texto{margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--txt-2);white-space:pre-line;overflow-wrap:anywhere;}
+.det-entrega{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);}
+.det-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.card-cal .card-bd{padding:var(--space-3);}
+.card-cal > .cal{padding:var(--space-3);}
+.trk-largo{width:160px;}
+.td-pessoa{display:flex;align-items:center;gap:10px;min-width:0;}
+.td-sec{color:var(--txt-3);font-size:12.5px;}
+.tbl-link{color:var(--txt-1);font-weight:500;text-decoration:none;}
+.tbl-link:hover{color:var(--brand-primary);text-decoration:underline;}
+.td-acoes{text-align:right;white-space:nowrap;}
+.steps-ciclo{flex-wrap:wrap;}
+
+/* ---------- P1 Meu dia / P2 Turmas ---------- */
+@container (min-width: 900px){.view-meu-dia .grade-2{grid-template-columns:1fr 1fr;}}
+.turmas-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 900px){.turmas-grid{grid-template-columns:repeat(2,1fr);}}
+.turma-card.is-em-uso{border-color:var(--acc-active);box-shadow:var(--sh-anel);}
+.turma-card .card-bd{display:flex;flex-direction:column;gap:var(--space-3);}
+
+/* ---------- P3 Diário de classe: aulas do dia + chamada (.chamada, PLANO §1.17) ---------- */
+.diario-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);align-items:start;}
+@container (min-width: 1000px){.diario-grid{grid-template-columns:minmax(300px,2fr) minmax(0,3fr);}}
+.diario-dia{display:inline-flex;align-items:center;gap:6px;}
+.diario-dia-txt{font-size:13px;font-weight:500;color:var(--txt-1);min-width:16ch;text-align:center;}
+.aulas-dia{list-style:none;display:flex;flex-direction:column;gap:var(--space-3);}
+.aula-dia{display:flex;flex-direction:column;gap:var(--space-2);padding-bottom:var(--space-3);border-bottom:1px solid var(--border-2);}
+.aula-dia:last-child{border-bottom:0;padding-bottom:0;}
+.aula-dia-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);font-size:13px;}
+.aula-dia-hora{font-size:12px;color:var(--txt-3);min-width:11ch;}
+.aula-dia-disc{font-weight:600;color:var(--txt-1);}
+.aula-dia-prof{flex:1 1 auto;}
+.aula-dia-conteudo{font-size:13px;color:var(--txt-2);line-height:1.55;}
+.chamada{display:flex;flex-direction:column;gap:6px;}
+.chamada-hd{display:none;}
+.chamada-linha{display:grid;grid-template-columns:1fr;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface);}
+.chamada-est{display:flex;align-items:center;gap:10px;min-width:0;}
+.chamada-nome-wrap{display:flex;flex-direction:column;min-width:0;}
+.chamada-nome{font-size:13.5px;font-weight:500;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chamada-cod{font-family:var(--mono);font-size:11px;color:var(--txt-3);}
+.chamada-ctrl .seg{display:inline-flex;}
+.chamada-sit{display:flex;align-items:center;gap:6px;}
+.chamada-resumo{font-size:12.5px;color:var(--txt-2);}
+/* ≥ 600px: duas colunas de cards (Professor em 1024 cai aqui: lista de cards, não grade) */
+@container (min-width: 600px){.chamada{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);}}
+/* ≥ 1000px no contêiner: grade de linhas com cabeçalho */
+@container (min-width: 1000px){
+  .chamada{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .chamada-hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(13ch,auto);gap:var(--space-3);padding:8px var(--space-3);background:var(--surface-2);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--txt-3);border-bottom:1px solid var(--border);}
+  .chamada-linha{grid-template-columns:minmax(0,1fr) auto minmax(13ch,auto);align-items:center;gap:var(--space-3);padding:8px var(--space-3);border:0;border-bottom:1px solid var(--border-2);border-radius:unset;}
+  .chamada-linha:last-child{border-bottom:0;}
+  .chamada-linha:hover{background:var(--surface-2);}
+  .chamada-sit{justify-content:flex-end;}
+}
+
+/* ---------- P4 Atividades: formulário da janela ---------- */
+.form-atividade .field-row{gap:var(--space-3);}
+
+/* ---------- P6 Mensagens: lista + conversa ---------- */
+.msgs-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);align-items:start;}
+@container (min-width: 860px){.msgs-grid{grid-template-columns:300px minmax(0,1fr);}}
+.msgs-card-lista{overflow:hidden;}
+.msgs-lista{display:flex;flex-direction:column;}
+.msg-item{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px var(--space-3);background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--border-2);text-align:left;font:inherit;color:inherit;cursor:pointer;}
+.msg-item:last-child{border-bottom:0;}
+.msg-item:hover{background:var(--surface-2);}
+.msg-item[aria-current="true"]{background:var(--acc-bg);border-left-color:var(--brand-primary);}
+.msg-item:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2px;}
+.msg-item-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto;}
+.msg-item-topo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.msg-item-assunto{font-weight:600;font-size:13.5px;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.msg-item-hora{font-size:11px;color:var(--txt-3);flex-shrink:0;}
+.msg-item-ctx{font-size:12px;color:var(--txt-3);}
+.msg-item-trecho{font-size:12.5px;color:var(--txt-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.msgs-conversa{display:flex;flex-direction:column;gap:var(--space-4);}
+.msgs-conversa-hd{display:flex;align-items:flex-start;gap:var(--space-3);}
+.bolhas{display:flex;flex-direction:column;gap:var(--space-3);}
+.bolha{max-width:min(100%,56ch);padding:10px 14px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--border-2);align-self:flex-start;}
+.bolha.is-minha{align-self:flex-end;background:var(--acc-bg);border-color:var(--info-border,var(--border-2));}
+.bolha.is-sistema{align-self:center;background:none;border:0;padding:0;font-size:12px;color:var(--txt-3);display:inline-flex;align-items:center;gap:4px;text-align:center;}
+.bolha-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;color:var(--txt-3);margin-bottom:4px;}
+.bolha-meta strong{color:var(--txt-2);font-weight:600;}
+.bolha-txt{font-size:13.5px;line-height:1.55;color:var(--txt-1);white-space:pre-line;overflow-wrap:anywhere;}
+.msgs-form-acoes{justify-content:flex-end;flex-wrap:wrap;}
+
+/* ---------- F1 Início da Família ---------- */
+.est-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-4);background:var(--navy);color:var(--brand-sidebar-font);border-radius:var(--r-lg);}
+.est-card-topo{display:flex;align-items:center;gap:var(--space-3);min-width:0;width:100%;}
+.est-card .mono-av{background:var(--navy-2);color:var(--brand-sidebar-font);}
+.est-card-txt{flex:1 1 auto;min-width:0;}
+.est-card-nome{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.2;}
+.est-card-sub{font-size:12.5px;color:var(--brand-sidebar-muted);margin-top:2px;}
+.est-card .pill{background:var(--navy-2);color:var(--brand-sidebar-font);border-color:var(--navy-2);}
+.com-item .ag-selos{flex-basis:100%;justify-content:flex-end;}
+.merenda-ref p{font-size:13.5px;color:var(--txt-1);line-height:1.5;}
+.atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);}
+@container (min-width: 600px){.atalhos{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.atalho{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--txt-1);}
+.atalho:hover{border-color:var(--border-hover);box-shadow:var(--sh-1);}
+.atalho:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px;}
+.atalho-txt{display:flex;flex-direction:column;min-width:0;}
+.atalho-rotulo{font-size:13.5px;font-weight:600;}
+.atalho-sub{font-size:11px;color:var(--txt-3);}
+
+/* ---------- F2 Agenda da Família ---------- */
+.ag-nav{display:flex;align-items:center;gap:var(--space-2);}
+.ag-nav-titulo{flex:1 1 auto;font-size:17px;text-align:center;}
+.ag-dias{display:flex;flex-direction:column;gap:var(--space-4);}
+.ag-dia{display:flex;flex-direction:column;gap:var(--space-2);}
+.ag-dia-hd{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--txt-2);font-family:var(--font);}
+.ag-dia-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-full);background:var(--surface-2);font-family:var(--font-serif);font-size:16px;color:var(--txt-1);flex-shrink:0;}
+.ag-dia.is-hoje .ag-dia-num{background:var(--brand-primary);color:var(--brand-primary-text);}
+.ag-dia .lista-simples{padding:0 var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+.ag-dia .ag-item{padding:10px 0;}
+
+/* ---------- E1 Jornada / E2 Atividades do Estudante ---------- */
+.destaque{display:flex;flex-direction:column;gap:6px;padding:var(--space-4);background:var(--navy);color:var(--brand-sidebar-font);border-radius:var(--r-lg);text-decoration:none;}
+.destaque:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px;}
+.destaque.is-livre{background:var(--surface);color:var(--txt-1);border:1px solid var(--border);}
+.destaque-eyebrow{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-sidebar-muted);}
+.destaque.is-livre .destaque-eyebrow,.destaque.is-livre .destaque-meta{color:var(--txt-3);}
+.destaque-titulo{font-family:var(--font-serif);font-size:22px;font-weight:700;line-height:1.2;}
+.destaque-meta{font-size:13px;color:var(--brand-sidebar-muted);}
+.destaque-acao{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600;}
+.atv-lista{display:flex;flex-direction:column;gap:var(--space-2);}
+.atv-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:inherit;min-height:56px;}
+.atv-card:hover{border-color:var(--border-hover);box-shadow:var(--sh-1);}
+.atv-card:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px;}
+.atv-card.lg{padding:14px;min-height:68px;}
+.atv-corpo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
+.atv-titulo{font-size:14px;font-weight:600;color:var(--txt-1);}
+.atv-card.lg .atv-titulo{font-size:16px;}
+.atv-meta{font-size:12px;color:var(--txt-3);}
+.atv-selos{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex-shrink:0;}
+.atv-card{flex-wrap:wrap;}
+@container (max-width: 479px){.atv-card .atv-selos{flex-basis:100%;justify-content:flex-start;}}
+.trilha-item{display:flex;flex-direction:column;gap:6px;}
+.trilha-nome{font-weight:600;font-size:13.5px;}
+.is-kids .view-titulo{font-size:28px;}
+.is-kids .btn-secondary,.is-kids .btn-primary{min-height:44px;}
+.view-est-atividades .atv-lista{min-height:120px;}

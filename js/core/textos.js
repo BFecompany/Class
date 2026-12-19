@@ -28,7 +28,10 @@
     conversaEstudante: 'Conversa com registro, acompanhada pela escola',
     tecnologia: 'Tecnologia BF&CO. Class',
     emConstrucao: 'Em construção nesta etapa',
-    emBreve: 'Disponível em breve na demonstração'
+    emBreve: 'Disponível em breve na demonstração',
+    enviadaDemo: 'Enviada na demonstração',
+    anexoFicticio: 'arquivo fictício, sem conteúdo',
+    nenhumEnvio: 'Nenhum dado sai desta demonstração.'
   };
 
   var toasts = {
@@ -36,6 +39,9 @@
     diarioSalvo: 'Diário salvo na demonstração',
     atividadePublicada: 'Atividade publicada na demonstração',
     mensagemRegistrada: 'Mensagem registrada na demonstração. Nada foi enviado.',
+    reuniaoSolicitada: 'Solicitação de reunião registrada na demonstração. Nada foi enviado.',
+    rascunhoSalvo: 'Rascunho salvo na demonstração',
+    entregaRegistrada: 'Entrega registrada na demonstração. Nenhum arquivo foi enviado.',
     cadastroSimulado: 'Cadastro simulado na demonstração. Nenhum dado foi salvo fora desta tela.',
     relatorioSimulado: 'Relatório simulado: nenhum documento oficial foi gerado',
     solicitacaoSimulada: 'Solicitação simulada na demonstração',

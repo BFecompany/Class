@@ -345,4 +345,51 @@
     });
   };
   q.leituraDe = function (comunicadoId, responsavelId) { return db.um('leituras_comunicado', { comunicado_id: comunicadoId, responsavel_id: responsavelId }); };
+  /* ---------- Apoio às telas da E3 (Professor, Família, Estudante) ---------- */
+  // Grade de hoje de uma turma, na ordem das aulas, com a disciplina
+  q.horariosDoDia = function (turmaId, data) {
+    var ds = D.diaSemana(data || D.HOJE);
+    return db.select('horarios', { turma_id: turmaId, dia_semana: ds }, { ordenar: 'ordem' }).map(function (hr) { return Object.assign({}, hr, { disciplina: db.get('disciplinas', hr.disciplina_id) }); });
+  };
+  // Disciplinas oficiais que um profissional leciona numa turma (currículo já definido pela rede; CTX §2.3)
+  q.disciplinasDoProfissionalNaTurma = function (turmaId, profissionalId) {
+    return q.disciplinasDaTurma(turmaId).filter(function (td) { return td.profissional_id === profissionalId; });
+  };
+  q.atividade = function (atividadeId) {
+    var a = db.get('atividades', atividadeId);
+    if (!a) { return null; }
+    return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), profissional: db.get('profissionais', a.profissional_id), turma: q.turma(a.turma_id) });
+  };
+  // Entregas de uma atividade, em ordem alfabética (nunca por nota ou desempenho: sem ranking)
+  q.entregasDaAtividade = function (atividadeId) {
+    return db.select('entregas', { atividade_id: atividadeId }).map(function (e) { return Object.assign({}, e, { estudante: db.get('estudantes', e.estudante_id) }); })
+      .filter(function (e) { return !!e.estudante; })
+      .sort(function (a, b) { return a.estudante.nome < b.estudante.nome ? -1 : (a.estudante.nome > b.estudante.nome ? 1 : 0); });
+  };
+  // Agenda de um professor: todas as suas turmas (sem repetir eventos de escola/rede) + reuniões dele
+  q.agendaProfessor = function (profissionalId, de, ate) {
+    var vistos = {}, itens = [];
+    q.turmasDoProfessor(profissionalId).forEach(function (t) {
+      q.agendaTurma(t.id, de, ate).forEach(function (i) { if (vistos[i.id]) { return; } vistos[i.id] = true; itens.push(Object.assign({}, i, { turma: i.turma_id ? db.get('turmas', i.turma_id) : null })); });
+    });
+    db.select('reunioes', function (r) { return r.profissional_id === profissionalId && D.entre(r.inicio, de, ate) && r.situacao !== 'cancelada'; }).forEach(function (r) {
+      var resp = db.get('responsaveis', r.responsavel_id), est = db.get('estudantes', r.estudante_id);
+      itens.push({ id: 'reu:' + r.id, origem: 'reuniao', tipo: 'reuniao', titulo: 'Reunião com ' + (resp ? resp.nome : 'responsável'), descricao: (est ? 'Sobre ' + est.nome + ' · ' : '') + BFCO.textos.situacao('reuniao', r.situacao).rotulo, inicio: r.inicio, fim: null, local: null, publico: 'equipe', escopo: 'escola', escola_id: r.escola_id, reuniao: r });
+    });
+    return itens.sort(function (a, b) { return a.inicio < b.inicio ? -1 : (a.inicio > b.inicio ? 1 : 0); });
+  };
+  // Conversas institucionais de um profissional, por canal ('professor' = com responsáveis; 'estudante_professor' = com estudantes das próprias disciplinas)
+  q.conversasDoProfissional = function (profissionalId, canais) {
+    return q.conversasDe(function (c) { return c.profissional_id === profissionalId && (!canais || canais.indexOf(c.canal) >= 0); }).map(function (c) {
+      return Object.assign(c, { turma: c.turma_id ? db.get('turmas', c.turma_id) : null });
+    });
+  };
+  q.conversa = function (conversaId) { var l = q.conversasDe({ id: conversaId }); return l.length ? Object.assign(l[0], { turma: l[0].turma_id ? db.get('turmas', l[0].turma_id) : null }) : null; };
+  // Notificação ainda não lida de um destinatário sobre uma referência (base do selo "Nova")
+  q.notificacaoNaoLida = function (destTipo, destId, refTabela, refId) {
+    return db.um('notificacoes', { destinatario_tipo: destTipo, destinatario_id: destId, ref_tabela: refTabela, ref_id: refId, lida: false });
+  };
+  q.materiaisDaTurma = function (turmaId) {
+    return db.select('materiais', { turma_id: turmaId }, { ordenar: '-publicado_em' }).map(function (m) { return Object.assign({}, m, { disciplina: db.get('disciplinas', m.disciplina_id) }); });
+  };
 })(window.BFCO);

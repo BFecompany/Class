@@ -193,7 +193,8 @@
     var celular = (def.layout === 'mobile') && BFCO.shell && typeof BFCO.shell.emCelular === 'function' && BFCO.shell.emCelular();
     if (celular && BFCO.shell && typeof BFCO.shell.montarPaginaCheia === 'function') {
       // layout celular: página cheia com "Voltar" (PLANO §1.8)
-      BFCO.shell.montarPaginaCheia({ def: def, ctx: ctx, no: no, titulo: titulo, voltar: preencherPai(def.pai, r.params) });
+      // href precisa do "#": sem ele, safeHref recusa a rota e o "Voltar" cairia em "#/" (bug corrigido na E3)
+      BFCO.shell.montarPaginaCheia({ def: def, ctx: ctx, no: no, titulo: titulo, voltar: '#' + preencherPai(def.pai, r.params) });
       focarTitulo();
       return;
     }
@@ -273,7 +274,7 @@
       if (info.chave === 'layoutMobile') { recarregar(); return; } // troca de shell: janela ↔ página cheia, mockup ↔ web
       atualizar();
     });
-    BFCO.bus.on('demo:reiniciada', function () { recarregar(); });
+    BFCO.bus.on('demo:reiniciada', function () { locais = {}; recarregar(); }); // estado efêmero das telas também volta ao início
     var hash = location.hash || '';
     if (hash && hash.indexOf('#/') !== 0) { hash = ''; }
     navegar(hash);

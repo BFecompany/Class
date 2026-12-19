@@ -3,7 +3,8 @@
    (determinístico: BFCO.aleatorio com semente fixa) e congelado; reset() copia o seed para as tabelas vivas.
    API: select(tabela, filtro, opcoes) · get(tabela, id) · insert(tabela, linha) · update(tabela, id, patch) ·
         remove(tabela, id) · count(tabela, filtro) · snapshot() · reset() · somaVerificacao()
-   Toda escrita emite bus.emit('db:mudou', { tabela, op, id }). */
+   Toda escrita emite bus.emit('db:mudou', { tabela, op, id }). db.lote(fn) agrupa várias escritas (ex.: publicar uma
+   atividade = 1 atividade + 1 evento + N entregas + N notificações) e emite um único 'db:mudou' por tabela ao final. */
 (function (BFCO) {
   'use strict';
   var esquema = BFCO.db.esquema;
@@ -15,6 +16,29 @@
   var vivas = {};         // tabelas em uso
   var indices = {};       // tabela → { id → linha }
   var contadores = {};    // ids gerados em runtime
+  var emLote = 0, pendentesLote = {};   // db.lote(): agrupa eventos por tabela
+
+  function emitir(info) {
+    if (emLote) {
+      var p = pendentesLote[info.tabela] || (pendentesLote[info.tabela] = { tabela: info.tabela, op: 'lote', ids: [] });
+      p.ids.push(info.id);
+      return;
+    }
+    BFCO.bus.emit('db:mudou', info);
+  }
+  function lote(fn) {
+    emLote++;
+    var r;
+    try { r = fn(); }
+    finally {
+      emLote--;
+      if (!emLote) {
+        var p = pendentesLote; pendentesLote = {};
+        Object.keys(p).forEach(function (k) { BFCO.bus.emit('db:mudou', p[k]); });
+      }
+    }
+    return r;
+  }
 
   function tabelasVazias() {
     var t = {};
@@ -139,14 +163,14 @@
     if (indices[nome][nova[pk]]) { throw new Error('db: id duplicado em ' + nome + ': ' + nova[pk]); }
     tabela(nome).push(nova);
     indices[nome][nova[pk]] = nova;
-    BFCO.bus.emit('db:mudou', { tabela: nome, op: 'insert', id: nova[pk], linha: nova });
+    emitir({ tabela: nome, op: 'insert', id: nova[pk], linha: nova });
     return nova;
   }
   function update(nome, id, patch) {
     var linha = get(nome, id);
     if (!linha) { return null; }
     Object.assign(linha, patch);
-    BFCO.bus.emit('db:mudou', { tabela: nome, op: 'update', id: id, linha: linha });
+    emitir({ tabela: nome, op: 'update', id: id, linha: linha });
     return linha;
   }
   function remove(nome, id) {
@@ -155,7 +179,7 @@
       if (lista[i][pk] === id) {
         lista.splice(i, 1);
         delete indices[nome][id];
-        BFCO.bus.emit('db:mudou', { tabela: nome, op: 'remove', id: id });
+        emitir({ tabela: nome, op: 'remove', id: id });
         return true;
       }
     }
@@ -168,7 +192,7 @@
   function volumes() { var v = {}; esquema.nomes.forEach(function (n) { v[n] = vivas[n] ? vivas[n].length : 0; }); return v; }
 
   Object.assign(BFCO.db, {
-    construirSeed: construirSeed, reset: reset, select: select, um: um, get: get, insert: insert, update: update, remove: remove,
+    construirSeed: construirSeed, reset: reset, select: select, um: um, get: get, insert: insert, update: update, remove: remove, lote: lote,
     count: count, snapshot: snapshot, somaVerificacao: somaVerificacao, somaAtual: somaAtual, tabelas: tabelas, volumes: volumes,
     casaFiltro: casaFiltro, fnv1a: fnv1a, serializar: serializar,
     seedCongelado: function () { return seed; }
