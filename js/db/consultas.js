@@ -526,4 +526,104 @@
       entregasPendentes: db.count('entregas', function (e) { var a = db.get('atividades', e.atividade_id); return e.estudante_id === estudanteId && a && a.situacao === 'publicada' && (e.situacao === 'pendente' || e.situacao === 'atrasada'); })
     };
   };
+
+  /* ---------- Apoio às telas da E5 (Secretaria: visão macro) ----------
+     Só agregados: nenhuma consulta daqui devolve estudante, responsável ou registro individual (CTX §5.3).
+     Frequência da rede: q.totaisRede() (ponderada por estudantes). Para um recorte mensal, a mesma ponderação mês a mês. */
+  q.rede = function () { return db.select("rede")[0] || null; };
+  // Meses com indicador mensal (AAAA-MM), em ordem; com periodoId, só os meses que terminam dentro do bimestre
+  q.mesesComIndicador = function (periodoId) {
+    var vistos = {}, meses = [];
+    db.select("indicadores_escola_mensal").forEach(function (m) { if (!vistos[m.mes]) { vistos[m.mes] = true; meses.push(m.mes); } });
+    meses.sort();
+    if (!periodoId) { return meses; }
+    var p = db.get("periodos", periodoId);
+    if (!p) { return meses; }
+    return meses.filter(function (mes) { var fim = D.fimMes(mes + "-01"); return fim >= p.inicio && fim <= p.fim; });
+  };
+  // Série mensal: de uma unidade (linhas do seed) ou da rede (frequência ponderada por estudantes; registros somados)
+  q.serieMensal = function (escolaId, periodoId) {
+    var meses = q.mesesComIndicador(periodoId);
+    if (escolaId) {
+      return q.indicadoresMensais(escolaId).filter(function (m) { return meses.indexOf(m.mes) >= 0; })
+        .map(function (m) { return { mes: m.mes, frequencia: m.frequencia, registros_aula: m.registros_aula }; });
+    }
+    var pesos = {};
+    db.select("indicadores_escola").forEach(function (i) { pesos[i.escola_id] = i.estudantes; });
+    return meses.map(function (mes) {
+      var linhas = db.select("indicadores_escola_mensal", { mes: mes }), est = 0, acum = 0, reg = 0;
+      linhas.forEach(function (l) { var p = pesos[l.escola_id] || 0; est += p; acum += l.frequencia * p; reg += l.registros_aula || 0; });
+      return { mes: mes, frequencia: est ? arred(acum / est, 1) : 0, registros_aula: reg };
+    });
+  };
+  function mediaFrequencia(serie) { return serie.length ? arred(serie.reduce(function (s, m) { return s + m.frequencia; }, 0) / serie.length, 1) : null; }
+  // Indicadores de um recorte (rede ou unidade × ano letivo ou bimestre). Sem bimestre, a frequência é a de referência:
+  // rede = q.totaisRede().frequenciaPonderada; unidade = indicadores_escola.frequencia_periodo. Com bimestre, média dos meses.
+  q.indicadoresRecorte = function (filtros) {
+    filtros = filtros || {};
+    var escolaId = filtros.escolaId || null, periodoId = filtros.periodoId || null;
+    var serie = q.serieMensal(escolaId, periodoId), periodo = periodoId ? db.get("periodos", periodoId) : null;
+    var r;
+    if (escolaId) {
+      var ind = q.indicadoresEscola(escolaId);
+      if (!ind) { return null; }
+      r = { escolas: 1, estudantes: ind.estudantes, turmas: ind.turmas, professores: ind.professores, capacidade: ind.capacidade,
+        contasVinculadas: ind.contas ? ind.contas.vinculadas : 0, contasAcessaram: ind.contas ? ind.contas.acessaram_periodo : 0,
+        frequencia: periodoId ? mediaFrequencia(serie) : ind.frequencia_periodo, diariosEmDiaPct: ind.diarios_em_dia_pct, escola: ind.escola };
+    } else {
+      var t = q.totaisRede();
+      r = { escolas: t.escolas, estudantes: t.estudantes, turmas: t.turmas, professores: t.professores, capacidade: t.capacidade,
+        contasVinculadas: t.contasVinculadas, contasAcessaram: t.contasAcessaram, frequencia: periodoId ? mediaFrequencia(serie) : t.frequenciaPonderada, escola: null };
+    }
+    r.adesaoPct = r.contasVinculadas ? arred(100 * r.contasAcessaram / r.contasVinculadas, 1) : 0;
+    r.ocupacaoPct = r.capacidade ? arred(100 * r.estudantes / r.capacidade, 1) : 0;
+    r.registros = serie.reduce(function (s, m) { return s + (m.registros_aula || 0); }, 0);
+    r.serie = serie; r.meses = serie.map(function (m) { return m.mes; }); r.periodo = periodo;
+    r.frequenciaCalculadaDe = periodoId ? "mensal" : (escolaId ? "periodo" : "rede");
+    return r;
+  };
+  // Frequência de cada unidade no recorte (ordem alfabética; quem ordena é a tela, a pedido do usuário)
+  q.frequenciaPorEscola = function (periodoId) {
+    return q.escolas().map(function (e) {
+      var ind = db.get("indicadores_escola", e.id);
+      var freq = periodoId ? mediaFrequencia(q.serieMensal(e.id, periodoId)) : (ind ? ind.frequencia_periodo : null);
+      return { escola: e, estudantes: ind ? ind.estudantes : 0, frequencia: freq };
+    });
+  };
+  // Unidades com indicadores, contas e total de pendências agregadas (para listas e tabelas da Secretaria)
+  q.escolasRede = function () {
+    return q.escolas().map(function (e) {
+      var ind = q.indicadoresEscola(e.id), pend = ind ? ind.pendencias : {};
+      var totalPend = Object.keys(pend).reduce(function (s, k) { return s + (pend[k] || 0); }, 0);
+      return Object.assign({}, e, { ind: ind, pendenciasTotal: totalPend, etapas_nomes: e.etapas.map(function (id) { var et = db.get("etapas", id); return et ? et.nome : id; }),
+        direcao: e.responsavel_id ? db.get("profissionais", e.responsavel_id) : null, contas: ind ? ind.contas : null });
+    });
+  };
+  // Estudantes por etapa e por turno (agregado de estudantes_por_etapa), da rede ou de uma unidade; ordem das etapas = tabela etapas
+  q.estudantesPorEtapaAgrupado = function (escolaId) {
+    var linhas = q.estudantesPorEtapa(escolaId), porEtapa = {}, porTurno = {};
+    linhas.forEach(function (l) { porEtapa[l.etapa_id] = (porEtapa[l.etapa_id] || 0) + l.estudantes; porTurno[l.turno] = (porTurno[l.turno] || 0) + l.estudantes; });
+    var etapas = db.select("etapas").filter(function (e) { return porEtapa[e.id]; }).map(function (e) { return { etapa: e, estudantes: porEtapa[e.id] }; });
+    var turnos = ["manha", "tarde", "noite"].filter(function (t) { return porTurno[t]; }).map(function (t) { return { turno: t, estudantes: porTurno[t] }; });
+    return { porEtapa: etapas, porTurno: turnos, total: soma(linhas, "estudantes"), linhas: linhas.map(function (l) { return Object.assign({}, l, { etapa: db.get("etapas", l.etapa_id), escola: db.get("escolas", l.escola_id) }); }) };
+  };
+  q.movimentacoesResumo = function (escolaId) {
+    var lista = db.select("movimentacoes", function (m) { return !escolaId || m.escola_origem_id === escolaId || m.escola_destino_id === escolaId; }, { ordenar: "-data" })
+      .map(function (m) { return Object.assign({}, m, { origem: m.escola_origem_id ? db.get("escolas", m.escola_origem_id) : null, destino: m.escola_destino_id ? db.get("escolas", m.escola_destino_id) : null }); });
+    var porTipo = {};
+    lista.forEach(function (m) { porTipo[m.tipo] = (porTipo[m.tipo] || 0) + 1; });
+    return { lista: lista, total: lista.length, porTipo: porTipo, aRevisar: lista.filter(function (m) { return m.situacao === "a_revisar"; }).length };
+  };
+  q.planosAcao = function (escolaId) {
+    return db.select("planos_acao", function (p) { return !escolaId || p.escola_id === escolaId; }, { ordenar: "prazo" }).map(function (p) {
+      var etapas = db.select("planos_acao_etapas", { plano_id: p.id }, { ordenar: "ordem" });
+      return Object.assign({}, p, { escola: p.escola_id ? db.get("escolas", p.escola_id) : null, responsavel: db.get("profissionais", p.responsavel_id), etapas: etapas, feitas: etapas.filter(function (e) { return e.feito; }).length });
+    });
+  };
+  // Chamados de manutenção por situação (na demonstração, só a Horizonte tem registros)
+  q.chamadosResumo = function () {
+    var lista = db.select("chamados"), porSituacao = {}, escolas = {};
+    lista.forEach(function (c) { porSituacao[c.situacao] = (porSituacao[c.situacao] || 0) + 1; escolas[c.escola_id] = true; });
+    return { total: lista.length, porSituacao: porSituacao, escolas: Object.keys(escolas).map(function (id) { return db.get("escolas", id); }).filter(Boolean), bloqueados: lista.filter(function (c) { return c.situacao === "bloqueado"; }) };
+  };
 })(window.BFCO);

@@ -326,3 +326,34 @@
 
 /* Formulários das janelas da Gestão */
 .form-aluno .field-row,.form-comunicado .field-row{gap:var(--space-3);}
+
+/* ======================================================================================================
+   E5 — Secretaria de Educação (S1–S4). Só var(--…); componentes vêm da fundação. Container queries, não viewport.
+   ====================================================================================================== */
+.band{display:flex;flex-direction:column;gap:var(--space-2);}
+.band-nota{font-weight:500;}
+/* S1: faixa de 6 cartões; em contêiner largo, 6 por linha */
+.view-sec-inicio .ind-band{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+@container (min-width: 1100px){.view-sec-inicio .ind-band{grid-template-columns:repeat(6,1fr);}}
+.chart-escolas .chart-bar{grid-template-columns:minmax(72px,24%) 1fr auto;}
+.td-escola{min-width:16ch;}
+.td-pills{display:flex;flex-wrap:wrap;gap:4px;}
+.td-acoes-grupo{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.prop-cel{display:flex;flex-direction:column;gap:4px;min-width:120px;}
+.prop-cel .mono{font-size:12px;color:var(--txt-2);white-space:nowrap;}
+/* S2 barra de filtros */
+.sec-barra{justify-content:space-between;align-items:center;gap:var(--space-3);}
+.sec-barra .filtros{flex:1 1 auto;}
+/* S4 filtros de período e unidade */
+.sec-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);}
+.sec-filtros .filtros .select-wrap .input-field{min-width:220px;}
+.lista-perguntas{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt-2);line-height:1.5;}
+.lista-perguntas b{color:var(--txt-1);font-weight:600;}
+/* S3 detalhe da unidade (janela 720) */
+.det-escola .det-acoes{padding-bottom:var(--space-3);border-bottom:1px solid var(--border-2);}
+.det-sec{display:flex;flex-direction:column;gap:var(--space-2);}
+.det-h{font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--txt-1);}
+.det-sub-txt{font-size:12.5px;color:var(--txt-3);}
+.det-escola .ind-band{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+.det-escola .det-dl{padding-top:var(--space-3);border-top:1px solid var(--border-2);}
+.view-corpo{display:flex;flex-direction:column;gap:var(--space-5);}

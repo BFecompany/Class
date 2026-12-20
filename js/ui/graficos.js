@@ -80,12 +80,12 @@
   function linha(opts) {
     opts = opts || {};
     var dados = opts.dados || [], formato = opts.formato || fmtPadrao;
-    var W = 360, H = 160, padL = 8, padR = 8, padT = 20, padB = 26;
+    var n = dados.length, W = Math.max(360, 64 * n), H = 160, padL = 8, padR = 8, padT = 20, padB = 26; // viewBox cresce com os pontos para os rótulos do eixo não se tocarem
     var vals = dados.map(function (d) { return d.valor; });
     var max = opts.max !== undefined ? opts.max : Math.max.apply(null, vals.concat([1]));
     var min = opts.min !== undefined ? opts.min : Math.min.apply(null, vals.concat([0]));
     if (max === min) { max = min + 1; }
-    var n = dados.length, passoX = n > 1 ? (W - padL - padR) / (n - 1) : 0;
+    var passoX = n > 1 ? (W - padL - padR) / (n - 1) : 0;
     var pontos = dados.map(function (d, i) {
       var v = Math.max(min, Math.min(max, d.valor));
       return { x: padL + passoX * i, y: padT + (H - padT - padB) * (1 - (v - min) / (max - min)), d: d };
