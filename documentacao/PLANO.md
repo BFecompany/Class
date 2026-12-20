@@ -230,7 +230,7 @@ O DS §8 e §11.5 pedem que componente novo seja documentado antes do código. E
 | Componente | Classe | Especificação |
 |---|---|---|
 | Faixa de demonstração | `.demo-bar` | §1.14 |
-| Mockup de aparelho | `.device`, `.device-screen` | 390×844 (tokens `--device-w`, `--device-h`), moldura navy `--navy`, raio `--device-r` 44px, barra de status decorativa (`aria-hidden`); a tela interna rola sozinha; some abaixo de 600px |
+| Mockup de aparelho | `.device-escala`, `.device`, `.device-bezel`, `.device-screen` | tela 390×844 (tokens `--device-w`, `--device-h`, raio `--device-tela-r`); corpo 432×886 = aro `--device-frame` 7px com fio de brilho `--device-frame-hi` + borda preta `--device-bezel` 14px, raio externo `--device-corpo-r` 69px; ilha 97×28 com câmera, botões laterais (ação, volume +/−, power), indicador de home 134×5 e sombra no chão, todos decorativos (`aria-hidden`); barra de status 50px com "9:41" em IBM Plex Sans 600; a tela interna rola sozinha, sem barra visível, focável por teclado; o aparelho inteiro escala por igual pela altura disponível (`--device-escala`, 0,7–1, calculada em `aparelho.js`; abaixo disso a página rola); some abaixo de 600px |
 | Barra inferior mobile | `.mnav`, `.mnav-item` | altura `--mobile-nav-h` 64px, 4 itens (ícone 22px + rótulo 12px), ativo em `--brand-primary` com texto 600 (equivalente mobile do item ativo da sidebar), `aria-current="page"` |
 | Topo mobile | `.mtop` | marca da instituição, título Tinos 20px, seletor de estudante (botão com avatar redondo + nome + `expand_more`), sino |
 | Seletor de estudante | `.est-switch` | popover com os estudantes vinculados; cada item mostra nome, série, escola |
@@ -239,7 +239,7 @@ O DS §8 e §11.5 pedem que componente novo seja documentado antes do código. E
 | Certificado modelo | `.cert` | documento com marca BF&CO. Academy, faixa diagonal fixa "MODELO ILUSTRATIVO — SEM VALIDADE" e o mesmo texto no rodapé; área de QR é um quadro tracejado com a legenda "Validação prevista, não disponível" |
 | Passo da apresentação | `.ap-passo` | seção de largura total, título Tinos 44–56px, abertura e fechamento em navy |
 
-Tokens novos vão no `:root` de `design-system.css`, num bloco comentado "Tokens do Class": `--demo-bar-h`, `--device-w`, `--device-h`, `--device-r`, `--mobile-nav-h`, `--mobile-top-h`.
+Tokens novos vão no `:root` de `design-system.css`, num bloco comentado "Tokens do Class": `--demo-bar-h`, `--device-w`, `--device-h`, `--device-r`, `--mobile-nav-h`, `--mobile-top-h`, e os do corpo do aparelho (`--device-aro`, `--device-borda`, `--device-corpo-*`, `--device-*-r`, `--device-chao`, cores `--device-frame`, `--device-frame-hi`, `--device-bezel`, `--device-island`, `--device-cam`, `--device-home`, `--device-shadow` e sombras `--device-sh-*`).
 
 ---
 

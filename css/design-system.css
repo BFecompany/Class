@@ -110,6 +110,25 @@
   --device-w:390px;       /* mockup de aparelho */
   --device-h:844px;
   --device-r:44px;
+  /* corpo do celular realista (PLANO §1.17): aro metálico + borda preta + tela; o aparelho inteiro escala por igual */
+  --device-aro:7px;
+  --device-borda:14px;
+  --device-corpo-w:calc(var(--device-w) + 2 * (var(--device-aro) + var(--device-borda)));   /* 432 */
+  --device-corpo-h:calc(var(--device-h) + 2 * (var(--device-aro) + var(--device-borda)));   /* 886 */
+  --device-corpo-r:69px;
+  --device-borda-r:calc(var(--device-corpo-r) - var(--device-aro));                         /* 62 */
+  --device-tela-r:calc(var(--device-borda-r) - var(--device-borda));                        /* 48 */
+  --device-botao-r:2px;
+  --device-chao:36px;     /* espaço abaixo do corpo para a sombra no chão */
+  --device-frame:#2B2D31;        /* aro: grafite */
+  --device-frame-hi:#4A4D54;     /* fio de brilho interno do aro */
+  --device-bezel:#111214;        /* borda preta até a tela */
+  --device-island:#000000;       /* ilha */
+  --device-cam:#14213D;          /* lente da câmera, azul-escuro discreto */
+  --device-home:#1E2430;         /* indicador de home */
+  --device-shadow:rgba(10,29,77,.28);  /* sombra no chão */
+  --device-sh-fio:0 0 0 1px var(--device-frame-hi);
+  --device-sh-corpo:var(--sh-4),inset 0 0 0 1px var(--device-frame-hi);
   --mobile-nav-h:64px;    /* barra inferior mobile */
   --mobile-top-h:56px;    /* topo mobile */
 }

@@ -144,15 +144,33 @@ button.tb-ctx .mat{font-size:17px;color:var(--txt-3);}
 .palco{display:grid;grid-template-columns:1fr;gap:var(--space-6);align-items:start;width:100%;max-width:1280px;margin:0 auto;padding:var(--space-6) var(--space-5) 48px;}
 .palco-aparelho{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);min-width:0;}
 .palco-controles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2) var(--space-3);}
-.device{width:calc(var(--device-w) + 24px);max-width:100%;height:min(calc(var(--device-h) + 24px),calc(100vh - var(--demo-bar-h) - 132px));min-height:540px;padding:12px;background:var(--navy);border-radius:var(--device-r);box-shadow:var(--sh-4);flex-shrink:0;}
-.device-screen{height:100%;display:flex;flex-direction:column;background:var(--bg);border-radius:calc(var(--device-r) - 12px);overflow:hidden;}
-.device-status{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 20px;background:var(--surface);font-family:var(--mono);font-size:12px;font-weight:500;color:var(--txt-1);flex-shrink:0;}
-.device-status-icones{display:inline-flex;align-items:center;gap:4px;}
-.device-status .mat{font-size:15px;}
+/* Escala uniforme: aparelho.js grava --device-escala (0,7–1) pela altura disponível; a caixa .device-escala ocupa no
+   layout exatamente o tamanho escalado (corpo + sombra no chão) e o .device, em tamanho real, é reduzido por transform. */
+.device-escala{--device-escala:1;position:relative;flex-shrink:0;width:calc(var(--device-corpo-w) * var(--device-escala));height:calc((var(--device-corpo-h) + var(--device-chao)) * var(--device-escala));}
+.device{position:absolute;top:0;left:0;width:var(--device-corpo-w);height:var(--device-corpo-h);padding:var(--device-aro);background:var(--device-frame);border-radius:var(--device-corpo-r);box-shadow:var(--device-sh-corpo);transform:scale(var(--device-escala));transform-origin:0 0;}
+.device::after{content:"";position:absolute;left:12%;right:12%;bottom:-24px;height:22px;background:radial-gradient(closest-side,var(--device-shadow),transparent);filter:blur(6px);z-index:-1;pointer-events:none;}
+.device-bezel{position:relative;height:100%;padding:var(--device-borda);background:var(--device-bezel);border-radius:var(--device-borda-r);box-shadow:var(--device-sh-fio);}
+.device-btn{position:absolute;width:4px;background:var(--device-frame);border-radius:var(--device-botao-r);pointer-events:none;}
+.device-btn.esq{left:-3px;}
+.device-btn.dir{right:-3px;}
+.device-btn.acao{top:140px;height:35px;}
+.device-btn.vol-mais{top:204px;height:69px;}
+.device-btn.vol-menos{top:289px;height:68px;}
+.device-btn.power{top:226px;height:107px;}
+.device-screen{position:relative;height:100%;display:flex;flex-direction:column;background:var(--bg);border-radius:var(--device-tela-r);overflow:hidden;isolation:isolate;}
+.device-ilha{position:absolute;top:13px;left:50%;z-index:2;width:97px;height:28px;margin-left:-48.5px;background:var(--device-island);border-radius:var(--radius-full);pointer-events:none;}
+.device-ilha::after{content:"";position:absolute;right:9px;top:9px;width:10px;height:10px;border-radius:var(--radius-full);background:var(--device-cam);}
+.device-status{display:grid;grid-template-columns:1fr 97px 1fr;align-items:center;height:50px;padding:13px 0 9px;background:var(--surface);font-family:var(--font);font-size:15px;font-weight:600;line-height:28px;color:var(--txt-1);flex-shrink:0;}
+.device-status-hora{justify-self:center;letter-spacing:.01em;}
+.device-status-icones{grid-column:3;justify-self:center;display:inline-flex;align-items:center;gap:4px;}
+.device-status .mat{font-size:16px;}
+.device-home{position:absolute;bottom:8px;left:50%;z-index:2;width:134px;height:5px;margin-left:-67px;background:var(--device-home);border-radius:var(--radius-full);pointer-events:none;}
 .device .mshell{height:100%;min-height:0;flex:1 1 auto;}
 .device .mtop{position:static;flex-shrink:0;}
-.device .mshell-scroll{overflow-y:auto;min-height:0;scrollbar-width:thin;}
-.device .mnav{position:static;flex-shrink:0;}
+.device .mshell-scroll{overflow-y:auto;min-height:0;scrollbar-width:none;}
+.device .mshell-scroll::-webkit-scrollbar{display:none;}
+.device .mshell-scroll:focus-visible{outline-offset:-3px;}
+.device .mnav{position:static;flex-shrink:0;padding-bottom:16px;}
 .palco-painel{display:flex;flex-direction:column;gap:var(--space-4);min-width:0;}
 .palco-painel .card-bd{display:flex;flex-direction:column;gap:var(--space-3);}
 .palco-painel .card-title{font-size:18px;}

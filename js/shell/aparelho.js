@@ -1,18 +1,41 @@
 /* js/shell/aparelho.js — palco com mockup de aparelho (PLANO §1.13, §1.17): no desktop (≥ 600px), Família, Estudante e
-   Academy aparecem num celular de 390×844 (moldura navy, barra de status decorativa, tela interna rola sozinha), com um
+   Academy aparecem num celular de tela 390×844 (corpo 432×887 com aro, borda preta, ilha, botões laterais, indicador de
+   home e sombra no chão, tudo decorativo e aria-hidden; a tela interna rola sozinha, sem barra visível). Quando o
+   aparelho não cabe na altura, ele inteiro é reduzido por igual (escala 0,7–1; abaixo disso a página rola). Há um
    painel ao lado "O que esta tela mostra", a alternância Celular / Web e atalhos. Abaixo de 600px não há moldura
    (mobile.js monta direto na viewport). A alternância grava store.layoutMobile; o roteador recarrega a rota. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, nav = BFCO.shell.nav;
-  var raiz = null, tela = null;
+  var raiz = null, tela = null, caixa = null, observador = null;
+  var ESCALA_MIN = 0.7;
+
+  // Escala pela altura disponível: do topo da caixa (na página, sem rolagem) até o fim da janela, menos o respiro
+  // inferior do palco; assim, cabendo, a página não rola por causa do aparelho.
+  function px(nome) { return parseFloat(getComputedStyle(caixa).getPropertyValue(nome)) || 0; }
+  function atualizarEscala() {
+    if (!caixa || !caixa.isConnected) { return; }
+    var altura = caixa.firstChild.offsetHeight + px('--device-chao');   // corpo em tamanho real + sombra no chão
+    var topo = caixa.getBoundingClientRect().top + window.scrollY;
+    var palco = caixa.closest('.palco'), respiro = palco ? parseFloat(getComputedStyle(palco).paddingBottom) || 0 : 0;
+    var disponivel = window.innerHeight - topo - respiro;
+    var e = Math.max(ESCALA_MIN, Math.min(1, disponivel / altura));
+    e = Math.round(e * 1000) / 1000;
+    if (caixa.style.getPropertyValue('--device-escala') !== String(e)) { caixa.style.setProperty('--device-escala', String(e)); }
+  }
+  window.addEventListener('resize', atualizarEscala);
+  function observar(alvo) {
+    if (observador) { observador.disconnect(); observador = null; }
+    if (window.ResizeObserver) { observador = new ResizeObserver(atualizarEscala); observador.observe(alvo); }
+  }
+  function decoracao(classe) { return h('span', { class: classe, 'aria-hidden': 'true' }); }
 
   function segLayout() {
     return ui.seg({ rotulo: 'Como ver esta tela', valor: BFCO.store.get('layoutMobile'), opcoes: [{ valor: 'celular', rotulo: 'Celular', icone: 'smartphone' }, { valor: 'web', rotulo: 'Web', icone: 'computer' }], aoTrocar: function (v) { BFCO.store.set('layoutMobile', v); } }).el;
   }
   function statusBar() {
     return h('div', { class: 'device-status', 'aria-hidden': 'true' },
-      h('span', null, '09:41'),
+      h('span', { class: 'device-status-hora' }, '9:41'),
       h('span', { class: 'device-status-icones' }, ui.icone('signal_cellular_alt'), ui.icone('wifi'), ui.icone('battery_full')));
   }
   function painel(args) {
@@ -40,14 +63,21 @@
     var app = document.getElementById('app');
     if (!app) { return; }
     var shell = BFCO.shell.mobile.construir(args);
+    var rolagem = shell.querySelector('.mshell-scroll');
+    if (rolagem) { rolagem.setAttribute('tabindex', '0'); rolagem.setAttribute('role', 'region'); rolagem.setAttribute('aria-label', 'Conteúdo da tela do celular'); }
     raiz = h('div', { class: 'shell-palco', 'data-layout': 'mobile', 'data-area': args.def.area || 'class' },
       h('div', { class: 'palco' },
         h('div', { class: 'palco-aparelho' },
-          h('div', { class: 'device', role: 'group', 'aria-label': 'Celular de demonstração' },
-            (tela = h('div', { class: 'device-screen' }, statusBar(), shell)))),
+          (caixa = h('div', { class: 'device-escala' },
+            h('div', { class: 'device', role: 'group', 'aria-label': 'Celular de demonstração' },
+              decoracao('device-btn esq acao'), decoracao('device-btn esq vol-mais'), decoracao('device-btn esq vol-menos'), decoracao('device-btn dir power'),
+              h('div', { class: 'device-bezel' },
+                (tela = h('div', { class: 'device-screen' }, decoracao('device-ilha'), statusBar(), shell, decoracao('device-home')))))))),
         painel(args)));
     BFCO.dom.limpar(app).appendChild(raiz);
     app.removeAttribute('aria-busy');
+    atualizarEscala();
+    observar(raiz.firstChild);
   }
 
   BFCO.shell.aparelho = { montar: montar, segLayout: segLayout };
