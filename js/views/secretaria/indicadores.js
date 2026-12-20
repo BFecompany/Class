@@ -48,10 +48,10 @@
     if (escolaId) {
       adesao = ui.proporcao({ valor: r.contasAcessaram, total: r.contasVinculadas, lg: true, rotulo: 'Contas que acessaram no período', texto: T.numero(r.contasAcessaram) + ' de ' + T.numero(r.contasVinculadas) + ' · ' + fmtPct(r.adesaoPct) });
     } else {
-      var dadosAdesao = q.escolasRede().filter(function (e) { return e.contas; }).map(function (e) { return { rotulo: S.curto(e), valor: e.contas.vinculadas ? Math.round(1000 * e.contas.acessaram_periodo / e.contas.vinculadas) / 10 : 0, contas: e.contas }; }).sort(function (a, b) { return b.valor - a.valor; });
+      var dadosAdesao = q.escolasRede().filter(function (e) { return e.contas; }).map(function (e) { return { rotulo: S.curto(e), valor: e.contas.vinculadas ? Math.round(1000 * e.contas.acessaram_periodo / e.contas.vinculadas) / 10 : 0, contas: e.contas }; }).sort(function (a, b) { return a.rotulo.localeCompare(b.rotulo, 'pt-BR'); });
       adesao = h('div', { class: 'stack' },
         ui.proporcao({ valor: r.contasAcessaram, total: r.contasVinculadas, lg: true, rotulo: 'Rede · contas que acessaram no período', texto: T.numero(r.contasAcessaram) + ' de ' + T.numero(r.contasVinculadas) + ' · ' + fmtPct(r.adesaoPct) }),
-        ui.graficos.barrasH({ dados: dadosAdesao, max: 100, serieUnica: true, formato: fmtPct, titulo: 'Por escola', rotulo: 'Contas de responsáveis que acessaram no período, por escola, do maior para o menor valor: ' + dadosAdesao.map(function (d) { return d.rotulo + ' ' + fmtPct(d.valor) + ' (' + T.numero(d.contas.acessaram_periodo) + ' de ' + T.numero(d.contas.vinculadas) + ')'; }).join('; ') + '.', nota: 'Escala de 0 a 100%. Adesão medida em contas, não em pessoas únicas; o período das contas é o bimestre atual, sem filtro.' }));
+        ui.graficos.barrasH({ dados: dadosAdesao, max: 100, serieUnica: true, formato: fmtPct, titulo: 'Por escola', referencia: { valor: r.adesaoPct, rotulo: 'Média da rede' }, rotulo: 'Contas de responsáveis que acessaram no período, por escola, em ordem alfabética: ' + dadosAdesao.map(function (d) { return d.rotulo + ' ' + fmtPct(d.valor) + ' (' + T.numero(d.contas.acessaram_periodo) + ' de ' + T.numero(d.contas.vinculadas) + ')'; }).join('; ') + '. Média da rede: ' + fmtPct(r.adesaoPct) + '.', nota: 'Escala de 0 a 100%. Unidades em ordem alfabética, sem classificação; a linha tracejada marca a média da rede. Adesão medida em contas, não em pessoas únicas; o período das contas é o bimestre atual, sem filtro.' }));
     }
 
     return {
@@ -66,7 +66,7 @@
         ], { nota: periodoId ? 'cada mês conta no bimestre em que termina' : null }),
         h('div', { class: 'grade-2' },
           P.card('Evolução mensal da frequência', linha, { icone: 'show_chart', familia: 'c-pedag', sub: cap(nomeRecorte) + ' · ' + periodoTexto }),
-          P.card(escolaId ? 'Frequência: unidade e rede' : 'Frequência por escola', comparativo, { icone: 'fact_check', familia: 'c-pedag', sub: periodoTexto + ' · ordem do maior para o menor valor' })),
+          P.card(escolaId ? 'Frequência: unidade e rede' : 'Frequência por escola', comparativo, { icone: 'fact_check', familia: 'c-pedag', sub: periodoTexto + ' · unidades em ordem alfabética' })),
         h('div', { class: 'grade-2' },
           P.card('Estudantes por etapa e turno', etapas, { icone: 'person', familia: 'c-aluno', sub: cap(nomeRecorte) + ' · agregado de matrículas ativas' }),
           P.card('Registros de aula por mês', colunas, { icone: 'menu_book', familia: 'c-pedag', sub: 'Como está a atualização dos diários' })),

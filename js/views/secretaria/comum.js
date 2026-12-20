@@ -68,17 +68,20 @@
       h('div', { class: 'lista-simples' }, lista.map(function (s) { return item(s.icone, s.familia, s.titulo, s.detalhe, opts.semLink ? null : s.href, s.selo); })),
       opts.semCallout ? null : calloutSinal());
   }
-  // Barras de frequência por unidade: série única (navy), do maior para o menor valor, escala 0–100% escrita na nota
+  // Barras de frequência por unidade: série única (navy), unidades em ordem alfabética fixa (sem ranking), linha tracejada
+  // da média ponderada da rede como referência sem destacar unidade, escala 0–100% escrita na nota
   function graficoFrequenciaEscolas(periodoId, opts) {
     opts = opts || {};
     var dados = q.frequenciaPorEscola(periodoId).filter(function (r) { return r.frequencia !== null; })
-      .sort(function (a, b) { return b.frequencia - a.frequencia || (a.escola.nome_curto < b.escola.nome_curto ? -1 : 1); })
-      .map(function (r) { return { rotulo: curto(r.escola), valor: r.frequencia }; });
+      .map(function (r) { return { rotulo: curto(r.escola), valor: r.frequencia }; })
+      .sort(function (a, b) { return a.rotulo.localeCompare(b.rotulo, 'pt-BR'); });
     if (!dados.length) { return P.vazio({ icone: 'bar_chart', titulo: 'Sem indicador no recorte' }); }
+    var media = q.indicadoresRecorte({ periodoId: periodoId }).frequencia;
     return ui.graficos.barrasH({ dados: dados, max: 100, serieUnica: true, formato: function (v) { return T.percentual(v); }, unidade: '',
       titulo: opts.titulo || null, classe: 'chart-escolas',
-      rotulo: 'Frequência por escola, ' + (opts.periodoTexto || 'no período') + ', do maior para o menor valor: ' + dados.map(function (d) { return d.rotulo + ' ' + T.percentual(d.valor); }).join('; ') + '. Escala de 0 a 100%.',
-      nota: opts.nota || 'Escala de 0 a 100%. Ordem do maior para o menor valor, sem classificação de unidades.' });
+      referencia: { valor: media, rotulo: 'Média ponderada da rede' },
+      rotulo: 'Frequência por escola, ' + (opts.periodoTexto || 'no período') + ', em ordem alfabética: ' + dados.map(function (d) { return d.rotulo + ' ' + T.percentual(d.valor); }).join('; ') + '. Média ponderada da rede: ' + T.percentual(media) + '. Escala de 0 a 100%.',
+      nota: opts.nota || 'Escala de 0 a 100%. Unidades em ordem alfabética, sem classificação; a linha tracejada marca a média ponderada da rede.' });
   }
 
   BFCO.views.secretaria.comum = { REF: REF, SINAL_TEXTO: SINAL_TEXTO, curto: curto, eyebrow: eyebrow, pct: pct, plural: plural, periodoRotulo: periodoRotulo, faixa: faixa, item: item, linkEscola: linkEscola, btnVisaoEscola: btnVisaoEscola, propCelula: propCelula, calloutSinal: calloutSinal, sinais: sinais, listaSinais: listaSinais, graficoFrequenciaEscolas: graficoFrequenciaEscolas, stat: G.stat, callout: G.callout };

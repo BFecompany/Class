@@ -1,6 +1,7 @@
 /* js/ui/graficos.js — gráficos SVG na escala de navy (DS §5.19.4; PLANO §6 E2). Sem canvas, sem cor fora da escala.
    Todo gráfico: role="img" + aria-label com os números, legenda escrita embaixo (a cor nunca é o único portador).
-   BFCO.ui.graficos.barrasH({ dados: [{ rotulo, valor }], formato(v), rotulo, max, mostrarValor })
+   BFCO.ui.graficos.barrasH({ dados: [{ rotulo, valor }], formato(v), rotulo, max, referencia: { valor, rotulo } })
+     referencia = linha tracejada em cada barra (ex.: média da rede), sem destacar item nenhum; vai na nota e deve ir no aria-label.
    BFCO.ui.graficos.colunas({ dados: [{ rotulo, valor, warn }], formato, rotulo, min, max, unidade, serieUnica })
    BFCO.ui.graficos.linha({ dados: [{ rotulo, valor }], formato, rotulo, min, max, unidade })
    BFCO.ui.graficos.proporcao(...) = ui.proporcao. Cores: var(--chart-1..6) por ordem de valor; série única = --brand-chart-color. */
@@ -26,24 +27,27 @@
     return (titulo ? titulo + '. ' : '') + dados.map(function (d) { return d.rotulo + ': ' + formato(d.valor) + (unidade || ''); }).join('; ') + '.';
   }
 
-  /* Barras horizontais: rótulo em HTML, barra em SVG, valor em mono. Ordem = a passada (maior → menor quando é categoria). */
+  /* Barras horizontais: rótulo em HTML, barra em SVG, valor em mono. Ordem = a passada (alfabética quando são unidades: sem ranking). */
   function barrasH(opts) {
     opts = opts || {};
     var dados = opts.dados || [], formato = opts.formato || fmtPadrao;
     var max = opts.max || Math.max.apply(null, dados.map(function (d) { return d.valor; }).concat([1]));
+    var ref = opts.referencia && typeof opts.referencia.valor === 'number' ? Math.max(0, Math.min(100, 100 * opts.referencia.valor / max)).toFixed(2) : null;
     var linhas = dados.map(function (d, i) {
       var pct = Math.max(0, Math.min(100, 100 * d.valor / max));
       return h('div', { class: 'chart-bar' },
         h('span', { class: 'chart-bar-l', title: d.rotulo }, d.rotulo),
         svg('svg', { viewBox: '0 0 100 12', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' }, [
           svg('rect', { class: 'chart-trilho', x: 0, y: 2, width: 100, height: 8, rx: 0 }),
-          svg('rect', { class: 'chart-col ' + (opts.serieUnica ? '' : 's' + passo(i, dados.length)) + (d.warn ? ' warn' : ''), x: 0, y: 2, width: pct.toFixed(2), height: 8 })
+          svg('rect', { class: 'chart-col ' + (opts.serieUnica ? '' : 's' + passo(i, dados.length)) + (d.warn ? ' warn' : ''), x: 0, y: 2, width: pct.toFixed(2), height: 8 }),
+          ref !== null ? svg('line', { class: 'chart-ref', x1: ref, x2: ref, y1: 0, y2: 12, 'vector-effect': 'non-scaling-stroke' }) : null
         ]),
         h('span', { class: 'chart-bar-v' }, formato(d.valor)));
     });
     var el = h('div', { class: 'chart chart-h' + (opts.classe ? ' ' + opts.classe : '') },
       opts.titulo ? h('span', { class: 'chart-titulo' }, opts.titulo) : null,
       h('div', { class: 'chart-bars', role: 'img', 'aria-label': opts.rotulo || descricao(opts.titulo, dados, formato, opts.unidade) }, linhas),
+      ref !== null ? h('span', { class: 'chart-nota chart-ref-leg' }, h('span', { class: 'chart-ref-sw', 'aria-hidden': 'true' }), (opts.referencia.rotulo || 'Referência') + ': ' + formato(opts.referencia.valor)) : null,
       opts.nota ? h('span', { class: 'chart-nota' }, opts.nota) : null);
     return el;
   }
