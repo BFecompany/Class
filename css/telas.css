@@ -271,3 +271,58 @@
 .is-kids .view-titulo{font-size:28px;}
 .is-kids .btn-secondary,.is-kids .btn-primary{min-height:44px;}
 .view-est-atividades .atv-lista{min-height:120px;}
+
+/* ======================================================================================================
+   E4 — Gestão escolar (G1–G9). Só var(--…); componentes vêm da fundação. Container queries, não viewport.
+   ====================================================================================================== */
+.lnk-voltar{display:inline-flex;align-items:center;gap:4px;font-size:13px;align-self:flex-start;}
+.lnk-btn{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left;}
+.lnk-btn:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px;border-radius:var(--r-sm);}
+.txt-warn{color:var(--amber);font-weight:600;}
+.ml-6{margin-left:6px;}
+.card-liso{box-shadow:none;}
+.card-tabela > .card-bd{padding:var(--space-3);}
+.card-tabela .tbl-wrap{border:0;}
+.lista-pend{list-style:none;display:flex;flex-direction:column;gap:var(--space-2);}
+.lista-pend li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--txt-1);min-width:0;}
+.lista-pend li > span:nth-child(2){flex:1 1 auto;min-width:0;}
+.tbl .prop{min-width:120px;}
+.grade-2 > *,.grade-2-larga > *{min-width:0;}
+.tbl .stack{gap:4px;}
+
+/* G1 Dashboard: a faixa de indicadores pode ter 6 cartões; em contêiner largo, 3 por linha */
+.view-gestao-inicio .ind-band{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+@container (min-width: 1100px){.view-gestao-inicio .ind-band{grid-template-columns:repeat(6,1fr);}}
+
+/* G3 / G5 cabeçalho de detalhe */
+.aluno-topo{flex:1 1 320px;min-width:0;align-items:center;}
+.aluno-meta{margin-top:var(--space-2);gap:var(--space-2) var(--space-3);font-size:13px;color:var(--txt-2);}
+
+/* G4 barra de filtros + alternância cards/tabela */
+.turmas-barra{justify-content:space-between;align-items:flex-start;gap:var(--space-3);}
+.turmas-barra .filtros{flex:1 1 auto;}
+
+/* G5 grade de horários */
+.tbl-grade th.is-hoje{color:var(--brand-primary);}
+.tbl-grade .grade-slot{display:flex;flex-direction:column;gap:2px;font-weight:500;white-space:nowrap;}
+.tbl-grade .grade-disc{font-weight:500;color:var(--txt-1);}
+.grade-wrap{overflow-x:auto;}
+
+/* G6 passos dos períodos */
+.steps-periodos{gap:var(--space-3) var(--space-5);}
+.steps-periodos .step{align-items:flex-start;}
+.steps-periodos .step-txt{display:flex;flex-direction:column;gap:2px;}
+.steps-periodos .card-step .mat{font-size:14px;}
+.grade-2-larga{align-items:start;}
+@container (min-width: 1100px){.grade-2-larga{grid-template-columns:minmax(0,3fr) minmax(0,2fr);}}
+
+/* G7 filtros da agenda */
+.agenda-filtros{display:flex;flex-direction:column;gap:var(--space-2);}
+.agenda-filtros .filtros{flex-wrap:wrap;}
+
+/* G9 merenda */
+.merenda-barra{justify-content:space-between;align-items:center;gap:var(--space-3);}
+.card-itens{display:block;font-size:13px;line-height:1.45;max-width:36ch;}
+
+/* Formulários das janelas da Gestão */
+.form-aluno .field-row,.form-comunicado .field-row{gap:var(--space-3);}

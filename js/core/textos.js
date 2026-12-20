@@ -47,7 +47,13 @@
     solicitacaoSimulada: 'Solicitação simulada na demonstração',
     cardapioPublicado: 'Cardápio publicado na demonstração',
     etapaConcluida: 'Etapa concluída na demonstração',
-    acaoSimulada: 'Ação simulada na demonstração'
+    acaoSimulada: 'Ação simulada na demonstração',
+    comunicadoPublicado: 'Comunicado publicado na demonstração. Nada foi enviado.',
+    lembreteSimulado: 'Lembrete simulado na demonstração. Nada foi enviado.',
+    encaminhamentoRegistrado: 'Encaminhamento registrado na demonstração. Nada foi enviado.',
+    reuniaoConfirmada: 'Reunião confirmada na demonstração. Nada foi enviado.',
+    cardapioRevisao: 'Cardápio enviado para revisão na demonstração',
+    unidadeTrocada: 'Unidade em uso trocada na demonstração'
   };
 
   // Tons do DS §10.3: ok · info · warn · bad · nv · '' (neutro)

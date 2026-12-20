@@ -392,4 +392,138 @@
   q.materiaisDaTurma = function (turmaId) {
     return db.select('materiais', { turma_id: turmaId }, { ordenar: '-publicado_em' }).map(function (m) { return Object.assign({}, m, { disciplina: db.get('disciplinas', m.disciplina_id) }); });
   };
+  /* ---------- Apoio às telas da E4 (Gestão escolar) ---------- */
+  // Uma unidade tem dado nominal quando as turmas cadastradas batem com o indicador agregado (na demonstração: só a Horizonte).
+  q.escolaTemDadosNominais = function (escolaId) {
+    var ind = db.get('indicadores_escola', escolaId);
+    return !!ind && db.count('turmas', { escola_id: escolaId }) === ind.turmas;
+  };
+  // Estudantes da unidade com matrícula, turma e primeiro responsável (ordem alfabética; nunca por desempenho)
+  q.estudantesDaEscola = function (escolaId) {
+    var turmas = {};
+    db.select('turmas', { escola_id: escolaId }).forEach(function (t) { turmas[t.id] = t; });
+    var vinculos = {};
+    db.select('vinculos').forEach(function (v) { if (!vinculos[v.estudante_id]) { vinculos[v.estudante_id] = v; } });
+    return db.select('matriculas', function (m) { return !!turmas[m.turma_id]; }).map(function (m) {
+      var e = db.get('estudantes', m.estudante_id), t = turmas[m.turma_id], v = vinculos[m.estudante_id];
+      return e ? Object.assign({}, e, { matricula: m, turma: t, serie: db.get('series', t.serie_id), responsavel: v ? db.get('responsaveis', v.responsavel_id) : null, vinculo: v || null }) : null;
+    }).filter(Boolean).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }); });
+  };
+  // Frequência de todos os estudantes de uma vez (um passo pelas frequências): estudante_id → { presencas, ausencias, justificadas, total, pct }
+  q.frequenciaPorEstudante = function (periodoId) {
+    var f = faixaPeriodo(periodoId);
+    var aulas = porId(db.select('aulas', function (a) { return D.entre(a.data, f.de, f.ate); }));
+    var m = {};
+    db.select('frequencias').forEach(function (fr) {
+      if (!aulas[fr.aula_id]) { return; }
+      var c = m[fr.estudante_id] || (m[fr.estudante_id] = { presencas: 0, ausencias: 0, justificadas: 0, total: 0, pct: null });
+      c.total++;
+      if (fr.situacao === 'presente') { c.presencas++; } else if (fr.situacao === 'justificada') { c.justificadas++; } else { c.ausencias++; }
+    });
+    Object.keys(m).forEach(function (k) { m[k].pct = m[k].total ? arred(100 * m[k].presencas / m[k].total, 1) : null; });
+    return m;
+  };
+  // Ausências de um estudante no período, agrupadas por dia (para a aba Frequência do detalhe do aluno)
+  q.ausenciasEstudante = function (estudanteId, periodoId) {
+    var f = faixaPeriodo(periodoId);
+    var aulas = porId(db.select('aulas', function (a) { return D.entre(a.data, f.de, f.ate); }));
+    var porDia = {};
+    db.select('frequencias', { estudante_id: estudanteId }).forEach(function (fr) {
+      var a = aulas[fr.aula_id];
+      if (!a || fr.situacao === 'presente') { return; }
+      var d = porDia[a.data] || (porDia[a.data] = { data: a.data, situacao: fr.situacao, aulas: 0, justificativa: fr.justificativa_id ? db.get('justificativas', fr.justificativa_id) : null });
+      d.aulas++;
+    });
+    return Object.keys(porDia).sort().reverse().map(function (k) { return porDia[k]; });
+  };
+  // Situação do diário de uma turma por dia letivo (do mais recente ao mais antigo), com a frequência do dia
+  q.diariosDaTurma = function (turmaId, limite) {
+    var aulasPorDia = {};
+    db.select('aulas', { turma_id: turmaId }).forEach(function (a) { (aulasPorDia[a.data] = aulasPorDia[a.data] || []).push(a); });
+    var dias = Object.keys(aulasPorDia).sort().reverse();
+    if (limite) { dias = dias.slice(0, limite); }
+    return dias.map(function (d) {
+      var aulas = aulasPorDia[d].sort(function (a, b) { return a.ordem - b.ordem; });
+      var salvo = aulas.every(function (a) { return a.diario_situacao === 'salvo'; });
+      var ids = porId(aulas), total = 0, presentes = 0;
+      db.select('frequencias', function (fr) { return !!ids[fr.aula_id]; }).forEach(function (fr) { total++; if (fr.situacao === 'presente') { presentes++; } });
+      return { data: d, aulas: aulas.map(function (a) { return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id) }); }), salvo: salvo, situacao: salvo ? 'salvo' : 'pendente', pct: total ? arred(100 * presentes / total, 1) : null };
+    });
+  };
+  // Resumo do diário no bimestre: aulas registradas e salvas
+  q.resumoDiarioTurma = function (turmaId, periodoId) {
+    var f = faixaPeriodo(periodoId);
+    var aulas = db.select('aulas', function (a) { return a.turma_id === turmaId && D.entre(a.data, f.de, f.ate); });
+    var salvas = aulas.filter(function (a) { return a.diario_situacao === 'salvo'; }).length;
+    return { aulas: aulas.length, salvas: salvas, pendentes: aulas.length - salvas, pct: aulas.length ? arred(100 * salvas / aulas.length, 1) : null, periodo: f.periodo };
+  };
+  // Grade semanal de uma turma: dia_semana → ordem → horário com disciplina
+  q.gradeDaTurma = function (turmaId) {
+    var lista = db.select('horarios', { turma_id: turmaId }, { ordenar: ['dia_semana', 'ordem'] });
+    var slots = {}, dias = {};
+    lista.forEach(function (hr) {
+      slots[hr.ordem] = slots[hr.ordem] || { ordem: hr.ordem, inicio: hr.inicio, fim: hr.fim };
+      (dias[hr.dia_semana] = dias[hr.dia_semana] || {})[hr.ordem] = Object.assign({}, hr, { disciplina: db.get('disciplinas', hr.disciplina_id) });
+    });
+    return { slots: Object.keys(slots).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.ordem - b.ordem; }), dias: dias, vazia: !lista.length };
+  };
+  // Avaliações agendadas (de hoje em diante) das turmas da unidade
+  q.avaliacoesDaEscola = function (escolaId, aPartirDe) {
+    var turmas = {};
+    db.select('turmas', { escola_id: escolaId }).forEach(function (t) { turmas[t.id] = t; });
+    return db.select('avaliacoes', function (a) { return !!turmas[a.turma_id] && (!aPartirDe || a.data >= aPartirDe); }, { ordenar: 'data' }).map(function (a) {
+      return Object.assign({}, a, { turma: turmas[a.turma_id], disciplina: db.get('disciplinas', a.disciplina_id), periodo: db.get('periodos', a.periodo_id) });
+    });
+  };
+  // Comunicados visíveis à gestão da unidade (rede + escola + turmas da escola), com leituras e o total de destinatários
+  q.comunicadosDaEscola = function (escolaId) {
+    var responsaveisEscola = {};
+    q.estudantesDaEscola(escolaId).forEach(function (e) { db.select('vinculos', { estudante_id: e.id, autorizado: true }).forEach(function (v) { responsaveisEscola[v.responsavel_id] = true; }); });
+    var totalResp = Object.keys(responsaveisEscola).length;
+    return db.select('comunicados', function (c) { return c.escopo === 'rede' || c.escola_id === escolaId; }, { ordenar: '-publicado_em' }).map(function (c) {
+      var leituras = db.select('leituras_comunicado', { comunicado_id: c.id });
+      var destinatarios = null;
+      if (c.publico === 'familias' || c.publico === 'todos') {
+        if (c.escopo === 'turma') { destinatarios = db.count('vinculos', function (v) { return v.autorizado && !!db.um('matriculas', { estudante_id: v.estudante_id, turma_id: c.turma_id, situacao: 'ativa' }); }); }
+        else { destinatarios = totalResp; }
+      }
+      return Object.assign({}, c, { leituras: leituras.length, confirmadas: leituras.filter(function (l) { return l.confirmado; }).length, destinatarios: destinatarios, autor: db.get('profissionais', c.autor_id), turma: c.turma_id ? db.get('turmas', c.turma_id) : null, agendado: !!(c.agendado_para && c.agendado_para > D.AGORA) });
+    });
+  };
+  q.conversasDaEscola = function (escolaId) { return q.conversasDe({ escola_id: escolaId }).map(function (c) { return Object.assign(c, { turma: c.turma_id ? db.get('turmas', c.turma_id) : null }); }); };
+  q.reunioesDaEscola = function (escolaId) {
+    return db.select('reunioes', { escola_id: escolaId }, { ordenar: '-inicio' }).map(function (r) {
+      return Object.assign({}, r, { responsavel: db.get('responsaveis', r.responsavel_id), profissional: db.get('profissionais', r.profissional_id), estudante: r.estudante_id ? db.get('estudantes', r.estudante_id) : null });
+    });
+  };
+  q.solicitacoesDaEscola = function (escolaId) {
+    return db.select('solicitacoes_documentos', { escola_id: escolaId }, { ordenar: '-atualizada_em' }).map(function (s) {
+      return Object.assign({}, s, { estudante: db.get('estudantes', s.estudante_id), responsavel: db.get('responsaveis', s.responsavel_id) });
+    });
+  };
+  // Merenda: execução recente, estoque com itens abaixo do mínimo e contagem de restrições (só o número; detalhe restrito)
+  q.execucaoMerenda = function (escolaId, limite) {
+    var lista = db.select('execucao_merenda', { escola_id: escolaId }, { ordenar: '-data' });
+    var media = lista.length ? Math.round(soma(lista, 'refeicoes_servidas') / lista.length) : 0;
+    var sobras = lista.length ? arred(soma(lista, 'sobras_kg') / lista.length, 1) : 0;
+    return { ultima: lista[0] || null, recentes: (limite ? lista.slice(0, limite) : lista).reverse(), mediaServidas: media, mediaSobras: sobras, dias: lista.length };
+  };
+  q.estoqueMerenda = function (escolaId) {
+    var itens = db.select('estoque_itens', { escola_id: escolaId }, { ordenar: 'item' }).map(function (i) { return Object.assign({}, i, { abaixo: i.quantidade < i.minimo }); });
+    return { itens: itens, abaixo: itens.filter(function (i) { return i.abaixo; }).length };
+  };
+  q.restricoesAlimentaresDaEscola = function (escolaId) {
+    var ids = {};
+    q.estudantesDaEscola(escolaId).forEach(function (e) { ids[e.id] = true; });
+    return db.count('restricoes_alimentares', function (r) { return !!ids[r.estudante_id]; });
+  };
+  // Pendências do estudante que a secretaria escolar acompanha (contagens; nada sensível)
+  q.pendenciasEstudante = function (estudanteId) {
+    return {
+      documentos: db.select('solicitacoes_documentos', function (s) { return s.estudante_id === estudanteId && s.situacao !== 'pronta'; }),
+      justificativas: db.select('justificativas', function (j) { return j.estudante_id === estudanteId && j.situacao !== 'aceita'; }),
+      autorizacoes: db.select('autorizacoes', { estudante_id: estudanteId, situacao: 'pendente' }),
+      entregasPendentes: db.count('entregas', function (e) { var a = db.get('atividades', e.atividade_id); return e.estudante_id === estudanteId && a && a.situacao === 'publicada' && (e.situacao === 'pendente' || e.situacao === 'atrasada'); })
+    };
+  };
 })(window.BFCO);
