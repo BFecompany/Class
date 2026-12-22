@@ -16,9 +16,11 @@ Tudo o que a página precisa está no repositório: fontes (`assets/fonts`), íc
 | E0 | Fundação visual: tokens, classes da fundação, fontes locais, marca, `escape.js`, `dom.js`, `conferir.sh`, vitrine em `index.html` | feita |
 | E1 | Dados em memória (tabelas normalizadas, seed determinístico), estado, roteador por hash, faixa de demonstração, escolha de perfil, Reiniciar, páginas provisórias | feita |
 | E2 | Shells (sidebar com três estados e alfinete, topbar, shell mobile, mockup de aparelho, sub-shell da Academy) e componentes base (janela, modal, toast, popover, pilha de camadas, tabela, filtros, estado vazio, abas, segmentado, calendário, gráficos SVG) | feita |
-| E3–E10 | Perfis, Academy, apresentação, revisão | pendentes |
+| E3–E6 | Perfis curriculares: Professor, Gestão escolar, Secretaria, Família e Estudante | feitas |
+| E7 | BF&CO. Academy: início, catálogo por linha, curso, aula com menu de módulos, Minha formação, certificados e modelo ilustrativo; acompanhamento da Família | feita |
+| E8–E10 | White label, apresentação, telas restantes e revisão | pendentes |
 
-`index.html` abre em `#/apresentacao/1` (moldura provisória da apresentação). **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar.
+`index.html` abre em `#/apresentacao/1` (moldura provisória da apresentação). **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar. A Academy abre pelo atalho em Estudante › Mais (`#/academy`) e, para a Família, em Mais › Academy (`#/familia/academy`, só acompanhamento do estudante selecionado).
 
 Modo de desenvolvimento: abra `index.html?dev=1` e vá a `#/_vitrine` para ver a **verificação do dataset** (somas do contexto, integridade referencial, separação Academy × currículo, determinismo) e a vitrine da fundação. No console: `BFCO.db.verificar()`, `BFCO.db.select('atividades', { turma_id: 'hz-5a' })`, `BFCO.q.totaisRede()`, `BFCO.db.reset()`.
 

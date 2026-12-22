@@ -125,7 +125,7 @@
   /* ---------- construção ---------- */
   function logo(area) {
     var academy = area === 'academy';
-    return h('a', { class: 'logo', href: academy ? '#/academy' : '#/apresentacao/1', 'aria-label': academy ? 'BF&CO. Academy, início' : 'BF&CO. Class, início da apresentação' },
+    return h('a', { class: 'logo', href: academy ? nav.rotaInicial('academy') : '#/apresentacao/1', 'aria-label': academy ? 'BF&CO. Academy, início' : 'BF&CO. Class, início da apresentação' },
       h('span', { class: 'logo-mark', 'aria-hidden': 'true' }),
       h('span', { class: 'logo-name' }, 'BF&CO. ', h('span', { class: 'logo-name-light' }, academy ? 'Academy' : 'Class')));
   }

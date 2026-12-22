@@ -95,7 +95,7 @@
       ['estudante', 'est-001', 'atividade', 'Lista de frações: prazo quarta-feira, 16/09', 'atividades', 'atv-002', '2026-09-09T07:56', false],
       ['estudante', 'est-001', 'comunicado', 'Semana da leitura: escolha seu livro', 'comunicados', 'com-007', '2026-09-11T10:31', false],
       ['estudante', 'est-001', 'mensagem', 'Professor(a) 01 respondeu sua dúvida sobre frações', 'conversas', 'cnv-005', '2026-09-10T17:31', true],
-      ['estudante', 'est-em-01', 'academy', 'Falta uma etapa para concluir Fundamentos de tecnologia', 'academy_matriculas', 'am-001', '2026-09-12T10:00', false],
+      ['estudante', 'est-em-01', 'academy', 'Falta uma etapa para concluir Princípios de tecnologia', 'academy_matriculas', 'am-001', '2026-09-12T10:00', false],
       ['estudante', 'est-em-01', 'evento', 'Simulado interno na quinta-feira, 17/09, às 7h30', 'eventos', 'evt-013', '2026-09-11T11:05', false],
       ['profissional', 'prof-01', 'mensagem', 'Responsável 02 enviou mensagem: Lista de frações', 'conversas', 'cnv-004', '2026-09-12T20:16', false],
       ['profissional', 'prof-01', 'evento', 'Reunião com Responsável 03 confirmada para 17/09, 11h30', 'reunioes', 'reu-002', '2026-09-11T09:00', false],

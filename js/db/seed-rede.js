@@ -140,7 +140,7 @@
      ['nc', 'kids', 26, 10, 190],
      ['mr', 'junior', 64, 28, 480], ['mr', 'future', 72, 36, 560]]
       .forEach(function (a, i) { add('academy_indicadores', { id: 'aci-' + ctx.pad(i + 1, 2), escola_id: a[0], linha_id: a[1], estudantes_ativos: a[2], conclusoes: a[3], horas: a[4] }); });
-    [['Lógica e sequências', 142], ['Pensamento computacional', 118], ['Fundamentos de tecnologia', 96], ['Criatividade digital', 88], ['Cidadania digital', 74], ['Educação financeira', 52]]
+    [['Lógica e sequências', 142], ['Pensamento computacional', 118], ['Princípios de tecnologia', 96], ['Criatividade digital', 88], ['Cidadania digital', 74], ['Educação financeira', 52]]
       .forEach(function (tm, i) { add('academy_temas_uso', { id: 'act-' + ctx.pad(i + 1, 2), tema: tm[0], inscricoes: tm[1] }); });
 
     /* ---- Configuração da demonstração ---- */

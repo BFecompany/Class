@@ -3,7 +3,7 @@
    Horizonte com 428 estudantes e 24 no 5º A, Responsável 01 com 2 vínculos em escolas diferentes, toda fk aponta para
    linha existente, nenhuma fk da Academy para tabelas curriculares, ids únicos, só pseudônimos, nenhuma URL,
    determinismo do gerador (duas construções → mesma soma) e as invariantes da demonstração (diário de hoje pendente,
-   Fundamentos de tecnologia em 89%). Falha vira console.error e um .callout.danger na vitrine. */
+   Princípios de tecnologia em 89%). Falha vira console.error e um .callout.danger na vitrine. */
 (function (BFCO) {
   'use strict';
   var db = BFCO.db, q = BFCO.q, esquema = BFCO.db.esquema, D = BFCO.datas;
@@ -87,8 +87,8 @@
 
     /* ---- 5. Academy ---- */
     var p1 = q.progressoCurso('am-001');
-    conferir('Fundamentos de tecnologia: 3 módulos, 9 etapas, 8 concluídas = 89%', p1 && p1.modulos.length === 3 && p1.total === 9 && p1.concluidas === 8 && p1.pct === 89, p1 ? p1.pct + '%' : 'sem matrícula');
-    conferir('Fundamentos de tecnologia: 3 etapas com questão', p1 && p1.aulas.filter(function (a) { return a.conteudo && a.conteudo.questao; }).length === 3);
+    conferir('Princípios de tecnologia: 3 módulos, 9 etapas, 8 concluídas = 89%', p1 && p1.modulos.length === 3 && p1.total === 9 && p1.concluidas === 8 && p1.pct === 89, p1 ? p1.pct + '%' : 'sem matrícula');
+    conferir('Princípios de tecnologia: 3 etapas com questão', p1 && p1.aulas.filter(function (a) { return a.conteudo && a.conteudo.questao; }).length === 3);
     var p2 = q.progressoCurso('am-002');
     conferir('Comunicação e carreira concluído com modelo de certificado', p2 && p2.concluido && p2.certificado && p2.certificado.codigo_exemplo === 'EXEMPLO-0000' && p2.certificado.modelo_ilustrativo === true);
     var p3 = q.progressoCurso('am-003');

@@ -554,7 +554,7 @@ Ligações que a demonstração **precisa** mostrar (fluxo do CLAUDE.md):
 2. Professor → Atividades → **Nova atividade** (Matemática, disciplina existente da turma) → **Publicar** → toast "Atividade publicada na demonstração" com a ação "Ver como Família".
 3. Família (Responsável 01, Estudante 01) → Agenda: a atividade aparece no dia do prazo, com selo "Nova"; o sino mostra a notificação.
 4. Estudante (Estudante 01) → Atividades: a mesma atividade, mesmo título e prazo.
-5. Estudante (persona Estudante EM 01) → Academy → Fundamentos de tecnologia → Aula → **Concluir etapa** → progresso vai a 100% → Certificados → modelo ilustrativo.
+5. Estudante (persona Estudante EM 01) → Academy → Princípios de tecnologia → Aula → **Concluir etapa** → progresso vai a 100% → Certificados → modelo ilustrativo.
 6. **Reiniciar demonstração** → a atividade some, o diário volta a pendente, o progresso volta a 89%.
 
 ---
@@ -629,17 +629,17 @@ A chamada de **hoje** (14/09) nasce sem registro: o professor vê todos sugerido
 |---|---|
 | Kids (6–10) | Lógica e sequências · Criatividade digital · Escolhas conscientes no dia a dia |
 | Junior (11–14) | Pensamento computacional · Cidadania digital · Organização de projetos |
-| Future (15–17) | Cursos preparatórios online (temas definidos pelo dono): **Fundamentos de tecnologia** (12 h ilustrativas, 3 módulos, 9 etapas; é o curso do fluxo da demonstração e cobre "princípios de tecnologia") · IA básica e uso responsável · Administração e processos · Educação financeira · Fundamentos de gestão · Comunicação e carreira · Marketing e CRM introdutórios |
+| Future (15–17) | Cursos preparatórios online (temas definidos pelo dono): **Princípios de tecnologia** (12 h ilustrativas, 3 módulos, 9 etapas; é o curso do fluxo da demonstração; nome definido pelo cliente na E7, id `acd-fundtec` mantido) · IA básica e uso responsável · Administração e processos · Educação financeira · Fundamentos de gestão · Comunicação e carreira · Marketing e CRM introdutórios |
 | Professional (adultos) | citada só como oferta independente, sem cursos no catálogo do estudante |
 
 Nada de kit, robótica física, aula presencial, diploma técnico ou curso "já existente". Kids usa simulação na tela (ex.: ordenar blocos de instrução numa sequência).
 
 Matrículas seed:
 
-- Estudante EM 01: **Fundamentos de tecnologia** com 8 de 9 etapas concluídas (89%; falta "Concluir etapa" na última) · **Comunicação e carreira** concluído, com modelo de certificado disponível · IA básica e uso responsável com 40%.
+- Estudante EM 01: **Princípios de tecnologia** com 8 de 9 etapas concluídas (89%; falta "Concluir etapa" na última) · **Comunicação e carreira** concluído, com modelo de certificado disponível · IA básica e uso responsável com 40%.
 - Estudante 01: **Lógica e sequências** (Kids) com 50%.
 
-Conteúdo escrito para o demo: as 9 etapas de Fundamentos de tecnologia (texto curto + uma questão de múltipla escolha em 3 delas) e 4 etapas de Lógica e sequências. Os demais cursos só têm título, resumo, objetivos e módulos.
+Conteúdo escrito para o demo: as 9 etapas de Princípios de tecnologia (texto curto + uma questão de múltipla escolha em 3 delas) e 4 etapas de Lógica e sequências. Os demais cursos só têm título, resumo, objetivos e módulos.
 
 ---
 
@@ -733,7 +733,7 @@ Checklist DS §11.4 abreviado como **K1–K11** (na ordem do DS): K1 sem literal
 - **Criar:** `js/views/academy/*.js`, sub-shell da Academy em `shell/`, componente `.cert`.
 - **Dependências:** E6.
 - **Regras:** área separada com marca "BF&CO. Academy" e selo "Formação complementar" em toda tela; catálogo do estudante filtrado pela linha da persona; "vídeo ilustrativo" sem vídeo de terceiros; concluir etapa grava `academy_progresso` e recalcula progresso; certificado sempre com "MODELO ILUSTRATIVO — SEM VALIDADE" (faixa e rodapé), código "EXEMPLO-0000", área de QR tracejada sem QR; nenhuma tela da Academy mostra nota, frequência ou disciplina oficial, e nenhuma tela curricular muda por causa da Academy; sem publicidade, compra, ranking ou gamificação compulsiva (sem pontos, medalhas ou placar).
-- **Aceite:** Estudante EM 01 → Fundamentos de tecnologia → última etapa → Concluir → 100% → certificado acessível; Estudante 01 vê só Kids; Reiniciar volta a 89%.
+- **Aceite:** Estudante EM 01 → Princípios de tecnologia → última etapa → Concluir → 100% → certificado acessível; Estudante 01 vê só Kids; Reiniciar volta a 89%.
 - **Teste:** 1440 (Web e Celular), 390, 360; teclado no menu de módulos e na questão.
 - **Checklist DS:** K3, K4, K5 (violeta só em quadrado/selo), K6, K7, K9.
 
@@ -909,7 +909,7 @@ Você vai executar a etapa E7 (BF&CO. Academy) do protótipo BF&CO. Class. Faça
 
 Leia antes, na íntegra: CLAUDE.md (regras 1, 2 e 3); documentacao/PLANO.md (§2.1, §3.8, §4 item 5, §5.5, §6 E7); documentacao/BFCO_CLASS_CONTEXT.md §2 inteira e §12 inteira; documentacao/DESIGN_SYSTEM_BFCO.md §10.3, §10.4 e §11.4. Onde o PDF diverge do contexto (por exemplo, robótica com blocos e maquete na Academy Kids), vale o contexto.
 
-Implemente A1–A7: home, catálogo filtrado pela linha da persona, detalhe do curso, ambiente de aula com menu de módulos, vídeo ilustrativo (quadro com legenda, sem vídeo de terceiros), texto, questão simples e "Concluir etapa", Minha formação, certificados e o documento .cert. Fluxo: Estudante EM 01 conclui a última etapa de Fundamentos de tecnologia, o progresso vai de 89% a 100% e o modelo de certificado fica acessível.
+Implemente A1–A7: home, catálogo filtrado pela linha da persona, detalhe do curso, ambiente de aula com menu de módulos, vídeo ilustrativo (quadro com legenda, sem vídeo de terceiros), texto, questão simples e "Concluir etapa", Minha formação, certificados e o documento .cert. Fluxo: Estudante EM 01 conclui a última etapa de Princípios de tecnologia, o progresso vai de 89% a 100% e o modelo de certificado fica acessível.
 
 Regras: área separada com marca BF&CO. Academy e selo "Formação complementar" em toda tela; certificado sempre "MODELO ILUSTRATIVO — SEM VALIDADE" com código EXEMPLO-0000 e sem QR; nada de kit, robótica física, aula presencial, diploma técnico ou curso "já existente"; sem compra, publicidade, ranking, pontos ou medalhas; nenhuma tela da Academy mostra nota, frequência ou disciplina oficial.
 

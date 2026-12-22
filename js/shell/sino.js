@@ -48,6 +48,11 @@
       if (perfil === 'familia') { return '#/familia/mensagens?aba=comunicados'; }
       if (perfil === 'estudante') { return '#/estudante/mensagens?aba=avisos'; }
     }
+    // Academy (E7): área separada; o Estudante abre o curso, a Família abre o acompanhamento
+    if (n.ref_tabela === 'academy_matriculas' && db.get('academy_matriculas', id)) {
+      if (perfil === 'estudante') { return '#/academy/curso/' + db.get('academy_matriculas', id).curso_id; }
+      if (perfil === 'familia') { return '#/familia/academy'; }
+    }
     return null;
   }
   function quando(iso) {

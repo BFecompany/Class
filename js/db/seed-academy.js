@@ -2,7 +2,7 @@
    Catálogo ILUSTRATIVO de cursos livres online: nada de kit, robótica física, aula presencial, diploma técnico ou
    curso "já existente". Só estudante_id liga à Class; nenhuma chave para notas, frequências, avaliações,
    disciplinas ou matrículas (MD §2). Progresso é calculado (q.progressoCurso), nunca guardado.
-   Fundamentos de tecnologia: 3 módulos, 9 etapas; Estudante EM 01 tem 8 concluídas (89%). */
+   Princípios de tecnologia: 3 módulos, 9 etapas; Estudante EM 01 tem 8 concluídas (89%). */
 (function (BFCO) {
   'use strict';
   BFCO.db.seeds = BFCO.db.seeds || [];
@@ -32,12 +32,12 @@
       { tipo: 'paragrafo', texto: 'Uma sequência é uma lista de passos em ordem. Para fazer um sanduíche, primeiro você pega o pão, depois coloca o recheio e por último fecha. Se trocar a ordem, não dá certo!' },
       { tipo: 'paragrafo', texto: 'Neste vídeo ilustrativo, veja três sequências do dia a dia e descubra o que acontece quando um passo fica fora do lugar.' }] });
     aula('acd-kl-a2', 'acd-kids-logica-m2', 1, 'Ordene os passos: escovar os dentes', 'exercicio', 6, { blocos: [
-      { tipo: 'paragrafo', texto: 'Arraste os blocos para a ordem certa. Esta é uma simulação na tela: nenhum equipamento é necessário.' },
+      { tipo: 'paragrafo', texto: 'Use as setas para colocar os blocos na ordem certa. Esta é uma simulação na tela: nenhum equipamento é necessário.' },
       { tipo: 'ordenar', itens: ['Molhar a escova', 'Colocar a pasta', 'Escovar por 2 minutos', 'Enxaguar a boca'] }] });
     aula('acd-kl-a3', 'acd-kids-logica-m2', 2, 'Encontre o padrão', 'exercicio', 6, { blocos: [
       { tipo: 'paragrafo', texto: 'Padrões são coisas que se repetem: azul, verde, azul, verde… Qual vem depois?' }],
       questao: { enunciado: 'Na sequência "círculo, quadrado, círculo, quadrado", qual é a próxima forma?', opcoes: ['Triângulo', 'Círculo', 'Quadrado'], correta: 1, explicacao: 'O padrão repete círculo e quadrado. Depois de quadrado vem círculo.' } });
-    aula('acd-kl-a4', 'acd-kids-logica-m2', 2, 'Crie sua sequência', 'projeto', 8, { blocos: [
+    aula('acd-kl-a4', 'acd-kids-logica-m2', 3, 'Crie sua sequência', 'projeto', 8, { blocos: [
       { tipo: 'paragrafo', texto: 'Agora é sua vez: escolha uma tarefa do seu dia e escreva os passos em ordem. Peça para alguém da família seguir seus passos e veja se deu certo!' }] });
     curso('acd-kids-criatividade', 'kids', 'Criatividade digital', 'Criatividade', 4, 'Criar histórias, desenhos e pequenas animações com ferramentas digitais simples.', ['Planejar uma história curta', 'Criar um desenho digital', 'Combinar imagem e texto'], ['Imaginar', 'Criar na tela']);
     curso('acd-kids-escolhas', 'kids', 'Escolhas conscientes no dia a dia', 'Convivência', 3, 'Organizar tarefas, combinar regras e fazer boas escolhas em casa e na escola.', ['Organizar uma lista de tarefas', 'Reconhecer escolhas e consequências', 'Colaborar em grupo'], ['Minhas tarefas', 'Escolher bem']);
@@ -48,7 +48,7 @@
     curso('acd-jr-projetos', 'junior', 'Organização de projetos', 'Organização', 6, 'Planejar um projeto do início ao fim: objetivo, etapas, prazos e apresentação.', ['Definir objetivo e etapas', 'Distribuir tarefas e prazos', 'Apresentar o resultado'], ['Planejar', 'Executar', 'Apresentar']);
 
     /* ---- Future: cursos preparatórios online (temas definidos pelo dono) ---- */
-    curso('acd-fundtec', 'future', 'Fundamentos de tecnologia', 'Tecnologia', 12, 'Princípios de tecnologia para o dia a dia e para o trabalho: como funcionam computadores, internet, dados e ferramentas digitais.', ['Explicar o que são hardware, software e internet', 'Organizar informações em ferramentas digitais', 'Reconhecer cuidados básicos de segurança', 'Relacionar tecnologia e oportunidades de trabalho'], ['O que é tecnologia no dia a dia', 'Dados e informação', 'Tecnologia e trabalho']);
+    curso('acd-fundtec', 'future', 'Princípios de tecnologia', 'Tecnologia', 12, 'Como funcionam computadores, internet, dados e ferramentas digitais, no dia a dia e no trabalho.', ['Explicar o que são hardware, software e internet', 'Organizar informações em ferramentas digitais', 'Reconhecer cuidados básicos de segurança', 'Relacionar tecnologia e oportunidades de trabalho'], ['O que é tecnologia no dia a dia', 'Dados e informação', 'Tecnologia e trabalho']);
     aula('acd-ft-a1', 'acd-fundtec-m1', 1, 'Tecnologia ao nosso redor', 'video_ilustrativo', 8, { blocos: [
       { tipo: 'paragrafo', texto: 'Tecnologia não é só o celular. É o sistema que organiza a fila do posto de saúde, o caixa do mercado, o ônibus que passa no horário. Neste vídeo ilustrativo, percorremos um dia comum e marcamos onde a tecnologia aparece.' },
       { tipo: 'paragrafo', texto: 'Ao final, você vai conseguir listar cinco situações do seu dia em que um sistema digital está trabalhando sem você perceber.' }] });

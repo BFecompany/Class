@@ -11,7 +11,7 @@
   function instituicao(def) {
     var s = BFCO.store, q = BFCO.q;
     if (def.area === 'academy') {
-      return h('a', { class: 'mtop-marca', href: '#/academy', 'aria-label': 'BF&CO. Academy, início' },
+      return h('a', { class: 'mtop-marca', href: nav.rotaInicial('academy'), 'aria-label': 'BF&CO. Academy, início' },
         h('span', { class: 'logo-mark', 'aria-hidden': 'true' }),
         h('span', { class: 'mtop-inst' }, 'BF&CO. Academy', h('span', { class: 'mtop-inst-sub' }, T.avisos.formacao)));
     }

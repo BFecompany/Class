@@ -7,7 +7,6 @@
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, P = BFCO.views.comum.partes;
   var TELAS = {
     familia: {
-      academy: ['auto_stories', 'O progresso do estudante nos cursos da BF&CO. Academy, quando autorizado. É formação complementar: não altera notas nem frequência.'],
       transporte: ['directions_bus', 'Rota, horários, pontos de referência e avisos de mudança. Sem mapa e sem localização do estudante.'],
       documentos: ['description', 'Pedidos de declarações e justificativas de ausência, com o acompanhamento de cada solicitação.'],
       autorizacoes: ['verified_user', 'Autorizações de passeios e eventos e confirmações de participação.'],

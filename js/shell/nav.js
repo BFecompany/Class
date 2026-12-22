@@ -80,6 +80,13 @@
       { chave: 'mais', rotulo: 'Mais', rota: '#/academy/mais', icone: 'more_horiz', aba: 'mais' },
       { chave: 'certificados', rotulo: 'Certificados', rota: '#/academy/certificados', icone: 'workspace_premium' },
       { chave: 'voltar', rotulo: 'Voltar ao Class', rota: '#/estudante', icone: 'arrow_back' }
+    ] },
+    // Academy vista pela Família (E7): só acompanhamento do estudante selecionado (progresso e certificados), sem aulas.
+    // Os shells pedem o menu 'academy'; chaveMenu() troca por este quando o perfil em uso é a Família.
+    academyFamilia: { layout: 'mobile', inicial: '#/familia/academy', itens: [
+      { chave: 'acompanhamento', rotulo: 'Acompanhamento', rota: '#/familia/academy', icone: 'insights', aba: 'inicio' },
+      { chave: 'certificados', rotulo: 'Certificados', rota: '#/familia/academy/certificados', icone: 'workspace_premium', aba: 'agenda' },
+      { chave: 'voltar', rotulo: 'Voltar ao Class', rota: '#/familia/mais', icone: 'arrow_back', aba: 'mensagens' }
     ] }
   };
 
@@ -148,7 +155,9 @@
     r('/familia/boletim', 'familia', 'boletim', 'Boletim e frequência', 'boletim', 'E6'),
     r('/familia/merenda', 'familia', 'merenda', 'Merenda', 'merenda', 'E6'),
     r('/familia/mais', 'familia', 'mais', 'Mais', 'mais', 'E6'),
-    r('/familia/academy', 'familia', 'academy', 'Academy', 'academy', 'E9b'),
+    r('/familia/academy', 'familia', 'academy', 'Acompanhamento na Academy', 'acompanhamento', 'E7', { area: 'academy' }),
+    r('/familia/academy/certificados', 'familia', 'academyCertificados', 'Certificados', 'certificados', 'E7', { area: 'academy' }),
+    r('/familia/academy/certificados/:id', 'familia', 'academyCertificado', 'Modelo ilustrativo de certificado', 'certificados', 'E7', { area: 'academy', janela: true, pai: '/familia/academy/certificados', largura: 880, icone: 'workspace_premium', familia: 'c-pedag' }),
     r('/familia/transporte', 'familia', 'transporte', 'Transporte', 'transporte', 'E9b'),
     r('/familia/documentos', 'familia', 'documentos', 'Documentos e justificativas', 'documentos', 'E9b'),
     r('/familia/autorizacoes', 'familia', 'autorizacoes', 'Autorizações', 'autorizacoes', 'E9b'),
@@ -178,10 +187,12 @@
     r('/academy/mais', 'academy', 'mais', 'Mais', 'mais', 'E7')
   ];
 
-  function itens(perfil) { return PERFIS[perfil] ? PERFIS[perfil].itens.slice() : []; }
+  // Menu da Academy conforme quem está vendo: Estudante (cursos) ou Família (só acompanhamento)
+  function chaveMenu(perfil) { return perfil === 'academy' && BFCO.store && BFCO.store.get('perfil') === 'familia' ? 'academyFamilia' : perfil; }
+  function itens(perfil) { perfil = chaveMenu(perfil); return PERFIS[perfil] ? PERFIS[perfil].itens.slice() : []; }
   function abas(perfil) { return itens(perfil).filter(function (i) { return !!i.aba; }); }
   function demais(perfil) { return itens(perfil).filter(function (i) { return !i.aba; }); }
-  function rotaInicial(perfil) { return PERFIS[perfil] ? PERFIS[perfil].inicial : '#/demo'; }
+  function rotaInicial(perfil) { perfil = chaveMenu(perfil); return PERFIS[perfil] ? PERFIS[perfil].inicial : '#/demo'; }
   function layoutDe(perfil) { return PERFIS[perfil] ? PERFIS[perfil].layout : 'desktop'; }
   function areaDaRota(def) { return def && def.area ? def.area : 'comum'; }
   function itemAtivo(perfil, def) {

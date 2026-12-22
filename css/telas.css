@@ -458,3 +458,155 @@
 .jornada-resumo .ind-k{font-size:11.5px;}
 .jornada-resumo .ind-d{font-size:11.5px;}
 @container (max-width: 419px){.jornada-resumo .ind-ic{display:none;}}
+
+/* ============================================================================
+   E7 — BF&CO. Academy (A1–A7) e acompanhamento da Família. Só var(--…). Reorganização por container query.
+   Violeta (família Pedagogia e Academy) só no quadrado de ícone e em selo de classificação (K5).
+   ============================================================================ */
+/* O selo "Formação complementar" vai no cabeçalho de toda tela; onde o shell já o mostra (topbar web e topo da página
+   cheia no celular) o do cabeçalho some, para não repetir. */
+.shell-desktop[data-area="academy"] .acad-selo-view,.mtop-pagina ~ .mshell-scroll .acad-selo-view{display:none;}
+.acad-voltar{align-self:flex-start;margin-bottom:calc(-1 * var(--space-2));}
+.acad-sec{display:flex;flex-direction:column;gap:var(--space-3);}
+.acad-sec-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);}
+.acad-sec-titulo{font-size:20px;}
+.acad-sec-acao{align-self:flex-start;}
+.acad-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);}
+@container (min-width: 700px){.acad-grade{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (min-width: 1040px){.acad-grade.g3{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.acad-ficha{gap:var(--space-2);}
+.acad-ficha .pill{white-space:normal;}
+
+/* andamento: barra de segmentos + percentual em Tinos */
+.acad-prog{display:flex;align-items:center;gap:var(--space-3);min-width:0;}
+.acad-prog .trk{flex:1 1 auto;min-width:0;}
+.acad-pct{font-family:var(--font-serif);font-size:26px;font-weight:700;line-height:1;color:var(--txt-1);flex-shrink:0;}
+.acad-prog.sm .acad-pct{font-size:18px;}
+.acad-mods{list-style:none;display:flex;flex-direction:column;gap:var(--space-2);padding-top:var(--space-3);border-top:1px solid var(--border-2);}
+.acad-mods-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px var(--space-3);font-size:13px;color:var(--txt-2);}
+.acad-mods-nome{flex:1 1 18ch;min-width:0;}
+.acad-mods-item .trk{flex:0 0 150px;}
+.acad-mat .card-ft{flex-wrap:wrap;}
+.acad-mat .card-ft .lnk{margin-left:auto;}
+
+/* card de curso (catálogo, destaques, certificados) */
+.acad-curso,.acad-cert-card{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);min-width:0;text-decoration:none;color:inherit;}
+.acad-curso-hd{display:flex;align-items:flex-start;gap:var(--space-3);min-width:0;}
+.acad-curso-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.acad-curso-titulo{font-family:var(--font-serif);font-size:17px;font-weight:700;line-height:1.25;color:var(--txt-1);overflow-wrap:anywhere;}
+.acad-curso-meta{font-size:12px;color:var(--txt-3);}
+.acad-curso-resumo{flex:1 1 auto;font-size:13.5px;line-height:1.55;color:var(--txt-2);}
+.acad-curso-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);}
+.acad-curso-ft .trk{flex:0 1 150px;min-width:96px;}
+.acad-curso-acao{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--brand-primary);}
+.acad-curso-acao .mat{font-size:16px;}
+.is-kids .acad-curso-titulo{font-size:19px;}
+.is-kids .acad-curso-resumo{font-size:15px;}
+
+/* linhas (home) */
+.acad-linha{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);min-width:0;}
+.acad-linha-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.acad-linha-hd > div{flex:1 1 auto;min-width:0;}
+.acad-linha-nome{font-size:17px;}
+.acad-linha-faixa{font-family:var(--mono);font-size:12px;color:var(--txt-3);}
+.acad-linha-desc{flex:1 1 auto;font-size:13.5px;line-height:1.55;color:var(--txt-2);}
+.acad-linha-curso{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:var(--space-2) 0;text-decoration:none;color:inherit;border-bottom:1px solid var(--border-2);}
+.acad-linha-curso:last-child{border-bottom:0;}
+.acad-linha-curso-nome{font-size:14px;font-weight:600;color:var(--txt-1);}
+
+/* detalhe do curso */
+.acad-det{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;}
+@container (min-width: 900px){.acad-det{grid-template-columns:minmax(0,1fr) 340px;}}
+.acad-det > div{display:flex;flex-direction:column;gap:var(--space-4);min-width:0;}
+.acad-lista{display:flex;flex-direction:column;gap:6px;padding-left:1.2em;font-size:13.5px;line-height:1.55;color:var(--txt-2);}
+.is-kids .acad-lista{font-size:15px;}
+.acad-mod + .acad-mod{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--border-2);}
+.acad-mod-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--space-3);margin-bottom:var(--space-2);}
+.acad-mod-titulo{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0;line-height:1.35;color:var(--txt-1);}
+.acad-mod-n{font-size:12px;color:var(--txt-3);white-space:nowrap;}
+.acad-etapas{list-style:none;display:flex;flex-direction:column;gap:2px;}
+.acad-etapa{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:var(--r);font-size:13.5px;line-height:1.35;color:var(--txt-1);text-decoration:none;}
+a.acad-etapa:hover{background:var(--mute-bg);}
+a.acad-etapa:focus-visible{outline-offset:-2px;}
+.acad-etapa[aria-current="page"]{border-color:var(--brand-primary);background:var(--acc-bg);box-shadow:var(--sh-anel);font-weight:600;}
+.acad-etapa > .mat{font-size:18px;color:var(--txt-3);flex-shrink:0;}
+.acad-etapa.is-feita > .mat{color:var(--green);}
+.acad-etapa[aria-current="page"] > .mat{color:var(--brand-primary);}
+.acad-etapa-txt{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.acad-etapa-tipo{font-size:11.5px;font-weight:400;color:var(--txt-3);}
+.acad-etapa-dur{font-size:12px;font-weight:400;color:var(--txt-3);white-space:nowrap;}
+
+/* ambiente de aula */
+.acad-aula-prog{display:flex;flex-direction:column;gap:6px;padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);}
+.acad-aula{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;}
+.acad-menu{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-1);}
+.acad-menu-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px var(--space-3);border-radius:var(--r-lg);font-size:13.5px;font-weight:600;color:var(--txt-1);text-align:left;}
+.acad-menu-toggle:hover{background:var(--surface-2);}
+.acad-menu-toggle:focus-visible{outline-offset:-2px;}
+.acad-menu-toggle > .mat{font-size:20px;color:var(--txt-3);}
+.acad-menu-res{margin-left:auto;font-size:12px;font-weight:400;color:var(--txt-3);}
+.acad-menu-toggle[aria-expanded="true"] .acad-menu-seta{transform:rotate(180deg);}
+.acad-menu-lista{padding:var(--space-3);border-top:1px solid var(--border-2);}
+.acad-menu-lista.is-fechado{display:none;}
+@container (min-width: 900px){
+  .acad-aula{grid-template-columns:296px minmax(0,1fr);}
+  .acad-menu-toggle{display:none;}
+  .acad-menu-lista,.acad-menu-lista.is-fechado{display:block;border-top:0;}
+}
+.acad-aula-corpo{display:flex;flex-direction:column;gap:var(--space-4);min-width:0;}
+.acad-video{display:flex;flex-direction:column;gap:var(--space-2);margin:0;}
+.acad-video-quadro{aspect-ratio:16 / 9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-4);background:var(--navy);color:var(--brand-sidebar-font);border-radius:var(--r-lg);text-align:center;}
+.acad-video-quadro > .mat{font-size:44px;color:var(--brand-sidebar-muted);}
+.acad-video-titulo{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.25;max-width:28ch;}
+.acad-video-meta{font-size:12.5px;color:var(--brand-sidebar-muted);}
+.acad-video figcaption{font-size:12.5px;color:var(--txt-2);}
+.acad-texto{display:flex;flex-direction:column;gap:var(--space-3);max-width:68ch;font-size:15px;line-height:1.65;color:var(--txt-1);}
+.is-kids .acad-texto{font-size:17px;}
+.acad-bloco-ex{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0;}
+.acad-questao{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;margin:0;padding:0;border:0;}
+.acad-questao legend{padding:0;font-family:var(--font-serif);font-size:17px;font-weight:700;line-height:1.3;color:var(--txt-1);}
+.acad-opcoes{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3);}
+.acad-opcao{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);font-size:14px;line-height:1.4;cursor:pointer;}
+.acad-opcao:hover{border-color:var(--border-hover);}
+.acad-opcao input{width:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--brand-primary);}
+.acad-opcao:has(input:checked){border-color:var(--brand-primary);background:var(--acc-bg);box-shadow:var(--sh-anel);font-weight:600;}
+.acad-opcao:has(input:focus-visible){outline:2px solid var(--brand-primary);outline-offset:2px;}
+.is-kids .acad-opcao{min-height:56px;font-size:16px;}
+.acad-retorno:empty{display:none;}
+.acad-ordenar{list-style:none;display:flex;flex-direction:column;gap:var(--space-2);}
+.acad-bloco{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px var(--space-3);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);font-size:15px;}
+.acad-bloco-n{width:2ch;font-family:var(--mono);font-size:12px;color:var(--txt-3);flex-shrink:0;}
+.acad-bloco-txt{flex:1 1 auto;min-width:0;font-weight:600;}
+.acad-bloco .btn-icon:disabled{color:var(--txt-4);}
+.acad-acao{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);}
+.acad-acao-btns{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.acad-acao-btns .btn-primary,.acad-acao-btns .btn-secondary{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;line-height:1.25;}
+.mshell .acad-acao-btns .btn-primary,.mshell .acad-acao-btns .btn-secondary{min-height:44px;}
+.btn-primary[aria-disabled="true"]{cursor:not-allowed;}
+.acad-vizinhas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2) var(--space-4);}
+.acad-vizinhas .lnk{max-width:100%;text-align:left;}
+
+/* Certificado modelo (.cert, PLANO §1.17): documento com a faixa diagonal fixa e o mesmo texto no rodapé */
+.cert-wrap{display:flex;flex-direction:column;gap:var(--space-3);container-type:inline-size;min-width:0;}
+.cert{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:var(--space-3);padding:clamp(22px,6cqw,52px) clamp(16px,5cqw,48px);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--txt-1);text-align:center;}
+.cert::before{content:"";position:absolute;inset:8px;border:1px solid var(--border-2);border-radius:var(--r-sm);pointer-events:none;}
+.cert > *{position:relative;max-width:100%;}
+.cert-marca{margin-bottom:var(--space-2);}
+.cert-tipo{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-3);}
+.cert-titulo{font-family:var(--font-serif);font-size:clamp(24px,5.2cqw,40px);font-weight:700;line-height:1.15;}
+.cert-texto{max-width:56ch;font-size:clamp(13.5px,2.1cqw,16px);line-height:1.55;color:var(--txt-2);}
+.cert-nome{font-family:var(--font-serif);font-size:clamp(22px,4.4cqw,34px);font-weight:700;line-height:1.2;}
+.cert-curso{font-family:var(--font-serif);font-size:clamp(19px,3.4cqw,26px);font-weight:700;line-height:1.25;}
+.cert-zona{align-self:stretch;height:calc(40px + 14cqw);pointer-events:none;}
+.cert-faixa{position:absolute;left:-12%;right:-12%;top:50%;padding:10px 0;background:var(--navy);color:var(--brand-sidebar-font);font-size:clamp(11px,2.3cqw,19px);font-weight:700;letter-spacing:.09em;white-space:nowrap;transform:translateY(-50%) rotate(-8deg);}
+.cert-dados{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3) var(--space-4);text-align:left;}
+.cert-dado{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.cert-k{font-size:11.5px;font-weight:600;color:var(--txt-3);}
+.cert-v{font-size:13.5px;color:var(--txt-1);overflow-wrap:anywhere;}
+.cert-v.mono{font-family:var(--mono);}
+.cert-qr{grid-column:1 / -1;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:116px;height:116px;padding:8px;border:1px dashed var(--mute-border);border-radius:var(--r);font-size:11px;line-height:1.25;color:var(--txt-3);text-align:center;}
+@container (min-width: 640px){
+  .cert-dados{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;}
+  .cert-qr{grid-column:auto;}
+}
+.cert-rodape{align-self:stretch;padding-top:var(--space-3);border-top:1px solid var(--border-2);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--txt-2);}

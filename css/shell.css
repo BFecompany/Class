@@ -260,3 +260,6 @@ a.np-item:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2
   .view-root{padding:var(--space-4) var(--space-3) 72px;}
   .view-titulo{font-size:22px;}
 }
+
+/* E7: a Academy vista pela Família tem três abas (Acompanhamento · Certificados · Voltar ao Class) */
+.mnav:has(> .mnav-item:nth-child(3):last-child){grid-template-columns:repeat(3,1fr);}
