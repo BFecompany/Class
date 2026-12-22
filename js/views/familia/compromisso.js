@@ -66,7 +66,7 @@
 
       if (r.tipo === 'reuniao') {
         var re = r.reuniao;
-        if (re.responsavel_id !== respId) { return naoEncontrado(); }
+        if (re.responsavel_id !== respId || (re.estudante_id && re.estudante_id !== estId)) { return naoEncontrado(); }
         var prof = db.get('profissionais', re.profissional_id), estR = re.estudante_id ? db.get('estudantes', re.estudante_id) : null, esc = db.get('escolas', re.escola_id);
         return h('div', { class: 'det' },
           h('div', { class: 'det-topo' }, ui.cti('handshake', 'c-com', { tam: 'big' }),
@@ -76,6 +76,9 @@
           h('div', { class: 'callout' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, 'Registro da demonstração'), h('p', null, re.situacao === 'solicitada' ? 'A escola confirma a reunião pelo canal institucional. Nada foi enviado fora da demonstração.' : 'Reunião registrada no canal institucional da escola.'))));
       }
 
+      // evento de outra turma ou de outra escola não é do estudante selecionado (E6: trocar o estudante não mistura dados)
+      var tbE = q.turmaDoEstudante(estId), ev0 = r.evento;
+      if (!tbE || ev0.publico === 'equipe' || (ev0.escopo === 'turma' && ev0.turma_id !== tbE.id) || (ev0.escopo === 'escola' && ev0.escola_id !== tbE.escola_id)) { return naoEncontrado(); }
       var e = r.evento, pt = ui.porTipo(e.tipo), turma = e.turma_id ? db.get('turmas', e.turma_id) : null, escola = e.escola_id ? db.get('escolas', e.escola_id) : null;
       var hora = D.soHora(e.inicio); if (hora === '23:59' || hora === '00:00') { hora = ''; }
       return h('div', { class: 'det' },

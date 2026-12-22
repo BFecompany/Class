@@ -34,6 +34,18 @@
       var materiais = turma ? q.materiaisDaTurma(turma.id).slice(0, kids ? 2 : 3) : [];
       var academy = q.matriculasAcademy(estId).filter(Boolean).slice(0, 2);
       var primeiroNome = est ? est.nome.split(' ')[0] : '';
+      // Densidade por persona (PLANO §3.7; CTX §9). Kids: três atalhos grandes e menos blocos. Future: resumo em números e a semana.
+      var semana = !kids && turma ? q.agendaTurma(turma.id, D.HOJE, D.somarDias(D.HOJE, 14)).filter(function (i) { return i.publico !== 'equipe' && i.publico !== 'familias' && !(i.atividade && !i.atividade.visivel_estudante); }).slice(0, 4) : [];
+      var entregues = atividades.filter(function (a) { return a.situacaoEntrega === 'entregue' || a.situacaoEntrega === 'em_revisao' || a.situacaoEntrega === 'devolvida'; }).length;
+      var atalhosKids = kids ? h('nav', { class: 'atalhos atalhos-kids', 'aria-label': 'Atalhos' }, [['#/estudante/atividades', 'assignment', 'c-pedag', 'Tarefas'], ['#/estudante/agenda', 'event', 'c-com', 'Agenda'], ['#/estudante/mensagens?aba=professores', 'forum', 'c-com', 'Falar com o professor']].map(function (a) {
+        return h('a', { class: 'atalho', href: a[0] }, ui.cti(a[1], a[2]), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, a[3])));
+      })) : null;
+      var resumo = kids ? null : h('div', { class: 'ind-band jornada-resumo' },
+        h('div', { class: 'ind-stat' }, h('div', { class: 'ind-k' }, ui.indIc('pending', 'c-pedag'), 'Pendentes'), h('div', { class: 'ind-v' }, String(pendentes.length)), h('div', { class: 'ind-d' }, 'atividades para entregar')),
+        h('div', { class: 'ind-stat' }, h('div', { class: 'ind-k' }, ui.indIc('task_alt', 'c-pedag'), 'Entregues'), h('div', { class: 'ind-v' }, String(entregues)), h('div', { class: 'ind-d' }, 'de ' + atividades.length + ' publicadas')),
+        h('div', { class: 'ind-stat' }, h('div', { class: 'ind-k' }, ui.indIc('event', 'c-com'), 'Próximos 14 dias'), h('div', { class: 'ind-v' }, String(semana.length)), h('div', { class: 'ind-d' }, T.plural(semana.length, 'compromisso', 'compromissos'))));
+      var cardSemana = kids ? null : P.card('Próximos compromissos', semana.length ? h('div', { class: 'lista-simples' }, semana.map(function (i) { return P.itemAgenda(i, { href: i.atividade_id && i.atividade && i.atividade.situacao === 'publicada' ? '#/estudante/atividades/' + i.atividade_id : null }); })) : P.vazio({ icone: 'event_available', titulo: 'Nada marcado nos próximos 14 dias' }),
+        { icone: 'event', familia: 'c-com', sub: D.fmtCurta(D.HOJE) + ' a ' + D.fmtCurta(D.somarDias(D.HOJE, 14)), rodape: h('a', { class: 'lnk', href: '#/estudante/agenda' }, 'Ver agenda', ui.icone('arrow_forward')) });
 
       var destaque = proxima
         ? h('a', { class: 'destaque', href: '#/estudante/atividades/' + proxima.id },
@@ -46,12 +58,15 @@
       return h('section', { class: 'view view-jornada' + (kids ? ' is-kids' : '') },
         P.cabecalho({ eyebrow: P.eyebrowPerfil(ctx.def, turma ? turma.nome + ' · ' + turma.escola.nome_curto : ''), titulo: 'Olá, ' + primeiroNome + '!', sub: kids ? 'Veja o que a escola preparou para você.' : 'Suas atividades, avisos e materiais da turma, num só lugar.' }),
         destaque,
+        atalhosKids,
+        resumo,
+        cardSemana,
         P.card('Atividades', proximas.length ? h('div', { class: 'atv-lista' }, proximas.map(function (a) { return itemAtividade(a, estId, kids); })) : P.vazio({ icone: 'assignment', titulo: 'Sem outras atividades por agora' }),
           { icone: 'assignment', familia: 'c-pedag', sub: pendentes.length + ' ' + T.plural(pendentes.length, 'pendente', 'pendentes') + ' de ' + atividades.length, rodape: h('a', { class: 'lnk', href: '#/estudante/atividades' }, 'Ver todas as atividades', ui.icone('arrow_forward')) }),
         P.card('Avisos da escola', avisos.length ? h('ul', { class: 'lista-simples' }, avisos.map(function (c) {
           return h('li', { class: 'ag-item' }, h('span', { class: 'ag-quando mono' }, P.quando(c.publicado_em)), ui.cti('campaign', 'c-com', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, c.corpo)));
         })) : P.vazio({ icone: 'campaign', titulo: 'Sem avisos novos' }), { icone: 'campaign', familia: 'c-com' }),
-        P.card('Materiais da turma', materiais.length ? h('ul', { class: 'lista-simples' }, materiais.map(function (m) {
+        kids && !materiais.length ? null : P.card('Materiais da turma', materiais.length ? h('ul', { class: 'lista-simples' }, materiais.map(function (m) {
           return h('li', { class: 'ag-item' }, h('span', { class: 'ag-quando mono' }, D.fmtCurta(m.publicado_em)), ui.cti(P.iconeMaterial(m.tipo), 'c-pedag', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, m.titulo), h('span', { class: 'ag-desc' }, (m.disciplina ? m.disciplina.nome : '') + ' · ' + T.rotulo('tipoMaterial', m.tipo) + ' · ' + T.avisos.anexoFicticio)));
         })) : P.vazio({ icone: 'folder_open', titulo: 'Sem materiais' }), { icone: 'folder_open', familia: 'c-pedag' }),
         P.card('Minha trilha na Academy', h('div', { class: 'stack' },

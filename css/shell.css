@@ -136,6 +136,18 @@ button.tb-ctx .mat{font-size:17px;color:var(--txt-3);}
 .mnav-item.active{color:var(--brand-primary);font-weight:600;}
 .mnav-item:focus-visible{outline-offset:-2px;border-radius:var(--r-sm);}
 .mnav-rotulo{line-height:1.1;white-space:nowrap;}
+/* Alvos de toque ≥ 44px em todo o shell mobile, na viewport estreita e dentro do aparelho (PLANO §1.13; CTX §14.6) */
+.mshell .btn-primary,.mshell .btn-secondary,.mshell .btn-danger,.mshell .btn-sm{min-height:44px;height:auto;}
+.mshell .btn-icon,.mshell .btn-icon.lg{width:44px;height:44px;flex:none;}
+.mshell .seg-btn,.mshell .seg.sm .seg-btn{min-height:44px;min-width:44px;height:auto;}
+.mshell .filter-chip{height:44px;padding:0 14px;}
+.mshell .tab{min-height:44px;}
+.mshell .lnk{min-height:44px;}
+.mshell .input-field,.mshell .busca .input-field{min-height:44px;height:auto;}
+.mshell select.input-field{height:44px;}
+.mshell .ag-link{min-height:44px;}
+.mshell .mtop-marca{min-height:44px;}
+.mshell .cal-cel{min-height:56px;}
 .mshell[data-area="academy"] .mtop{border-bottom-color:var(--border);}
 
 /* ============================================================================

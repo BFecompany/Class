@@ -85,5 +85,41 @@
   function nomeTipoAtividade(a) { return T.rotulo('tipoAtividade', a.tipo); }
   function iconeMaterial(tipo) { return { pdf: 'picture_as_pdf', texto: 'article', video: 'smart_display', link: 'link' }[tipo] || 'folder_open'; }
 
-  BFCO.views.comum.partes = { cabecalho: cabecalho, eyebrowPerfil: eyebrowPerfil, card: card, quando: quando, itemAgenda: itemAgenda, anexo: anexo, dl: dl, vazio: vazio, agora: agora, lerNotificacao: lerNotificacao, nomeTipoAtividade: nomeTipoAtividade, iconeMaterial: iconeMaterial };
+  /* ---- E6: pedaços das telas de Família e Estudante ---- */
+  // Persona da linha Kids (até 10 anos): menos itens, textos curtos e alvos maiores (PLANO §3.7; CTX §9)
+  function eKids(estudanteId) { var l = q.linhaAcademyDoEstudante(estudanteId); return !!l && /kids/i.test(String(l.id) + ' ' + String(l.nome || '')); }
+  // Linha de lista tocável (≥ 56px): quadrado de ícone ou avatar, título, apoio e selos. Com href vira link; com acao, botão.
+  function linha(opts) {
+    opts = opts || {};
+    var filhos = [
+      opts.avatar ? ui.avatar(opts.avatar, { tam: 'md' }) : (opts.icone ? ui.cti(opts.icone, opts.familia || null) : null),
+      h('span', { class: 'lin-txt' }, h('span', { class: 'lin-titulo' }, opts.titulo), opts.sub ? h('span', { class: 'lin-sub' }, opts.sub) : null, opts.trecho ? h('span', { class: 'lin-trecho' }, opts.trecho) : null),
+      [].concat(opts.selos || []).filter(Boolean).length ? h('span', { class: 'lin-selos' }, [].concat(opts.selos).filter(Boolean)) : null,
+      opts.semSeta ? null : ui.icone('chevron_right', { classe: 'lin-seta' })
+    ];
+    var cls = 'lin' + (opts.classe ? ' ' + opts.classe : '');
+    if (opts.href) { return h('a', { class: cls, href: opts.href, role: opts.role || null, 'aria-current': opts.atual ? 'true' : null }, filhos); }
+    return h('button', { type: 'button', class: cls, role: opts.role || null, 'data-acao': opts.acao || null, 'data-id': opts.id || null, 'aria-current': opts.atual ? 'true' : null }, filhos);
+  }
+  // Mensagens de uma conversa em bolhas; 'meu' = { tipo, id } de quem está vendo. Texto sempre por textContent (K10).
+  function bolhas(conversa, meu) {
+    return h('div', { class: 'bolhas', role: 'list', 'aria-label': 'Mensagens da conversa' }, conversa.mensagens.length ? conversa.mensagens.map(function (m) {
+      if (m.autor_tipo === 'sistema') { return h('div', { class: 'bolha is-sistema', role: 'listitem' }, ui.icone('info'), ' ', m.texto, ' · ' + D.fmtDataHora(m.enviada_em)); }
+      var minha = !!meu && m.autor_tipo === meu.tipo && m.autor_id === meu.id;
+      var nome = m.autor_tipo === 'profissional' ? ((BFCO.db.get('profissionais', m.autor_id) || {}).nome || 'Escola') : (m.autor_tipo === 'responsavel' ? (conversa.responsavel ? conversa.responsavel.nome : 'Responsável') : (conversa.estudante ? conversa.estudante.nome : 'Estudante'));
+      return h('div', { class: 'bolha' + (minha ? ' is-minha' : ''), role: 'listitem' },
+        h('div', { class: 'bolha-meta' }, h('strong', null, minha ? 'Você' : nome), h('span', { class: 'mono' }, D.fmtDataHora(m.enviada_em)), m.simulada ? ui.pill(T.avisos.enviadaDemo, { tom: 'nv', icone: 'science', sm: true }) : null),
+        h('p', { class: 'bolha-txt' }, m.texto));
+    }) : h('p', { class: 'small txt-3' }, 'Nenhuma mensagem ainda.'));
+  }
+  // Aviso da escola (comunicado) em cartão; 'acao' é o botão ou selo de leitura, quando houver
+  function aviso(c, acao) {
+    return h('article', { class: 'aviso' },
+      h('div', { class: 'aviso-hd' }, ui.cti('campaign', 'c-com', { tam: 'sm' }),
+        h('div', { class: 'aviso-txt' }, h('h3', { class: 'aviso-titulo' }, c.titulo), h('span', { class: 'aviso-meta' }, [T.rotulo('categoriaComunicado', c.categoria), quando(c.publicado_em), c.autor ? c.autor.nome : null, T.rotulo('escopo', c.escopo)].filter(Boolean).join(' · ')))),
+      h('p', { class: 'aviso-corpo' }, c.corpo),
+      acao ? h('div', { class: 'aviso-ft' }, acao) : null);
+  }
+
+  BFCO.views.comum.partes = { cabecalho: cabecalho, eyebrowPerfil: eyebrowPerfil, card: card, quando: quando, itemAgenda: itemAgenda, anexo: anexo, dl: dl, vazio: vazio, agora: agora, lerNotificacao: lerNotificacao, nomeTipoAtividade: nomeTipoAtividade, iconeMaterial: iconeMaterial, eKids: eKids, linha: linha, bolhas: bolhas, aviso: aviso };
 })(window.BFCO);

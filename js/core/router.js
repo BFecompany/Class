@@ -194,7 +194,8 @@
     if (celular && BFCO.shell && typeof BFCO.shell.montarPaginaCheia === 'function') {
       // layout celular: página cheia com "Voltar" (PLANO §1.8)
       // href precisa do "#": sem ele, safeHref recusa a rota e o "Voltar" cairia em "#/" (bug corrigido na E3)
-      BFCO.shell.montarPaginaCheia({ def: def, ctx: ctx, no: no, titulo: titulo, voltar: '#' + preencherPai(def.pai, r.params) });
+      janelaAtual.voltar = '#' + preencherPai(def.pai, r.params);
+      BFCO.shell.montarPaginaCheia({ def: def, ctx: ctx, no: no, titulo: titulo, voltar: janelaAtual.voltar });
       focarTitulo();
       return;
     }
@@ -228,6 +229,17 @@
   function atualizar() {
     if (!atual) { return; }
     var focoId = document.activeElement && document.activeElement.id;
+    if (janelaAtual && janelaAtual.voltar) {
+      // rota-janela em página cheia (celular): redesenha a própria página, não a rota-pai por cima dela (correção E6)
+      var rolagem = document.querySelector('.mshell-scroll'), topo = rolagem ? rolagem.scrollTop : 0, topoJanela = window.scrollY;
+      var noNovo = janelaAtual.view.render(janelaAtual.ctx);
+      janelaAtual.no = noNovo; janelaAtual.titulo = tituloDe(janelaAtual.view, janelaAtual.ctx, janelaAtual.def);
+      BFCO.shell.montarPaginaCheia({ def: janelaAtual.def, ctx: janelaAtual.ctx, no: noNovo, titulo: janelaAtual.titulo, voltar: janelaAtual.voltar });
+      rolagem = document.querySelector('.mshell-scroll'); if (rolagem) { rolagem.scrollTop = topo; }
+      try { window.scrollTo(0, topoJanela); } catch (e) { /* segue */ }
+      if (focoId) { var alvo = document.getElementById(focoId); if (alvo) { BFCO.dom.focoSeguro(alvo); } }
+      return;
+    }
     renderizarPagina();
     if (focoId) { var el = document.getElementById(focoId); if (el) { BFCO.dom.focoSeguro(el); } }
     if (janelaAtual && janelaAtual.view && janelaAtual.view.tabelas) {

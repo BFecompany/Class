@@ -251,13 +251,15 @@
   };
 
   /* ---------- Notificações ---------- */
-  q.notificacoes = function (usuarioDemoId) {
+  q.notificacoes = function (usuarioDemoId, opts) {
     var ud = db.get('usuarios_demo', usuarioDemoId);
     if (!ud) { return { lista: [], naoLidas: 0 }; }
     var tipoRef = { profissionais: 'profissional', responsaveis: 'responsavel', estudantes: 'estudante' }[ud.ref_tabela];
     var lista = db.select('notificacoes', function (n) {
       return (n.destinatario_tipo === 'usuario_demo' && n.destinatario_id === ud.id) || (n.destinatario_tipo === tipoRef && n.destinatario_id === ud.ref_id);
     }, { ordenar: '-criada_em' });
+    // Família: só o que diz respeito ao estudante selecionado (E6; CTX §8)
+    if (opts && opts.estudanteId) { lista = lista.filter(function (n) { return q.notificacaoDoEstudante(n, opts.estudanteId); }); }
     return { lista: lista, naoLidas: lista.filter(function (n) { return !n.lida; }).length, usuario: ud };
   };
 
@@ -625,5 +627,55 @@
     var lista = db.select("chamados"), porSituacao = {}, escolas = {};
     lista.forEach(function (c) { porSituacao[c.situacao] = (porSituacao[c.situacao] || 0) + 1; escolas[c.escola_id] = true; });
     return { total: lista.length, porSituacao: porSituacao, escolas: Object.keys(escolas).map(function (id) { return db.get("escolas", id); }).filter(Boolean), bloqueados: lista.filter(function (c) { return c.situacao === "bloqueado"; }) };
+  };
+
+  /* ---------- Apoio às telas da E6 (Família e Estudante completos) ----------
+     Regra da troca de estudante (CTX §8): nada de um estudante aparece quando o outro está selecionado, nem no sino. */
+  // A notificação diz respeito a este estudante? A referência decide (atividade → turma; conversa, documento, reunião,
+  // autorização e matrícula Academy → estudante; comunicado e evento → rede, escola ou turma). Sem referência: vale para todos.
+  q.notificacaoDoEstudante = function (n, estudanteId) {
+    if (!n || !n.ref_tabela || !n.ref_id || !estudanteId) { return true; }
+    var ref = db.get(n.ref_tabela, n.ref_id);
+    if (!ref) { return true; }
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (n.ref_tabela === 'atividades') { return !!turma && ref.turma_id === turma.id; }
+    if (n.ref_tabela === 'comunicados' || n.ref_tabela === 'eventos') {
+      if (ref.escopo === 'rede') { return true; }
+      if (ref.escopo === 'turma') { return !!turma && ref.turma_id === turma.id; }
+      return !!turma && ref.escola_id === turma.escola_id;
+    }
+    if ('estudante_id' in ref) { return !ref.estudante_id || ref.estudante_id === estudanteId; }
+    return true;
+  };
+  // Conversas do responsável sobre um estudante (canais Professor(a), Coordenação, Secretaria escolar)
+  q.conversasDaFamilia = function (responsavelId, estudanteId) {
+    return q.conversasDe(function (c) { return c.responsavel_id === responsavelId && c.estudante_id === estudanteId && c.canal !== 'estudante_professor'; });
+  };
+  // Conversas do estudante com professores das próprias disciplinas (o responsável consulta; a coordenação acompanha)
+  q.conversasDoEstudante = function (estudanteId) {
+    return q.conversasDe(function (c) { return c.canal === 'estudante_professor' && c.estudante_id === estudanteId; });
+  };
+  // Professores das disciplinas da turma do estudante: os únicos adultos a quem o estudante pode escrever (CLAUDE.md regra 6)
+  q.professoresDoEstudante = function (estudanteId) {
+    var turma = q.turmaDoEstudante(estudanteId), mapa = {}, lista = [];
+    if (!turma) { return lista; }
+    q.disciplinasDaTurma(turma.id).forEach(function (td) {
+      if (!td.profissional) { return; }
+      if (!mapa[td.profissional_id]) { mapa[td.profissional_id] = { profissional: td.profissional, disciplinas: [], turma: turma }; lista.push(mapa[td.profissional_id]); }
+      mapa[td.profissional_id].disciplinas.push(td.disciplina);
+    });
+    return lista.sort(function (a, b) { return b.disciplinas.length - a.disciplinas.length || (a.profissional.nome < b.profissional.nome ? -1 : 1); });
+  };
+  // Profissional que atende um canal da família na escola do estudante (professor = regente ou quem leciona mais disciplinas)
+  q.profissionalDoCanal = function (canal, estudanteId) {
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (!turma) { return null; }
+    if (canal === 'professor') {
+      if (turma.regente_id) { return db.get('profissionais', turma.regente_id); }
+      var profs = q.professoresDoEstudante(estudanteId);
+      return profs.length ? profs[0].profissional : null;
+    }
+    var lot = db.um('lotacoes', { escola_id: turma.escola_id, funcao: canal });
+    return lot ? db.get('profissionais', lot.profissional_id) : null;
   };
 })(window.BFCO);

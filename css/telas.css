@@ -130,6 +130,7 @@
 .det-dl{display:grid;grid-template-columns:minmax(9ch,auto) 1fr;gap:6px var(--space-4);font-size:13px;}
 .det-dl dt{color:var(--txt-3);}
 .det-dl dd{margin:0;color:var(--txt-1);min-width:0;overflow-wrap:anywhere;}
+.det-dl .pill{max-width:100%;white-space:normal;text-align:left;}
 .det-texto{margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--txt-2);white-space:pre-line;overflow-wrap:anywhere;}
 .det-entrega{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);}
 .det-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
@@ -357,3 +358,103 @@
 .det-escola .ind-band{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
 .det-escola .det-dl{padding-top:var(--space-3);border-top:1px solid var(--border-2);}
 .view-corpo{display:flex;flex-direction:column;gap:var(--space-5);}
+
+/* ======================================================================================================
+   E6 — Família (F4–F8) e Estudante (E4–E6) completos. Só var(--…). Reorganização por container query.
+   ====================================================================================================== */
+/* controle segmentado de largura cheia no celular (abas da tela) */
+.seg-cheio{display:flex;width:100%;}
+.seg-cheio .seg-btn{flex:1 1 0;justify-content:center;min-width:0;white-space:normal;text-align:center;line-height:1.2;}
+@container (min-width: 700px){.seg-cheio{display:inline-flex;width:auto;align-self:flex-start;} .seg-cheio .seg-btn{flex:0 0 auto;white-space:nowrap;}}
+
+/* linha de lista tocável (.lin): Mais, canais, conversas */
+.lin-lista{display:flex;flex-direction:column;}
+.lin-lista.card{overflow:hidden;}
+.card-bd .lin-lista{border:1px solid var(--border-2);border-radius:var(--r);overflow:hidden;}
+.lin{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:56px;padding:10px var(--space-3);background:none;border:0;border-bottom:1px solid var(--border-2);text-align:left;font:inherit;color:inherit;text-decoration:none;cursor:pointer;}
+.lin:last-child{border-bottom:0;}
+.lin:hover{background:var(--surface-2);}
+.lin:focus-visible{outline:2px solid var(--brand-primary);outline-offset:-2px;}
+.lin-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
+.lin-titulo{font-size:14px;font-weight:600;color:var(--txt-1);overflow-wrap:anywhere;}
+.lin-sub{font-size:12px;color:var(--txt-3);}
+.lin-trecho{font-size:12.5px;color:var(--txt-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lin-selos{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.lin-seta{color:var(--txt-4);font-size:20px;flex-shrink:0;}
+.lin-acao{align-self:flex-start;max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;line-height:1.25;text-align:left;}
+@container (max-width: 419px){.lin{flex-wrap:wrap;} .lin-selos{flex-direction:row;flex-basis:100%;justify-content:flex-start;padding-left:48px;} .lin-seta{display:none;}}
+
+/* Mais (F8, E6) */
+.mais-bloco{display:flex;flex-direction:column;gap:var(--space-2);}
+.mais-titulo{font-family:var(--font);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-3);}
+@container (min-width: 900px){.view-mais .lin-lista.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));} .view-mais .lin{border-right:1px solid var(--border-2);}}
+.is-kids .lin{min-height:68px;}
+.is-kids .lin-titulo{font-size:16px;}
+.view-em-breve .hint-card{max-width:560px;}
+
+/* aviso da escola (comunicado) em cartão */
+.aviso{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);}
+.aviso-hd{display:flex;align-items:flex-start;gap:10px;}
+.aviso-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.aviso-titulo{font-family:var(--font-serif);font-size:16px;font-weight:700;line-height:1.25;color:var(--txt-1);}
+.aviso-meta{font-size:12px;color:var(--txt-3);}
+.aviso-corpo{font-size:13.5px;line-height:1.55;color:var(--txt-2);overflow-wrap:anywhere;}
+.aviso-ft{display:flex;justify-content:flex-end;}
+.is-kids .aviso-titulo{font-size:18px;}
+.is-kids .aviso-corpo{font-size:15px;}
+
+/* conversa (F5 e "Falar com o professor") */
+.conv-form{padding-top:var(--space-3);border-top:1px solid var(--border-2);}
+.conv-acoes{justify-content:space-between;}
+.conv-voltar{align-self:flex-start;}
+.conv .bolha{max-width:min(92%,56ch);}
+.is-kids .bolha-txt{font-size:15px;}
+.is-kids .input-field{font-size:15px;}
+@container (min-width: 900px){.fam-canais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;} .fam-canais > .callout{grid-column:1 / -1;}}
+.fam-canais > *{min-width:0;}
+
+/* boletim e frequência (F6) */
+@container (min-width: 900px){.bol-grade{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;}}
+.bol-wrap{box-shadow:none;}
+.bol-tbl th[scope="row"]{position:static;background:none;font-size:13.5px;font-weight:600;color:var(--txt-1);white-space:normal;border-bottom:1px solid var(--border-2);padding:10px 12px;}
+.bol-tbl tbody tr:last-child th{border-bottom:0;}
+.bol-nome{display:block;}
+.bol-det{display:block;font-size:12px;font-weight:400;margin-top:2px;}
+.bol-nota{font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--txt-1);}
+
+/* merenda (F7) */
+.mer-semana{display:grid;grid-template-columns:1fr;gap:var(--space-3);}
+@container (min-width: 700px){.mer-semana{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (min-width: 1100px){.mer-semana{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.mer-dia{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0;}
+.mer-dia.is-hoje{border-color:var(--brand-primary);}
+.mer-dia-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);}
+.mer-dia-titulo{font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--txt-1);}
+.mer-dia.lg .mer-dia-titulo{font-size:20px;}
+.mer-dia.lg .merenda-ref p{font-size:15px;}
+.mer-refs{gap:var(--space-2);}
+
+/* agenda do estudante (E4): aulas do dia pela grade oficial */
+.est-dia .lista-simples{padding:0 var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+.aulas{list-style:none;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0 var(--space-3);}
+.aula{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-2);font-size:13px;}
+.aula:last-child{border-bottom:0;}
+.aula-hora{font-size:12px;color:var(--txt-3);min-width:5ch;}
+.aula-nome{flex:1 1 auto;min-width:0;color:var(--txt-1);font-weight:500;}
+.aula-fim{font-size:11.5px;color:var(--txt-3);}
+.aulas.lg .aula{padding:12px 0;font-size:15px;}
+.aulas.lg .aula-fim{display:none;}
+@container (min-width: 900px){.view-est-agenda .ag-dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:var(--space-3);} .view-est-agenda .aula-fim{display:none;}}
+.view-est-agenda .ag-dia{min-width:0;}
+
+/* Minha jornada: densidade por persona (Kids: atalhos grandes; Future: resumo em números) */
+.atalhos-kids{grid-template-columns:1fr;}
+.atalhos-kids .atalho{min-height:64px;}
+.atalhos-kids .atalho-rotulo{font-size:16px;}
+@container (min-width: 600px){.atalhos-kids{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.jornada-resumo{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);}
+.jornada-resumo .ind-stat{padding:var(--space-3);gap:4px;min-width:0;}
+.jornada-resumo .ind-v{font-size:26px;}
+.jornada-resumo .ind-k{font-size:11.5px;}
+.jornada-resumo .ind-d{font-size:11.5px;}
+@container (max-width: 419px){.jornada-resumo .ind-ic{display:none;}}

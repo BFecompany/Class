@@ -8,7 +8,9 @@
 
   function dados() {
     var ud = BFCO.q.usuarioDemoAtual();
-    return ud ? BFCO.q.notificacoes(ud.id) : { lista: [], naoLidas: 0 };
+    if (!ud) { return { lista: [], naoLidas: 0 }; }
+    // Família: o sino só mostra o que diz respeito ao estudante selecionado (E6; CTX §8: nunca misturar estudantes)
+    return BFCO.q.notificacoes(ud.id, ud.perfil === 'familia' ? { estudanteId: BFCO.store.get('estudanteFamiliaId') } : null);
   }
   function rotuloBotao(n) { return n ? 'Notificações, ' + n + (n === 1 ? ' não lida' : ' não lidas') : 'Notificações, nenhuma não lida'; }
 
@@ -40,6 +42,11 @@
     if (n.ref_tabela === 'conversas' && db.get('conversas', id)) {
       if (perfil === 'familia') { return '#/familia/mensagens/' + id; }
       if (perfil === 'professor') { return '#/professor/mensagens?conversa=' + id; }
+      if (perfil === 'estudante') { return '#/estudante/mensagens?conversa=' + id; }
+    }
+    if (n.ref_tabela === 'comunicados' && db.get('comunicados', id)) {
+      if (perfil === 'familia') { return '#/familia/mensagens?aba=comunicados'; }
+      if (perfil === 'estudante') { return '#/estudante/mensagens?aba=avisos'; }
     }
     return null;
   }
@@ -91,6 +98,7 @@
 
   BFCO.bus.on('db:mudou', function (info) { if (info && info.tabela === 'notificacoes') { atualizarTodos(); } });
   BFCO.bus.on('demo:reiniciada', atualizarTodos);
+  BFCO.bus.on('store:mudou', function (info) { if (info && info.chave === 'estudanteFamiliaId') { atualizarTodos(); } });
 
   BFCO.shell.sino = { botao: botao, abrir: abrir, atualizarTodos: atualizarTodos, dados: dados };
 })(window.BFCO);
