@@ -1,5 +1,5 @@
 /* js/shell/faixa-demo.js — faixa de demonstração (PLANO §1.14): selo permanente "Demonstração · dados fictícios",
-   "Perfil: … ▾" (5 perfis; persona no Estudante; unidade na Gestão), "Apresentação", "Marca: … ▾" (white label) e
+   "Perfil: … ▾" (5 perfis; persona no Estudante; unidade na Gestão), "Voltar à apresentação" (mesmo passo), "Marca: … ▾" (white label) e
    "Reiniciar demonstração" (confirma em modal pequeno). Abaixo de 600px: selo curto + botão "Demonstração" que abre
    o mesmo conteúdo num popover. A troca de perfil existe só na demonstração (CTX §3). */
 (function (BFCO) {
@@ -63,11 +63,11 @@
   }
   function itensMarca() {
     return [{ k: 'Marca (white label)' }].concat(BFCO.db.select('marcas').map(function (m) {
-      return { rotulo: m.nome_produto, descricao: m.id === 'bfco' ? 'identidade BF&CO.' : 'tema da rede (chega na E8)', icone: 'palette', ativo: BFCO.store.get('marca') === m.id, aoClicar: function () { trocarMarca(m.id); } };
+      return { rotulo: m.nome_produto, descricao: m.id === 'bfco' ? 'identidade BF&CO.' : 'rede fictícia · troca só nome, símbolo e cores', icone: 'palette', ativo: BFCO.store.get('marca') === m.id, aoClicar: function () { trocarMarca(m.id); } };
     }));
   }
   function itensCompacto() {
-    return itensPerfil().concat([{ sep: true }, { rotulo: 'Apresentação', icone: 'slideshow', aoClicar: irApresentacao }], itensMarca().slice(1), [{ sep: true }, { rotulo: 'Reiniciar demonstração', icone: 'restart_alt', perigo: true, aoClicar: reiniciar }]);
+    return itensPerfil().concat([{ sep: true }, { rotulo: 'Voltar à apresentação', descricao: 'passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13', icone: 'slideshow', aoClicar: irApresentacao }], itensMarca().slice(1), [{ sep: true }, { rotulo: 'Reiniciar demonstração', icone: 'restart_alt', perigo: true, aoClicar: reiniciar }]);
   }
   function abrirMenu(btn, itens, titulo, alinhar) {
     BFCO.ui.popover.abrir(btn, { itens: itens, rotulo: titulo, alinhar: alinhar || 'esquerda' });
@@ -94,7 +94,7 @@
         h('span', { class: 'pill nv sm demo-selo-curto' }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'science'), T.avisos.demoCurto)),
       h('div', { class: 'demo-bar-acoes' },
         botao('demo-perfil', perfilAtual() ? T.perfis[perfilAtual()].icone : 'group', 'Perfil: ' + rotuloPerfil() + (persona ? ' (' + persona + ')' : ''), function (ev) { abrirMenu(ev.currentTarget, itensPerfil(), 'Perfil da demonstração'); }, { menu: true }),
-        botao('demo-apresentacao', 'slideshow', 'Apresentação', irApresentacao),
+        botao('demo-apresentacao', 'slideshow', 'Voltar à apresentação', irApresentacao, { ariaLabel: 'Voltar à apresentação, passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13' }),
         botao('demo-marca', 'palette', 'Marca: ' + rotuloMarca(), function (ev) { abrirMenu(ev.currentTarget, itensMarca(), 'Marca'); }, { menu: true }),
         botao('demo-reiniciar', 'restart_alt', 'Reiniciar demonstração', reiniciar)),
       h('div', { class: 'demo-bar-compacto' },

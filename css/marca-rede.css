@@ -1,0 +1,36 @@
+/* css/marca-rede.css — white label "Rede Municipal Exemplo" (PLANO §1.15; CTX §14.7; cores aprovadas em PLANO §8.1 P10).
+   Rede fictícia: símbolo genérico (assets/brand/rede-exemplo-simbolo.svg), sem brasão nem identidade oficial.
+   store.marca = 'rede' põe data-marca="rede" no <html>; este bloco redefine SÓ tokens de marca.
+   Não mudam: dados, estrutura, cores de situação e de família, escala de gráfico, navy institucional (toast, capa da
+   apresentação, certificado), moldura do mockup de celular (--device-*) e a identidade BF&CO. Academy (--bfco-primary).
+   Com design-system.css, é o único arquivo que pode ter literal de cor (ferramentas/conferir.sh).
+
+   Contraste medido (WCAG 2.1) de cada par alterado; mínimo 4,5:1 para texto e 3:1 para contorno de foco:
+     branco sobre primário #0B6E63 ................ 6,13:1   (botão primário, item ativo do menu, dia de hoje)
+     branco sobre hover #08564D ................... 8,58:1
+     primário sobre --surface #FFFFFF ............. 6,13:1   (link, aba ativa, item ativo da barra inferior, foco)
+     primário sobre --surface-2 #F8FAFC ........... 5,86:1
+     primário sobre --bg #F4F6FA .................. 5,67:1   (link e foco sobre o fundo da página)
+     primário sobre --mute-bg #F1F5F9 ............. 5,60:1
+     primário sobre --acc-bg #F5FAF9 .............. 5,82:1   (item selecionado, botão secundário em hover)
+     primário sobre --acc-light #DDF0EC ........... 5,18:1
+     --txt-2 #334155 sobre --acc-bg ............... 9,82:1   (texto de aviso e de item selecionado)
+     --txt-3 #64748B sobre --acc-bg ............... 4,52:1   (apoio em item novo; no tema BF&CO. o par dá 4,40:1)
+     --info #0A43D6 sobre --acc-bg ................ 7,15:1   (ícone do aviso informativo, que segue azul)
+     --txt-1 #0B1220 sobre --acc-light ........... 15,83:1
+     branco sobre sidebar #0C2B33 ................ 14,90:1
+     item de menu (branco 72%) sobre sidebar ...... 8,39:1
+     perfil e crédito (branco 58%) sobre sidebar .. 5,95:1
+     legenda de grupo (branco 50%) sobre sidebar .. 4,81:1
+     branco sobre avatar da sidebar #17434E ...... 10,77:1 */
+html[data-marca="rede"]{
+  --brand-primary:#0B6E63;
+  --acc-dark:#08564D;                       /* hover */
+  --acc-light:#DDF0EC;
+  --acc-bg:#F5FAF9;
+  --acc-active:rgba(11,110,99,.18);         /* anel de foco */
+  --sh-acao:0 2px 6px rgba(11,110,99,.28);  /* sombra do botão primário acompanha a cor da ação (DS §4.2) */
+  --sh-acao-hover:0 3px 10px rgba(11,110,99,.34);
+  --brand-sidebar-bg:#0C2B33;
+  --brand-sidebar-2:#17434E;                /* avatar sobre a sidebar */
+}

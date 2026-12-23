@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Rede Municipal Exemplo">
+  <!-- Símbolo genérico da rede fictícia "Rede Municipal Exemplo" (white label da demonstração BF&CO. Class).
+       Não é brasão nem identidade oficial de nenhum município: um círculo com um livro aberto. -->
+  <circle cx="32" cy="32" r="32" fill="#0B6E63"/>
+  <path d="M30 23.5 14 19v24l16 4.5z" fill="#FFFFFF"/>
+  <path d="M34 23.5 50 19v24l-16 4.5z" fill="#FFFFFF" fill-opacity=".82"/>
+</svg>

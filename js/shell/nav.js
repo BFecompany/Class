@@ -98,7 +98,7 @@
   }
   var ROTAS = [
     /* Comum (PLANO §3.2) */
-    r('/apresentacao/:n', 'comum', 'apresentacao', 'Apresentação', null, 'E8'),
+    r('/apresentacao/:n', 'comum', 'apresentacao', 'Apresentação', null, 'E8', { shell: 'apresentacao' }),
     r('/demo', 'comum', 'escolhaPerfil', 'Explorar a plataforma', null, 'E1'),
     r('/nao-encontrada', 'comum', 'naoEncontrada', 'Tela não encontrada', null, 'E1'),
     r('/_vitrine', 'comum', 'vitrine', 'Vitrine de componentes e verificação de dados', null, 'E1', { somenteDev: true }),
@@ -201,6 +201,41 @@
     for (var i = 0; i < lista.length; i++) { if (lista[i].chave === def.nav) { return lista[i]; } }
     return null;
   }
+
+  /* ---------- Marca em uso (white label, PLANO §1.15; CTX §14.7) ----------
+     BF&CO. Class: quadrado sólido + wordmark Tinos (DS §6). Rede Municipal Exemplo (fictícia): símbolo genérico, sem brasão,
+     e o nome institucional em duas linhas. A Academy e a capa da apresentação (area 'academy' | 'bfco') são sempre BF&CO. */
+  var SIMBOLO_REDE = 'assets/brand/rede-exemplo-simbolo.svg';
+  function eRede(area) { return area !== 'academy' && area !== 'bfco' && BFCO.store.get('marca') === 'rede'; }
+  function nomeMarca(area) {
+    if (area === 'academy') { return BFCO.textos.academy; }
+    var m = eRede(area) ? BFCO.db.get('marcas', 'rede') : null;
+    return m ? m.nome_produto : BFCO.textos.produto;
+  }
+  function simbolo(area) {
+    var h = BFCO.h;
+    if (eRede(area)) { return h('img', { class: 'logo-mark', src: SIMBOLO_REDE, alt: '', 'aria-hidden': 'true' }); }
+    return h('span', { class: 'logo-mark' + (area === 'academy' || area === 'bfco' ? ' is-bfco' : ''), 'aria-hidden': 'true' });
+  }
+  function wordmark(area) {
+    var h = BFCO.h;
+    if (eRede(area)) { return h('span', { class: 'logo-name duas' }, h('span', null, 'Rede Municipal'), h('span', { class: 'logo-name-light' }, 'Exemplo')); }
+    return h('span', { class: 'logo-name' }, 'BF&CO. ', h('span', { class: 'logo-name-light' }, area === 'academy' ? 'Academy' : 'Class'));
+  }
+  // logo(area, { href, rotulo, classe }): com href vira link; sem href, só a assinatura
+  function logo(area, opts) {
+    opts = opts || {};
+    var attrs = { class: 'logo' + (opts.classe ? ' ' + opts.classe : '') };
+    if (opts.href) { attrs.href = opts.href; attrs['aria-label'] = opts.rotulo || nomeMarca(area); }
+    else { attrs.role = 'img'; attrs['aria-label'] = opts.rotulo || nomeMarca(area); }
+    return BFCO.h(opts.href ? 'a' : 'span', attrs, simbolo(area), wordmark(area));
+  }
+  // Marca do trilho de 80px: monograma BF&CO. (DS §6.4) ou o símbolo da rede
+  function monograma(area) {
+    if (eRede(area)) { return BFCO.h('img', { class: 'logo-mono', src: SIMBOLO_REDE, alt: nomeMarca(area) }); }
+    return BFCO.h('img', { class: 'logo-mono', src: 'assets/brand/bfco-monograma.svg', alt: 'BF&CO.' });
+  }
+  BFCO.shell.marca = { eRede: eRede, nome: nomeMarca, simbolo: simbolo, wordmark: wordmark, logo: logo, monograma: monograma };
 
   BFCO.shell.nav = { PERFIS: PERFIS, ROTAS: ROTAS, itens: itens, abas: abas, demais: demais, rotaInicial: rotaInicial, layoutDe: layoutDe, areaDaRota: areaDaRota, itemAtivo: itemAtivo };
 })(window.BFCO);

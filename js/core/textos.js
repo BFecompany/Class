@@ -20,6 +20,7 @@
     formacao: 'Formação complementar',
     academySeparada: 'A BF&CO. Academy é formação complementar online. Não altera notas, frequência, histórico nem a grade oficial.',
     beneficio: 'Benefício pretendido, a medir após eventual piloto',
+    beneficios: 'Benefícios pretendidos, a medir após eventual piloto',
     dadosFicticios: 'Dados fictícios · período ilustrativo',
     cardapio: 'Cardápio ilustrativo',
     moduloPlanejado: 'Módulo planejado',

@@ -12,7 +12,7 @@
     var s = BFCO.store, q = BFCO.q;
     if (def.area === 'academy') {
       return h('a', { class: 'mtop-marca', href: nav.rotaInicial('academy'), 'aria-label': 'BF&CO. Academy, início' },
-        h('span', { class: 'logo-mark', 'aria-hidden': 'true' }),
+        BFCO.shell.marca.simbolo('academy'),
         h('span', { class: 'mtop-inst' }, 'BF&CO. Academy', h('span', { class: 'mtop-inst-sub' }, T.avisos.formacao)));
     }
     var estId = def.perfil === 'familia' ? s.get('estudanteFamiliaId') : s.get('personaEstudante');
@@ -20,7 +20,7 @@
     var nome = t ? t.escola.nome_curto : (BFCO.db.select('rede')[0] || {}).nome;
     var marca = BFCO.db.get('marcas', s.get('marca'));
     return h('a', { class: 'mtop-marca', href: nav.rotaInicial(def.perfil), 'aria-label': (nome || '') + ', início' },
-      h('span', { class: 'logo-mark', 'aria-hidden': 'true' }),
+      BFCO.shell.marca.simbolo(def.area),
       h('span', { class: 'mtop-inst' }, nome || '', h('span', { class: 'mtop-inst-sub' }, marca ? marca.nome_produto : T.produto)));
   }
   function seletorEstudante(def) {

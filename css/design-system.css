@@ -41,6 +41,7 @@
 
   /* --- Ação --- */
   --brand-primary:#0A43D6;
+  --bfco-primary:#0A43D6;--bfco-primary-hover:#0833A8;      /* azul BF&CO. fixo: marca da Academy e capa da apresentação não mudam no white label (PLANO §1.15) */
   --acc:var(--brand-primary);
   --acc-dark:#0833A8;          /* hover */
   --acc-light:#E8EEFD;
@@ -57,6 +58,7 @@
 
   /* --- Sidebar (DS §5.6.1; branco sobre o navy, literais registrados no DS §2.7) --- */
   --brand-sidebar-bg:var(--navy);
+  --brand-sidebar-2:var(--navy-2);     /* avatar sobre a sidebar; o white label redefine junto com o fundo */
   --brand-sidebar-font:#FFFFFF;
   --brand-sidebar-muted:rgba(255,255,255,.72);
   --sb-caption:rgba(255,255,255,.50);  /* 4,95:1 sobre o navy */
@@ -182,6 +184,9 @@ hr{border:0;border-top:1px solid var(--border-2);margin:0;}
 .logo-name-light{font-weight:400;opacity:.78;}
 .on-navy .logo-name{color:var(--brand-sidebar-font);}
 .logo.lg .logo-mark{width:40px;height:40px;}
+.logo-mark.is-bfco{background:var(--bfco-primary);}                                   /* BF&CO. Academy e capa: sempre o azul BF&CO. */
+img.logo-mark{background:none;object-fit:contain;}                                    /* símbolo da rede no white label (arquivo em assets/brand) */
+.logo-name.duas{display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.05;} /* nome institucional em duas linhas */
 .logo.lg .logo-name{font-size:23px;}
 .logo-mono{display:block;width:44px;height:34px;object-fit:contain;flex-shrink:0;}   /* monograma do trilho (DS §6.4) */
 .assinatura{display:block;width:200px;max-width:100%;height:auto;}                    /* PNG 200×50: nunca maior que isso */
@@ -472,7 +477,7 @@ a.ind-stat:hover,button.ind-stat:hover{border-color:var(--border-hover);box-shad
 .mono-av.sm{width:24px;height:24px;font-size:11px;}
 .mono-av.md{width:36px;height:36px;font-size:14px;}
 .mono-av.lg{width:48px;height:48px;font-size:18px;}
-.mono-av.on-navy{background:var(--navy-2);color:var(--brand-sidebar-font);}
+.mono-av.on-navy{background:var(--brand-sidebar-2);color:var(--brand-sidebar-font);}
 
 /* Skeleton: bloco liso pulsando por opacidade, sem shimmer (DS §5.19.5) */
 .skel{display:block;background:var(--border-2);border-radius:var(--r-sm);animation:skel-pulse 1.2s ease-in-out infinite;}

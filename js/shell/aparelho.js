@@ -7,7 +7,7 @@
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, nav = BFCO.shell.nav;
-  var raiz = null, tela = null, caixa = null, observador = null;
+  var raiz = null, caixa = null, observador = null;
   var ESCALA_MIN = 0.7;
 
   // Escala pela altura disponível: do topo da caixa (na página, sem rolagem) até o fim da janela, menos o respiro
@@ -57,7 +57,16 @@
           h('div', { class: 'stack', style: { gap: '6px' } }, h('span', { class: 'legenda' }, 'Como ver'), segLayout()),
           h('div', { class: 'stack', style: { gap: '6px' } }, h('span', { class: 'legenda' }, 'Telas deste perfil'), h('div', { class: 'palco-atalhos' }, atalhos)),
           def.area === 'academy' ? h('div', { class: 'callout info' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, T.avisos.formacao), h('p', null, T.avisos.academySeparada))) : null,
-          h('p', { class: 'small txt-3' }, 'Mockup de 390×844. Em telas menores que 600px a mesma interface ocupa a janela, sem moldura. ' + T.avisos.demo + '.'))));
+          h('p', { class: 'small txt-3' }, 'Mockup de 390×844. Em telas menores que 600px a mesma interface ocupa a janela, sem moldura. ' + T.avisos.demo + '.' + (BFCO.shell.marca.eRede(def.area) ? ' ' + T.avisos.tecnologia + '.' : '')))));
+  }
+  // Moldura do celular em volta de um shell mobile. A mesma do palco serve às prévias da apresentação (E8), que só
+  // definem --device-escala; nada aqui depende da marca em uso (no white label só o conteúdo da tela troca de tema).
+  function moldura(shell) {
+    return h('div', { class: 'device-escala' },
+      h('div', { class: 'device', role: 'group', 'aria-label': 'Celular de demonstração' },
+        decoracao('device-btn esq acao'), decoracao('device-btn esq vol-mais'), decoracao('device-btn esq vol-menos'), decoracao('device-btn dir power'),
+        h('div', { class: 'device-bezel' },
+          h('div', { class: 'device-screen' }, decoracao('device-ilha'), statusBar(), shell, decoracao('device-home')))));
   }
   function montar(args) {
     var app = document.getElementById('app');
@@ -68,11 +77,7 @@
     raiz = h('div', { class: 'shell-palco', 'data-layout': 'mobile', 'data-area': args.def.area || 'class' },
       h('div', { class: 'palco' },
         h('div', { class: 'palco-aparelho' },
-          (caixa = h('div', { class: 'device-escala' },
-            h('div', { class: 'device', role: 'group', 'aria-label': 'Celular de demonstração' },
-              decoracao('device-btn esq acao'), decoracao('device-btn esq vol-mais'), decoracao('device-btn esq vol-menos'), decoracao('device-btn dir power'),
-              h('div', { class: 'device-bezel' },
-                (tela = h('div', { class: 'device-screen' }, decoracao('device-ilha'), statusBar(), shell, decoracao('device-home')))))))),
+          (caixa = moldura(shell))),
         painel(args)));
     BFCO.dom.limpar(app).appendChild(raiz);
     app.removeAttribute('aria-busy');
@@ -80,5 +85,5 @@
     observar(raiz.firstChild);
   }
 
-  BFCO.shell.aparelho = { montar: montar, segLayout: segLayout };
+  BFCO.shell.aparelho = { montar: montar, moldura: moldura, segLayout: segLayout };
 })(window.BFCO);

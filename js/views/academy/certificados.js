@@ -65,7 +65,7 @@
       return h('div', { class: 'cert-wrap' },
         h('div', { class: 'row' }, A.seloFormacao(), ui.seloModelo({ sm: true }), ui.seloDemo({ sm: true })),
         h('article', { class: 'cert', 'aria-label': 'Modelo ilustrativo de certificado, sem validade' },
-          h('div', { class: 'cert-marca' }, h('span', { class: 'logo lg' }, h('span', { class: 'logo-mark', 'aria-hidden': 'true' }), h('span', { class: 'logo-name' }, 'BF&CO. ', h('span', { class: 'logo-name-light' }, 'Academy')))),
+          h('div', { class: 'cert-marca' }, h('span', { class: 'logo lg' }, h('span', { class: 'logo-mark is-bfco', 'aria-hidden': 'true' }), h('span', { class: 'logo-name' }, 'BF&CO. ', h('span', { class: 'logo-name-light' }, 'Academy')))),
           h('p', { class: 'cert-tipo' }, 'Curso livre online · formação complementar'),
           h('p', { class: 'cert-titulo' }, 'Certificado de conclusão'),
           h('p', { class: 'cert-texto' }, 'Este modelo mostra como seria o registro de que'),

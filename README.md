@@ -18,9 +18,10 @@ Tudo o que a página precisa está no repositório: fontes (`assets/fonts`), íc
 | E2 | Shells (sidebar com três estados e alfinete, topbar, shell mobile, mockup de aparelho, sub-shell da Academy) e componentes base (janela, modal, toast, popover, pilha de camadas, tabela, filtros, estado vazio, abas, segmentado, calendário, gráficos SVG) | feita |
 | E3–E6 | Perfis curriculares: Professor, Gestão escolar, Secretaria, Família e Estudante | feitas |
 | E7 | BF&CO. Academy: início, catálogo por linha, curso, aula com menu de módulos, Minha formação, certificados e modelo ilustrativo; acompanhamento da Família | feita |
-| E8–E10 | White label, apresentação, telas restantes e revisão | pendentes |
+| E8 | Apresentação em 13 passos (prévias montadas com as telas reais, teclado, tela cheia, "Ver na demonstração" e "Voltar à apresentação") e white label (Rede Municipal Exemplo, fictícia: só nome, símbolo e tokens de marca) | feita |
+| E9–E10 | Telas restantes e revisão | pendentes |
 
-`index.html` abre em `#/apresentacao/1` (moldura provisória da apresentação). **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar. A Academy abre pelo atalho em Estudante › Mais (`#/academy`) e, para a Família, em Mais › Academy (`#/familia/academy`, só acompanhamento do estudante selecionado).
+`index.html` abre em `#/apresentacao/1`: a apresentação em 13 passos (setas ou PageUp/PageDown trocam de passo, Home/End vão às pontas, F alterna a tela cheia). Cada passo de perfil mostra uma prévia da tela real e o botão **Ver na demonstração**; na demonstração, **Voltar à apresentação** retorna ao mesmo passo. **Explorar a plataforma** (`#/demo`) leva aos cinco perfis; a faixa no topo troca perfil, persona e marca e reinicia a demonstração. Toda rota do inventário (PLANO §3) já existe: as telas ainda não implementadas mostram "Em construção nesta etapa" com um resumo dos dados que vão usar. A Academy abre pelo atalho em Estudante › Mais (`#/academy`) e, para a Família, em Mais › Academy (`#/familia/academy`, só acompanhamento do estudante selecionado).
 
 Modo de desenvolvimento: abra `index.html?dev=1` e vá a `#/_vitrine` para ver a **verificação do dataset** (somas do contexto, integridade referencial, separação Academy × currículo, determinismo) e a vitrine da fundação. No console: `BFCO.db.verificar()`, `BFCO.db.select('atividades', { turma_id: 'hz-5a' })`, `BFCO.q.totaisRede()`, `BFCO.db.reset()`.
 
@@ -29,16 +30,18 @@ Modo de desenvolvimento: abra `index.html?dev=1` e vá a `#/_vitrine` para ver a
 ```text
 index.html                 entrada única
 assets/fonts/              woff2 + licenças (ORIGEM.md diz de onde veio cada arquivo)
-assets/brand/              arquivos oficiais da marca (não editar)
+assets/brand/              arquivos oficiais da marca (não editar) + símbolo genérico da rede fictícia do white label
 css/fonts.css              @font-face locais com fallback de sistema
 css/design-system.css      :root com todos os tokens + classes da fundação (único lugar com literal de cor)
-css/shell.css              casca: faixa de demonstração, sidebar, topbar, shell mobile, mockup de aparelho
+css/marca-rede.css         white label: só os tokens de marca da Rede Municipal Exemplo (contrastes medidos no cabeçalho)
+css/shell.css              casca: faixa de demonstração, sidebar, topbar, shell mobile, mockup de aparelho, apresentação
 css/telas.css              layout por tela (comuns e vitrine; perfis a partir da E3)
 js/core/ns.js              window.BFCO (namespace; scripts clássicos, sem ES modules)
 js/core/escape.js          escapeHtml, safeHref
 js/core/dom.js             h(), html`` com escape automático, limpar(), focoSeguro()
 js/ui/                     componentes (janela, modal, toast, popover, tabela, filtros, calendário, gráficos…)
-js/shell/                  nav (mapa de menus), faixa de demonstração, sino, desktop, mobile, aparelho, layout
+js/shell/                  nav (mapa de menus e marca em uso), faixa de demonstração, sino, desktop, mobile, aparelho, layout
+js/apresentacao/           passos.js (conteúdo dos 13 passos) e apresentacao.js (casca, teclado, tela cheia, prévias)
 ferramentas/conferir.sh    greps de conformidade
 documentacao/              contexto do produto, design system, plano de execução, modelo de dados
 ```

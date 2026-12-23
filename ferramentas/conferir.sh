@@ -68,7 +68,8 @@ for f in assets/fonts/Tinos-Regular.woff2 assets/fonts/Tinos-Bold.woff2 assets/f
          assets/fonts/IBMPlexMono-Regular.woff2 assets/fonts/IBMPlexMono-Medium.woff2 \
          assets/fonts/MaterialSymbolsOutlined-Variable.woff2 \
          assets/fonts/LICENSE-IBM-Plex-OFL.txt assets/fonts/LICENSE-Tinos-OFL.txt assets/fonts/LICENSE-Material-Symbols-Apache-2.0.txt \
-         assets/brand/bfco-monograma.svg assets/brand/favicon.svg assets/brand/bfco-logo-navy.png assets/brand/bfco-logo-branco.png assets/brand/bfco-logo-preto.png; do
+         assets/brand/bfco-monograma.svg assets/brand/favicon.svg assets/brand/bfco-logo-navy.png assets/brand/bfco-logo-branco.png assets/brand/bfco-logo-preto.png \
+         assets/brand/rede-exemplo-simbolo.svg css/marca-rede.css; do
   if [ -s "$f" ]; then ok "presente: $f"; else falha "ausente ou vazio: $f"; fi
 done
 for f in assets/fonts/*.woff2; do

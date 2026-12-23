@@ -125,9 +125,8 @@
   /* ---------- construção ---------- */
   function logo(area) {
     var academy = area === 'academy';
-    return h('a', { class: 'logo', href: academy ? nav.rotaInicial('academy') : '#/apresentacao/1', 'aria-label': academy ? 'BF&CO. Academy, início' : 'BF&CO. Class, início da apresentação' },
-      h('span', { class: 'logo-mark', 'aria-hidden': 'true' }),
-      h('span', { class: 'logo-name' }, 'BF&CO. ', h('span', { class: 'logo-name-light' }, academy ? 'Academy' : 'Class')));
+    // a marca segue o white label; a Academy é sempre BF&CO. Academy (PLANO §1.15)
+    return BFCO.shell.marca.logo(area, { href: academy ? nav.rotaInicial('academy') : '#/apresentacao/1', rotulo: academy ? 'BF&CO. Academy, início' : BFCO.shell.marca.nome(area) + ', início da apresentação' });
   }
   function secoes(itens) {
     var grupos = [], mapa = {};
@@ -155,7 +154,7 @@
     return [
       h('div', { class: 'sb-logo' },
         logo(def.area),
-        h('img', { class: 'logo-mono', src: 'assets/brand/bfco-monograma.svg', alt: 'BF&CO.' }),
+        BFCO.shell.marca.monograma(def.area),
         h('button', { type: 'button', class: 'sb-pin', 'aria-controls': 'sidebar', 'aria-pressed': 'false', 'aria-label': 'Fixar menu aberto', title: 'Fixar menu aberto' }, ui.icone('push_pin'))),
       h('nav', { class: 'sb-nav', 'aria-label': 'Menu principal' }, secs),
       h('div', { class: 'sb-footer' },
@@ -252,5 +251,6 @@
     aplicarEstado();
   }
 
-  BFCO.shell.desktop = { montar: montar, recolher: recolher, estado: function () { return { peek: st.peek, fixada: fixada(), estreitoAberto: st.estreitoAberto }; } };
+  // partes: sidebar e topbar reais, reaproveitadas pelas prévias da apresentação (js/apresentacao/apresentacao.js)
+  BFCO.shell.desktop = { montar: montar, recolher: recolher, partes: { sidebar: construirSidebar, topbar: construirTopbar }, estado: function () { return { peek: st.peek, fixada: fixada(), estreitoAberto: st.estreitoAberto }; } };
 })(window.BFCO);

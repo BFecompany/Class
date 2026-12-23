@@ -18,20 +18,6 @@
 .view-nao-encontrada .hint-card{max-width:560px;margin:var(--space-6) auto;}
 .nao-encontrada-rota{display:inline-block;max-width:100%;padding:4px 10px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border-2);font-size:12.5px;word-break:break-all;}
 
-/* ---------- C1 Apresentação provisória ---------- */
-.ap-prov{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);padding:var(--space-6) var(--space-6) 40px;border-radius:var(--r-xl);}
-.ap-prov .assinatura{width:160px;}
-.ap-prov-eyebrow{color:var(--sb-caption);}
-.ap-prov-titulo{font-size:44px;color:var(--brand-sidebar-font);}
-.ap-prov-sub{font-family:var(--font-serif);font-size:20px;color:var(--brand-sidebar-muted);max-width:40ch;}
-.ap-prov-passos{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);}
-.ap-prov-passos .step{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--txt-2);font-size:12.5px;padding:4px 6px;border-radius:var(--r-sm);}
-.ap-prov-passos .step:hover{background:var(--mute-bg);}
-.ap-prov-passos .step.cur{color:var(--txt-1);font-weight:600;}
-.view-apresentacao .hint-card{align-items:flex-start;text-align:left;}
-.view-apresentacao .hint-card p{max-width:60ch;}
-@container (max-width: 599px){.ap-prov{padding:var(--space-5) var(--space-4) var(--space-6);} .ap-prov-titulo{font-size:30px;} .ap-prov-sub{font-size:16px;}}
-
 /* ---------- Páginas provisórias ---------- */
 .view-prov .hint-card{align-items:flex-start;text-align:left;}
 .view-prov .hint-card p{max-width:70ch;}
@@ -221,7 +207,7 @@
 .est-card-topo{display:flex;align-items:center;gap:var(--space-3);min-width:0;width:100%;}
 .est-card .mono-av{background:var(--navy-2);color:var(--brand-sidebar-font);}
 .est-card-txt{flex:1 1 auto;min-width:0;}
-.est-card-nome{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.2;}
+.est-card-nome{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.2;color:var(--brand-sidebar-font);}
 .est-card-sub{font-size:12.5px;color:var(--brand-sidebar-muted);margin-top:2px;}
 .est-card .pill{background:var(--navy-2);color:var(--brand-sidebar-font);border-color:var(--navy-2);}
 .com-item .ag-selos{flex-basis:100%;justify-content:flex-end;}

@@ -67,10 +67,17 @@
     gravarSidebar(sidebarFixada);
     BFCO.bus.emit('store:mudou', { chave: 'sidebarFixada', valor: sidebarFixada });
   }
+  // Lê o estado como se os valores fossem outros, só enquanto fn roda: sem evento e sem efeito depois. Serve às prévias
+  // da apresentação (E8), que montam a tela real de um perfil sem trocar o perfil em uso.
+  function simular(valores, fn) {
+    var antes = {};
+    Object.keys(valores || {}).forEach(function (k) { if (k in PADROES) { antes[k] = estado[k]; estado[k] = valores[k]; } });
+    try { return fn(); } finally { Object.keys(antes).forEach(function (k) { estado[k] = antes[k]; }); }
+  }
   function padroes() { return Object.assign({}, PADROES); }
 
   BFCO.store = {
-    init: init, get: get, set: set, reset: reset, padroes: padroes,
+    init: init, get: get, set: set, reset: reset, padroes: padroes, simular: simular,
     getSidebarFixada: getSidebarFixada, setSidebarFixada: setSidebarFixada, CHAVE_SIDEBAR: CHAVE_SIDEBAR
   };
   BFCO.core.store = BFCO.store;

@@ -159,6 +159,8 @@
     try { if (typeof view.titulo === 'function') { return view.titulo(ctx) || def.titulo || ''; } } catch (e) { /* segue */ }
     return view.titulo || def.titulo || '';
   }
+  // No white label o título da aba leva o nome da rede (PLANO §1.15)
+  function tituloBase() { var m = BFCO.db && BFCO.db.get('marcas', BFCO.store.get('marca')); return m ? m.nome_produto : BFCO.textos.tituloBase; }
   function renderizarPagina() {
     if (!atual) { return; }
     var def = atual.def;
@@ -175,7 +177,7 @@
     }
     var titulo = tituloDe(view, ctx, def);
     atual.view = view; atual.ctx = ctx; atual.no = no; atual.titulo = titulo;
-    document.title = (titulo ? titulo + ' · ' : '') + BFCO.textos.tituloBase;
+    document.title = (titulo ? titulo + ' · ' : '') + tituloBase();
     if (BFCO.shell && typeof BFCO.shell.montar === 'function') { BFCO.shell.montar({ def: def, ctx: ctx, no: no, titulo: titulo, view: view }); }
     else {
       var app = document.getElementById('app');
@@ -189,7 +191,7 @@
     var no = view.render(ctx);
     var titulo = tituloDe(view, ctx, def);
     janelaAtual = { def: def, ctx: ctx, view: view, no: no, titulo: titulo };
-    document.title = (titulo ? titulo + ' · ' : '') + BFCO.textos.tituloBase;
+    document.title = (titulo ? titulo + ' · ' : '') + tituloBase();
     var celular = (def.layout === 'mobile') && BFCO.shell && typeof BFCO.shell.emCelular === 'function' && BFCO.shell.emCelular();
     if (celular && BFCO.shell && typeof BFCO.shell.montarPaginaCheia === 'function') {
       // layout celular: página cheia com "Voltar" (PLANO §1.8)
@@ -283,6 +285,7 @@
     BFCO.bus.on('store:mudou', function (info) {
       if (info.chave === 'sidebarFixada') { return; }
       if (info.chave === 'perfil') { return; } // a troca de perfil sempre vem acompanhada de navegação
+      if (info.chave === 'passoApresentacao') { return; } // só registra para onde o "Voltar à apresentação" leva
       if (info.chave === 'layoutMobile') { recarregar(); return; } // troca de shell: janela ↔ página cheia, mockup ↔ web
       atualizar();
     });
