@@ -12,7 +12,7 @@
 /* ---------- Faixa de demonstração (PLANO §1.14): separada visualmente do produto ---------- */
 #faixa-demo{position:sticky;top:0;z-index:var(--z-menu);}
 .demo-bar{display:flex;align-items:center;gap:var(--space-3);height:var(--demo-bar-h);padding:0 var(--space-4);background:var(--surface-2);border-bottom:1px solid var(--border);}
-.demo-bar-selo{display:flex;align-items:center;min-width:0;}
+.demo-bar-selo{display:flex;align-items:center;flex-shrink:0;min-width:0;}
 .demo-selo-curto{display:none;}
 .demo-bar-acoes{display:flex;align-items:center;gap:var(--space-1);margin-left:auto;min-width:0;}
 .demo-bar-compacto{display:none;margin-left:auto;}
@@ -23,6 +23,16 @@
 .demo-btn:hover .mat,.demo-btn[aria-expanded="true"] .mat{color:inherit;}
 .demo-btn-seta{font-size:16px !important;margin-left:-4px;}
 .demo-btn-txt{overflow:hidden;text-overflow:ellipsis;max-width:34ch;}
+.demo-btn-curto{display:none;}
+/* 600–1180px: rótulo curto; até 800px, só o ícone. O rótulo completo segue em aria-label e title (faixa-demo.js) */
+@media (min-width: 600px) and (max-width: 1180px){
+  .demo-bar-acoes .demo-btn-txt{display:none;}
+  .demo-bar-acoes .demo-btn-curto{display:inline;}
+}
+@media (min-width: 600px) and (max-width: 800px){
+  .demo-bar-acoes .demo-btn-curto{display:none;}
+  .demo-bar-acoes .demo-btn{min-width:32px;justify-content:center;padding:0 var(--space-2);}
+}
 
 /* ============================================================================
    Shell desktop (DS §5.6.1; CTX §14.5): sidebar navy fixa à esquerda + .main com topbar e conteúdo

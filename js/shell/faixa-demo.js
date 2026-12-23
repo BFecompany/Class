@@ -1,7 +1,8 @@
 /* js/shell/faixa-demo.js — faixa de demonstração (PLANO §1.14): selo permanente "Demonstração · dados fictícios",
    "Perfil: … ▾" (5 perfis; persona no Estudante; unidade na Gestão), "Voltar à apresentação" (mesmo passo), "Marca: … ▾" (white label) e
    "Reiniciar demonstração" (confirma em modal pequeno). Abaixo de 600px: selo curto + botão "Demonstração" que abre
-   o mesmo conteúdo num popover. A troca de perfil existe só na demonstração (CTX §3). */
+   o mesmo conteúdo num popover. Entre 600 e 1180px os botões mostram o rótulo curto (opts.curto) e, até 800px, só o
+   ícone: o rótulo completo continua em aria-label e title. A troca de perfil existe só na demonstração (CTX §3). */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, T = BFCO.textos;
@@ -78,10 +79,13 @@
     opts = opts || {};
     var attrs = { type: 'button', id: id, class: 'demo-btn' + (opts.classe ? ' ' + opts.classe : ''), onclick: aoClicar };
     if (opts.menu) { attrs['aria-haspopup'] = 'menu'; attrs['aria-expanded'] = 'false'; }
-    if (opts.ariaLabel) { attrs['aria-label'] = opts.ariaLabel; }
+    // O nome acessível é sempre o rótulo completo, mesmo quando a faixa mostra o curto ou só o ícone
+    attrs['aria-label'] = opts.ariaLabel || texto;
+    if (opts.curto) { attrs.title = opts.ariaLabel || texto; }
     return h('button', attrs,
       h('span', { class: 'mat', 'aria-hidden': 'true' }, icone),
       h('span', { class: 'demo-btn-txt' }, texto),
+      opts.curto ? h('span', { class: 'demo-btn-curto' }, opts.curto) : null,
       opts.menu ? h('span', { class: 'mat demo-btn-seta', 'aria-hidden': 'true' }, 'expand_more') : null);
   }
   function render() {
@@ -93,10 +97,10 @@
         h('span', { class: 'pill nv demo-selo-longo' }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'science'), T.avisos.demo),
         h('span', { class: 'pill nv sm demo-selo-curto' }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'science'), T.avisos.demoCurto)),
       h('div', { class: 'demo-bar-acoes' },
-        botao('demo-perfil', perfilAtual() ? T.perfis[perfilAtual()].icone : 'group', 'Perfil: ' + rotuloPerfil() + (persona ? ' (' + persona + ')' : ''), function (ev) { abrirMenu(ev.currentTarget, itensPerfil(), 'Perfil da demonstração'); }, { menu: true }),
-        botao('demo-apresentacao', 'slideshow', 'Voltar à apresentação', irApresentacao, { ariaLabel: 'Voltar à apresentação, passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13' }),
-        botao('demo-marca', 'palette', 'Marca: ' + rotuloMarca(), function (ev) { abrirMenu(ev.currentTarget, itensMarca(), 'Marca'); }, { menu: true }),
-        botao('demo-reiniciar', 'restart_alt', 'Reiniciar demonstração', reiniciar)),
+        botao('demo-perfil', perfilAtual() ? T.perfis[perfilAtual()].icone : 'group', 'Perfil: ' + rotuloPerfil() + (persona ? ' (' + persona + ')' : ''), function (ev) { abrirMenu(ev.currentTarget, itensPerfil(), 'Perfil da demonstração'); }, { menu: true, curto: rotuloPerfil() }),
+        botao('demo-apresentacao', 'slideshow', 'Voltar à apresentação', irApresentacao, { curto: 'Apresentação', ariaLabel: 'Voltar à apresentação, passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13' }),
+        botao('demo-marca', 'palette', 'Marca: ' + rotuloMarca(), function (ev) { abrirMenu(ev.currentTarget, itensMarca(), 'Marca'); }, { menu: true, curto: 'Marca' }),
+        botao('demo-reiniciar', 'restart_alt', 'Reiniciar demonstração', reiniciar, { curto: 'Reiniciar' })),
       h('div', { class: 'demo-bar-compacto' },
         botao('demo-compacto', 'science', 'Demonstração', function (ev) { abrirMenu(ev.currentTarget, itensCompacto(), 'Controles da demonstração', 'direita'); }, { menu: true })));
     BFCO.dom.limpar(raiz).appendChild(barra);
