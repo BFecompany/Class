@@ -678,4 +678,89 @@
     var lot = db.um('lotacoes', { escola_id: turma.escola_id, funcao: canal });
     return lot ? db.get('profissionais', lot.profissional_id) : null;
   };
+
+  /* ---------- Apoio às telas da E9a (P1 da rede e da escola, operações) ----------
+     Só junções de leitura; nenhum agregado da rede é recalculado. Unidades sempre em ordem alfabética (sem ranking). */
+  // Equipe lotada na unidade: profissional + função na lotação + disciplinas e turmas em que leciona
+  q.equipeDaEscola = function (escolaId) {
+    var turmas = {};
+    db.select('turmas', { escola_id: escolaId }).forEach(function (t) { turmas[t.id] = t; });
+    return db.select('lotacoes', { escola_id: escolaId }).map(function (l) {
+      var p = db.get('profissionais', l.profissional_id);
+      if (!p) { return null; }
+      var tds = db.select('turma_disciplinas', function (td) { return td.profissional_id === p.id && !!turmas[td.turma_id]; });
+      var disc = {}, tur = {};
+      tds.forEach(function (td) { var d = db.get('disciplinas', td.disciplina_id); if (d) { disc[d.nome] = true; } tur[td.turma_id] = true; });
+      return Object.assign({}, p, { lotacao: l, funcaoLotacao: l.funcao, disciplinas: Object.keys(disc).sort(), turmasQtd: Object.keys(tur).length });
+    }).filter(Boolean).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }); });
+  };
+  // Alocação por unidade: professores do agregado (indicadores_escola) + lotações nominais de gestão e apoio por função
+  q.equipeRede = function () {
+    return q.escolasRede().map(function (e) {
+      var porFuncao = {};
+      db.select('lotacoes', { escola_id: e.id }).forEach(function (l) { if (l.funcao !== 'professor') { porFuncao[l.funcao] = (porFuncao[l.funcao] || 0) + 1; } });
+      var prof = e.ind ? e.ind.professores : 0, est = e.ind ? e.ind.estudantes : 0;
+      return { escola: e, professores: prof, estudantes: est, turmas: e.ind ? e.ind.turmas : 0, porFuncao: porFuncao, estudantesPorProfessor: prof ? arred(est / prof, 1) : null };
+    });
+  };
+  q.chamado = function (id) {
+    var c = db.get('chamados', id);
+    return c ? Object.assign({}, c, { responsavel: db.get('profissionais', c.responsavel_id), historico: db.select('chamados_historico', { chamado_id: c.id }, { ordenar: 'em' }), atrasado: c.situacao !== 'concluido' && c.prazo < D.HOJE }) : null;
+  };
+  q.chamadosDaEscola = function (escolaId) {
+    return db.select('chamados', { escola_id: escolaId }, { ordenar: '-aberto_em' }).map(function (c) { return q.chamado(c.id); });
+  };
+  // Rotas da unidade com os avisos publicados (mais recente primeiro). Só texto: pontos de referência, nunca posição.
+  q.rotasDaEscola = function (escolaId) {
+    return db.select('rotas', { escola_id: escolaId }, { ordenar: 'nome' }).map(function (r) {
+      return Object.assign({}, r, { avisos: db.select('avisos_transporte', { rota_id: r.id }, { ordenar: '-data' }) });
+    });
+  };
+  q.avisosTransporteDaEscola = function (escolaId) {
+    var rotas = porId(db.select('rotas', { escola_id: escolaId }));
+    return db.select('avisos_transporte', function (a) { return !!rotas[a.rota_id]; }).map(function (a) { return Object.assign({}, a, { rota: rotas[a.rota_id] }); })
+      .sort(function (a, b) { return a.data < b.data ? 1 : (a.data > b.data ? -1 : (a.id < b.id ? 1 : -1)); });
+  };
+  q.justificativasDaEscola = function (escolaId) {
+    var est = porId(q.estudantesDaEscola(escolaId));
+    return db.select('justificativas', function (j) { return !!est[j.estudante_id]; }, { ordenar: '-data' }).map(function (j) {
+      return Object.assign({}, j, { estudante: est[j.estudante_id], responsavel: db.get('responsaveis', j.responsavel_id) });
+    });
+  };
+  q.autorizacoesDaEscola = function (escolaId) {
+    var est = porId(q.estudantesDaEscola(escolaId));
+    return db.select('autorizacoes', function (a) { return !!est[a.estudante_id]; }).map(function (a) {
+      return Object.assign({}, a, { estudante: est[a.estudante_id], responsavel: db.get('responsaveis', a.responsavel_id), evento: db.get('eventos', a.evento_id) });
+    }).sort(function (a, b) { var ia = a.evento ? a.evento.inicio : '', ib = b.evento ? b.evento.inicio : ''; return ia < ib ? -1 : (ia > ib ? 1 : 0); });
+  };
+  q.albunsDaEscola = function (escolaId) {
+    return db.select('galeria_albuns', { escola_id: escolaId }).map(function (a) {
+      return Object.assign({}, a, { turma: a.turma_id ? db.get('turmas', a.turma_id) : null, evento: a.evento_id ? db.get('eventos', a.evento_id) : null });
+    });
+  };
+  q.reservasDaEscola = function (escolaId) {
+    var salas = porId(db.select('salas', { escola_id: escolaId }));
+    return db.select('reservas_espacos', function (r) { return !!salas[r.sala_id]; }, { ordenar: 'data' }).map(function (r) {
+      return Object.assign({}, r, { sala: salas[r.sala_id], profissional: db.get('profissionais', r.profissional_id) });
+    });
+  };
+  // Comunicados da Secretaria: os de escopo rede e os que a gestão da rede publicou para uma unidade. Sem leitura
+  // nominal: a rede vê o alcance e a contagem de confirmações, nunca quem leu.
+  q.comunicadosDaRede = function () {
+    return db.select('comunicados', function (c) { var a = db.get('profissionais', c.autor_id); return c.escopo === 'rede' || (!!a && a.funcao === 'gestao_rede'); }, { ordenar: '-publicado_em' }).map(function (c) {
+      return Object.assign({}, c, { autor: db.get('profissionais', c.autor_id), escola: c.escola_id ? db.get('escolas', c.escola_id) : null, agendado: !!c.agendado_para && c.agendado_para > D.AGORA,
+        confirmadas: db.count('leituras_comunicado', function (l) { return l.comunicado_id === c.id && !!l.confirmado; }) });
+    });
+  };
+  // Serviços por unidade (S8): na demonstração só a Horizonte tem registro operacional; as demais ficam "sem registro".
+  q.servicosRede = function () {
+    return q.escolas().map(function (e) {
+      var cards = db.select('cardapios', { escola_id: e.id }), rotas = db.select('rotas', { escola_id: e.id }), cham = db.select('chamados', { escola_id: e.id }), estq = q.estoqueMerenda(e.id);
+      return { escola: e, temRegistro: !!(cards.length || rotas.length || cham.length || estq.itens.length),
+        cardapios: cards.length, cardapiosPublicados: cards.filter(function (c) { return c.situacao === 'publicado'; }).length,
+        rotas: rotas.length, rotasAlteradas: rotas.filter(function (r) { return r.situacao !== 'normal'; }).length, estudantesTransporte: soma(rotas, 'estudantes_atendidos'),
+        chamados: cham.length, chamadosAbertos: cham.filter(function (c) { return c.situacao !== 'concluido'; }).length, chamadosBloqueados: cham.filter(function (c) { return c.situacao === 'bloqueado'; }).length,
+        estoqueItens: estq.itens.length, estoqueAbaixo: estq.abaixo };
+    });
+  };
 })(window.BFCO);

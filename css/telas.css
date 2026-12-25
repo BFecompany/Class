@@ -596,3 +596,72 @@ a.acad-etapa:focus-visible{outline-offset:-2px;}
   .cert-qr{grid-column:auto;}
 }
 .cert-rodape{align-self:stretch;padding-top:var(--space-3);border-top:1px solid var(--border-2);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--txt-2);}
+
+/* ======================================================================================================
+   E9a · P1 da rede e da escola, operações (PLANO §3.3, §3.4, §6 E9a). Só var(--…): nenhum literal de cor, raio ou sombra.
+   ====================================================================================================== */
+.rotas-grid > *,.alb-grid > *,.rel-grid > *,.servicos-grid > *,.acad-rede-cartoes > *{min-width:0;}
+.tbl .td-texto{min-width:22ch;white-space:normal;overflow-wrap:anywhere;}
+.tbl .td-motivo{max-width:56ch;white-space:normal;}
+/* histórico de um chamado */
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.hist-item{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--border-2);font-size:13px;}
+.hist-item:last-child{border-bottom:0;}
+.hist-quando{flex:0 0 auto;font-size:12px;color:var(--txt-3);}
+.hist-txt{flex:1 1 20ch;min-width:0;color:var(--txt-1);overflow-wrap:anywhere;}
+.det-andamento{padding:var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);}
+/* transporte: rotas em cartões, pontos de referência em lista de texto (sem mapa) */
+.rotas-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 760px){.rotas-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (min-width: 1100px){.rotas-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.rota-pontos{margin:0;padding-left:var(--space-5);display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--txt-2);}
+.rota-aviso{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--r);background:var(--surface-2);}
+.rota-aviso .mat{flex-shrink:0;font-size:16px;color:var(--txt-3);}
+.card-rota{display:flex;flex-direction:column;}
+.card-rota > .card-bd{flex:1 1 auto;}
+.card-rota .card-ft{flex-wrap:wrap;}
+/* planos de ação: andamento e etapas marcáveis */
+.plano-andamento{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.plano-etapas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.plano-etapas .check{align-items:flex-start;line-height:1.4;}
+.plano-etapas .check input{flex-shrink:0;margin-top:2px;}
+/* Academy na rede: três cartões distintos (ativos, conclusões, horas), nunca somados */
+.acad-rede-cartoes{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 760px){.acad-rede-cartoes{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.acad-rede-cartao{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);}
+.acad-rede-k{display:flex;align-items:center;gap:var(--space-2);}
+.acad-rede-rotulo{font-family:var(--font);font-size:13px;font-weight:600;color:var(--txt-2);}
+.acad-rede-v{font-family:var(--font-serif);font-size:34px;font-weight:700;line-height:1.1;color:var(--txt-1);}
+.acad-rede-v .of{font-size:16px;font-weight:400;color:var(--txt-3);}
+.acad-rede-filtros{max-width:560px;}
+/* serviços da rede e modelos de relatório */
+.servicos-grid,.rel-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 640px){.servicos-grid,.rel-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (min-width: 1100px){.servicos-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.rel-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.srv-v{font-family:var(--font-serif);font-size:26px;font-weight:700;line-height:1.15;color:var(--txt-1);}
+.rel-modelo{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);}
+.rel-modelo-hd{display:flex;align-items:flex-start;gap:var(--space-3);}
+.rel-modelo-hd .pill{margin-top:4px;}
+.rel-modelo-desc{flex:1 1 auto;}
+.rel-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--space-3);}
+.rel-titulo{font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--txt-1);}
+/* galeria: bloco neutro no lugar da foto */
+.alb-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);}
+@container (min-width: 640px){.alb-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (min-width: 1000px){.alb-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.alb-grid > .hint-card{grid-column:1 / -1;}
+.alb{display:flex;flex-direction:column;overflow:hidden;}
+.alb-capa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);min-height:132px;background:var(--surface-2);border-bottom:1px solid var(--border-2);font-size:12px;font-weight:600;color:var(--txt-2);}
+.alb-capa .mat{font-size:32px;color:var(--txt-3);}
+.alb-corpo{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);}
+.alb-titulo{font-family:var(--font-serif);font-size:17px;font-weight:700;color:var(--txt-1);}
+/* configurações: preferências só para consulta */
+.cfg-lista{display:flex;flex-direction:column;}
+.cfg-linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--border-2);}
+.cfg-linha:last-child{border-bottom:0;}
+.cfg-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 28ch;min-width:0;}
+.cfg-rotulo{font-size:13.5px;font-weight:500;color:var(--txt-1);}
+.cfg-ctl{display:inline-flex;align-items:center;gap:var(--space-2);flex-shrink:0;}
+.cfg-estado{min-width:9ch;font-size:12.5px;font-weight:600;color:var(--txt-2);text-align:right;}
+.cfg-params dd{display:flex;flex-direction:column;gap:2px;}
+.cfg-desc{font-size:12px;}

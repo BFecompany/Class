@@ -54,7 +54,15 @@
     encaminhamentoRegistrado: 'Encaminhamento registrado na demonstração. Nada foi enviado.',
     reuniaoConfirmada: 'Reunião confirmada na demonstração. Nada foi enviado.',
     cardapioRevisao: 'Cardápio enviado para revisão na demonstração',
-    unidadeTrocada: 'Unidade em uso trocada na demonstração'
+    unidadeTrocada: 'Unidade em uso trocada na demonstração',
+    // E9a: operações da rede e da escola
+    chamadoAberto: 'Chamado aberto na demonstração. Nada foi enviado.',
+    situacaoAtualizada: 'Situação atualizada na demonstração',
+    avisoTransporte: 'Aviso registrado na demonstração. Nada foi enviado às famílias.',
+    planoCriado: 'Plano de ação criado na demonstração',
+    etapaPlano: 'Etapa do plano atualizada na demonstração',
+    exportacaoSimulada: 'Exportação simulada: nenhum arquivo foi gerado',
+    configuracaoDemo: 'Configuração ilustrativa: nada é alterado na demonstração'
   };
 
   // Tons do DS §10.3: ok · info · warn · bad · nv · '' (neutro)
