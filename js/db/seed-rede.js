@@ -32,7 +32,9 @@
     /* ---- Escolas (PLANO §5.2) ---- */
     var escolas = [
       // id, nome curto, etapas, turnos, estudantes, turmas, prof, capacidade, freq, salas, zona, diarios_em_dia
-      ['hz', 'Horizonte', ['ef_ai', 'ef_af'], ['manha', 'tarde'], 428, 18, 24, 480, 94.8, 13, 'urbana', 91.7],
+      // "salas" conta salas e espaços (aula, laboratório, biblioteca, quadra, refeitório, sala de recursos). Na Horizonte o
+      // número bate com a tabela salas: 9 de aula + 4 espaços (seed-escola.js) + a sala de recursos (seed-inclusao-escola.js) = 14.
+      ['hz', 'Horizonte', ['ef_ai', 'ef_af'], ['manha', 'tarde'], 428, 18, 24, 480, 94.8, 14, 'urbana', 91.7],
       ['cm', 'Caminhos', ['ef_ai'], ['manha', 'tarde'], 512, 21, 27, 560, 93.9, 12, 'urbana', 88.4],
       ['ip', 'Ipê', ['ef_af'], ['manha', 'tarde'], 466, 19, 26, 500, 95.6, 11, 'urbana', 95.2],
       ['au', 'Aurora', ['ei', 'ef_ai'], ['manha', 'tarde'], 318, 14, 18, 360, 92.7, 9, 'urbana', 86.9],

@@ -12,7 +12,7 @@
     var periodo = D.periodoAtual(), freqs = q.frequenciaPorEstudante(periodo ? periodo.id : null);
     var est = q.estudantesDaTurma(t.id).map(function (e) { return Object.assign({}, e, { freq: freqs[e.id] || null, vinculo: db.um('vinculos', { estudante_id: e.id }) }); });
     local.tabela = local.tabela || {};
-    return ui.tabela({ caption: 'Lista de chamada · ' + t.nome, estado: local.tabela, porPagina: 30, selo: true, unidade: 'estudantes', linhas: est, idLinha: function (e) { return e.id; }, aoClicarLinha: function (e) { BFCO.router.ir('#/gestao/alunos/' + e.id); },
+    return ui.tabela({ caption: 'Lista de chamada · ' + t.nome, estado: local.tabela, porPagina: 35, selo: true, unidade: 'estudantes', linhas: est, idLinha: function (e) { return e.id; }, aoClicarLinha: function (e) { BFCO.router.ir('#/gestao/alunos/' + e.id); },
       vazio: { icone: 'person', titulo: 'Nenhum estudante matriculado' },
       colunas: [
         { chave: 'n', rotulo: 'Nº', num: true, ordenavel: false, render: function (e) { return h('span', { class: 'mono td-sec' }, String(est.indexOf(e) + 1)); } },
@@ -48,11 +48,11 @@
     ] }).el : P.vazio({ icone: 'menu_book', titulo: 'Componentes não detalhados', texto: 'Na demonstração, a atribuição por componente está carregada para as turmas da E. M. Horizonte.' });
   }
   function abaDiario(t) {
-    var hoje = q.diarioDoDia(t.id, D.HOJE), dias = q.diariosDaTurma(t.id, 10), resumo = q.resumoDiarioTurma(t.id);
+    var hoje = q.diarioDoDia(t.id, D.HOJE), dias = q.diariosDaTurma(t.id, 10), resumo = q.resumoDiarioTurma(t.id), amostra = G.temAmostra(t.escola_id);
     if (!dias.length) { return P.vazio({ icone: 'fact_check', titulo: 'Sem aulas registradas', texto: 'Na demonstração, o diário de classe está carregado para o 5º ano A e o 5º ano B.' }); }
     return h('div', { class: 'stack' },
       h('div', { class: 'ind-band' },
-        G.stat('today', 'c-pedag', 'Hoje · ' + D.fmtCurta(D.HOJE), hoje.aulas.length ? (hoje.salvo ? 'Salvo' : 'Pendente') : 'Sem aula', hoje.aulas.length ? G.plural(hoje.aulas.length, 'aula registrada', 'aulas registradas') + (hoje.salvo ? '' : ' · aguardando o professor') : 'Nenhuma aula hoje', { warn: hoje.pendente }),
+        G.stat('today', 'c-pedag', 'Hoje · ' + D.fmtCurta(D.HOJE), hoje.aulas.length ? (hoje.salvo ? 'Salvo' : 'Pendente') : (amostra ? 'Sem registro' : 'Sem aula'), hoje.aulas.length ? G.plural(hoje.aulas.length, 'aula registrada', 'aulas registradas') + (hoje.salvo ? '' : ' · aguardando o professor') : (amostra ? 'Na amostra, as aulas registradas vão até a última sexta-feira' : 'Nenhuma aula hoje'), { warn: hoje.pendente }),
         G.stat('fact_check', 'c-pedag', 'Diários em dia no bimestre', resumo.pct !== null ? T.percentual(resumo.pct) : '—', resumo.salvas + ' de ' + resumo.aulas + ' aulas salvas' + (resumo.periodo ? ' · ' + resumo.periodo.nome : '')),
         G.stat('percent', 'c-aluno', 'Frequência no bimestre', t.freq && t.freq.pct !== null ? T.percentual(t.freq.pct) : '—', t.freq && t.freq.total ? T.numero(t.freq.total) + ' registros' : 'sem registros')),
       hoje.pendente ? G.callout('warn', 'pending', 'Diário de hoje pendente', 'O professor marca a presença e salva no perfil Professor. Quando salvar, a situação muda aqui e no dashboard.') : null,
@@ -93,6 +93,7 @@
           G.stat('percent', 'c-pedag', 'Frequência no bimestre', t.freq.pct !== null ? T.percentual(t.freq.pct) : '—', t.freq.periodo ? t.freq.periodo.nome : ''),
           G.stat('menu_book', 'c-pedag', 'Componentes', String(db.count('turma_disciplinas', { turma_id: t.id })), 'Grade oficial da série'),
           G.stat('assignment', 'c-pedag', 'Atividades publicadas', String(db.count('atividades', { turma_id: t.id, situacao: 'publicada' })), 'Visíveis à família e ao estudante')),
+        G.temAmostra(t.escola_id) ? G.calloutAmostra(t.escola_id) : null,
         abas.el,
         h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     }

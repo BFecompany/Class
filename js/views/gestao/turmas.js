@@ -1,7 +1,8 @@
 /* js/views/gestao/turmas.js — G4 Turmas (#/gestao/turmas; PLANO §3.4, §6 E4): resumo da unidade, alternância Cards/Tabela
    (ctx.local.modo), chips de turno e busca. Cada turma mostra série, turno, sala, regência, ocupação (proporção) e a situação
    do diário de hoje quando há aulas registradas (na demonstração: 5º A e 5º B). Nas unidades sem dado nominal: .hint-card
-   e a tabela "Estudantes por etapa e turno" vinda dos agregados. */
+   e a tabela "Estudantes por etapa e turno" vinda dos agregados. Na Mirante, a turma de amostra aparece como card, com o
+   aviso de amostra, entre os indicadores agregados e essa tabela. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, D = BFCO.datas, q = BFCO.q, P = BFCO.views.comum.partes, G = BFCO.views.gestao.comum, db = BFCO.db;
@@ -13,7 +14,7 @@
     return Object.assign(t, { diario: diario, freq: freq, professores: Object.keys(profs).length, ocupacao: t.capacidade ? Math.round(100 * t.estudantes / t.capacidade) : 0 });
   }
   function seloDiario(t) {
-    if (!t.diario.aulas.length) { return ui.pill('Sem diário hoje', { sm: true, icone: 'event_busy', title: 'Na demonstração, só o 5º A e o 5º B têm aulas registradas' }); }
+    if (!t.diario.aulas.length) { return ui.pill('Sem diário hoje', { sm: true, icone: 'event_busy', title: t.escola_id === 'hz' ? 'Na demonstração, só o 5º A e o 5º B têm aulas registradas' : 'Na amostra, as aulas registradas vão até a última sexta-feira' }); }
     return ui.selo('diario', t.diario.salvo ? 'salvo' : 'pendente', { sm: true });
   }
   function cardTurma(t) {
@@ -36,16 +37,19 @@
     tabelas: ['turmas', 'matriculas', 'aulas', 'frequencias'],
     render: function (ctx) {
       var local = ctx.local, escola = G.escolaAtual(ctx), nominal = G.temNominal(escola.id), ind = q.indicadoresEscola(escola.id);
+      var sl = q.salasDaEscola(escola.id), amostra = !nominal && G.temAmostra(escola.id);
       local.modo = local.modo || 'cards'; local.turno = local.turno || 'todos'; local.busca = local.busca || ''; local.tabela = local.tabela || {};
       var cabecalho = P.cabecalho({ eyebrow: G.eyebrow(ctx), titulo: 'Turmas', sub: 'Turmas da unidade por série e turno, com ocupação, regência e a situação do diário de hoje. A grade curricular é definida pela rede e consultada aqui.' });
       var banda = h('div', { class: 'ind-band' },
         G.stat('class', 'c-rede', 'Turmas', T.numero(ind.turmas), T.listaTurnos(escola.turnos)),
         G.stat('person', 'c-aluno', 'Estudantes', T.numero(ind.estudantes), 'Ocupação de ' + T.percentual(ind.ocupacaoPct)),
-        G.stat('meeting_room', 'c-oper', 'Salas', T.numero(escola.salas), 'Capacidade total de ' + T.numero(ind.capacidade)),
+        G.stat('meeting_room', 'c-oper', 'Salas e espaços', T.numero(sl.total), (sl.completo ? T.numero(sl.aula) + ' salas de aula · capacidade' : 'Capacidade total') + ' de ' + T.numero(ind.capacidade) + ' estudantes'),
         G.stat('badge', 'c-equipe', 'Professores', T.numero(ind.professores), 'Lotados na unidade', { href: '#/gestao/equipe' }));
       if (!nominal) {
         var epe = q.estudantesPorEtapa(escola.id).map(function (r) { return Object.assign({}, r, { etapa: db.get('etapas', r.etapa_id) }); });
-        return h('section', { class: 'view view-gestao-turmas' }, cabecalho, banda, G.hintNominal({ complemento: 'e a distribuição por etapa e turno' }),
+        return h('section', { class: 'view view-gestao-turmas' }, cabecalho, banda,
+          amostra ? G.calloutAmostra(escola.id) : G.hintNominal({ complemento: 'e a distribuição por etapa e turno' }),
+          amostra ? h('div', { class: 'turmas-grid' }, q.turmasDaEscola(escola.id).map(enriquecer).map(cardTurma)) : null,
           P.card('Estudantes por etapa e turno', ui.tabela({ caption: 'Estudantes por etapa e turno · ' + escola.nome_curto, estado: local.tabela, selo: true, unidade: 'linhas', linhas: epe, colunas: [
             { chave: 'etapa', rotulo: 'Etapa', valor: function (r) { return r.etapa ? r.etapa.nome : r.etapa_id; }, render: function (r) { return r.etapa ? r.etapa.nome : r.etapa_id; } },
             { chave: 'turno', rotulo: 'Turno', valor: function (r) { return T.rotulo('turno', r.turno); }, render: function (r) { return T.rotulo('turno', r.turno); } },

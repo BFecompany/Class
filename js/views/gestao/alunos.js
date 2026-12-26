@@ -1,7 +1,8 @@
 /* js/views/gestao/alunos.js — G2 Alunos (#/gestao/alunos; PLANO §3.4, §6 E4; DS §10.4): busca por nome ou código, filtro por
    turma (select) e situação (chips com contagem), tabela paginada (25 por página, ordem alfabética; nunca por desempenho) e a
    janela centralizada "Novo aluno" (560px) com validação e cadastro simulado: grava em estudantes/matriculas/responsaveis/
-   vinculos até "Reiniciar demonstração". Só a Horizonte tem lista nominal; nas demais unidades aparece o .hint-card.
+   vinculos até "Reiniciar demonstração". A Horizonte tem lista nominal completa; a Mirante mostra a turma de amostra (31
+   estudantes) com o aviso de amostra e os totais agregados da unidade, sem cadastro; nas demais unidades, o .hint-card.
    Parâmetro ?t=<turma> pré-filtra a turma (não usa ?turma=, que o roteador reserva para o Professor). */
 (function (BFCO) {
   'use strict';
@@ -74,14 +75,15 @@
     tabelas: ['estudantes', 'matriculas', 'vinculos', 'frequencias', 'aulas'],
     render: function (ctx) {
       var local = ctx.local, escola = G.escolaAtual(ctx), nominal = G.temNominal(escola.id), ind = q.indicadoresEscola(escola.id);
+      var amostra = !nominal && G.temAmostra(escola.id);
       local.busca = local.busca || ''; local.situacao = local.situacao || 'todas'; local.tabela = local.tabela || {};
       if (ctx.query.t && db.get('turmas', ctx.query.t) && local.queryT !== ctx.query.t) { local.turma = ctx.query.t; local.queryT = ctx.query.t; }
       local.turma = local.turma || 'todas';
-      var cabecalho = P.cabecalho({ eyebrow: G.eyebrow(ctx), titulo: 'Alunos', sub: 'Lista nominal da unidade com matrícula, turma, frequência do bimestre e responsável. Busque por nome ou código e filtre por turma ou situação.',
+      var cabecalho = P.cabecalho({ eyebrow: G.eyebrow(ctx), titulo: 'Alunos', sub: amostra ? 'Lista nominal da turma de amostra, com matrícula, frequência do bimestre e responsável. Os totais da unidade aparecem como indicadores agregados.' : 'Lista nominal da unidade com matrícula, turma, frequência do bimestre e responsável. Busque por nome ou código e filtre por turma ou situação.',
         direita: nominal ? h('button', { type: 'button', class: 'btn-primary', 'data-acao': 'novoAluno', 'aria-haspopup': 'dialog' }, ui.icone('person_add'), 'Novo aluno') : null });
-      if (!nominal) {
-        return h('section', { class: 'view view-gestao-alunos' }, cabecalho,
-          h('div', { class: 'ind-band' }, G.stat('person', 'c-aluno', 'Alunos', T.numero(ind.estudantes), 'Indicador agregado · ocupação de ' + T.percentual(ind.ocupacaoPct)), G.stat('class', 'c-rede', 'Turmas', T.numero(ind.turmas), T.listaTurnos(escola.turnos))),
+      var bandaAgregada = nominal ? null : h('div', { class: 'ind-band' }, G.stat('person', 'c-aluno', 'Alunos', T.numero(ind.estudantes), 'Indicador agregado · ocupação de ' + T.percentual(ind.ocupacaoPct)), G.stat('class', 'c-rede', 'Turmas', T.numero(ind.turmas), T.listaTurnos(escola.turnos)));
+      if (!nominal && !amostra) {
+        return h('section', { class: 'view view-gestao-alunos' }, cabecalho, bandaAgregada,
           G.hintNominal(), h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
       }
       var periodo = D.periodoAtual(), freqs = q.frequenciaPorEstudante(periodo ? periodo.id : null);
@@ -103,7 +105,7 @@
         contagens.todas++; if (e.matricula.situacao === 'ativa') { contagens.ativa++; } if (e.necessita_apoio) { contagens.apoio++; } if (e.freq && e.freq.pct !== null && e.freq.pct < 75) { contagens.baixa++; } if (e.cadastrado_na_demo) { contagens.novos++; }
       });
       var lista = filtrar();
-      function resumo(n) { return n === todos.length ? T.numero(n) + ' estudantes na unidade' : T.numero(n) + ' de ' + T.numero(todos.length) + ' estudantes'; }
+      function resumo(n) { return n === todos.length ? T.numero(n) + (amostra ? ' estudantes na amostra' : ' estudantes na unidade') : T.numero(n) + ' de ' + T.numero(todos.length) + ' estudantes' + (amostra ? ' da amostra' : ''); }
       var filtros = ui.filtros({
         busca: { valor: local.busca, placeholder: 'Buscar por nome ou código de matrícula', rotulo: 'Buscar estudantes', aoMudar: function (t) { local.busca = t; atualizar(); } },
         selects: [{ chave: 'turma', rotulo: 'Filtrar por turma', valor: local.turma, opcoes: [{ valor: 'todas', rotulo: 'Todas as turmas' }].concat(turmas.map(function (t) { return { valor: t.id, rotulo: t.nome + ' · ' + T.rotulo('turno', t.turno) }; })), aoMudar: function (v) { local.turma = v; BFCO.router.atualizar(); } }],
@@ -113,7 +115,7 @@
       });
       function atualizar() { var l = filtrar(); tabela.atualizar(l); filtros.resumo(resumo(l.length)); }
       var tabela = ui.tabela({
-        caption: 'Estudantes de ' + escola.nome_curto, estado: local.tabela, porPagina: 25, selo: true, unidade: 'estudantes', linhas: lista,
+        caption: 'Estudantes de ' + escola.nome_curto + (amostra ? ' · turma de amostra' : ''), estado: local.tabela, porPagina: 25, selo: true, unidade: 'estudantes', linhas: lista,
         idLinha: function (e) { return e.id; }, aoClicarLinha: function (e) { BFCO.router.ir('#/gestao/alunos/' + e.id); },
         vazio: { icone: 'person_search', titulo: 'Nenhum estudante encontrado', texto: local.busca ? 'Nenhum nome ou código contém "' + local.busca + '". Limpe a busca ou troque o filtro.' : 'Nenhum estudante nesta combinação de turma e situação.' },
         colunas: [
@@ -125,7 +127,8 @@
           { chave: 'acoes', rotulo: 'Ações', sr: true, classeTd: 'td-acoes', render: function (e) { return h('a', { class: 'btn-secondary btn-sm', href: '#/gestao/alunos/' + e.id, 'aria-label': 'Abrir ficha de ' + e.nome }, 'Abrir'); } }
         ]
       });
-      return h('section', { class: 'view view-gestao-alunos' }, cabecalho,
+      return h('section', { class: 'view view-gestao-alunos' }, cabecalho, bandaAgregada,
+        amostra ? G.calloutAmostra(escola.id, 'O cadastro simulado de aluno fica na E. M. Horizonte.') : null,
         P.card(null, h('div', { class: 'stack' }, filtros.el, tabela.el), { classe: 'card-tabela' }),
         G.callout(null, 'lock', 'O que esta lista não mostra', 'Endereço, documentos pessoais, contatos e registros de saúde não aparecem na demonstração. No produto, cada campo segue a política de acesso da rede.'),
         h('p', { class: 'legenda' }, T.avisos.dadosFicticios));

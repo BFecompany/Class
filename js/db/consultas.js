@@ -417,6 +417,19 @@
     if (!ind || !n) { return null; }
     return n === ind.turmas ? 'completo' : 'amostra';
   };
+  // Salas e espaços da unidade: o total é o do cadastro da rede (escolas.salas); onde a tabela salas tem todos (Horizonte),
+  // dá para separar as salas de aula dos demais espaços. As telas mostram sempre este total, nunca uma contagem própria.
+  q.salasDaEscola = function (escolaId) {
+    var e = db.get('escolas', escolaId), lista = db.select('salas', { escola_id: escolaId });
+    var aula = lista.filter(function (s) { return s.tipo === 'aula'; }).length;
+    return { total: e ? e.salas : 0, lista: lista, detalhadas: lista.length, completo: !!e && lista.length === e.salas, aula: aula, outros: lista.length - aula };
+  };
+  // De onde vem cada número de pendência de q.indicadoresEscola: 'registros' (calculado dos pedidos cadastrados), 'aulas'
+  // (calculado das aulas de hoje) ou 'unidade' (agregado informado, em pendencias_escola). Mantém a regra num lugar só.
+  q.origemPendencias = function (escolaId) {
+    var reg = q.registrosNominais(escolaId);
+    return { registros: reg, documentos: reg ? 'registros' : 'unidade', justificativas: reg ? 'registros' : 'unidade', diarios: escolaId === 'hz' ? 'aulas' : 'unidade', solicitacoes: 'unidade' };
+  };
   // Descrição da amostra nominal de uma unidade: turmas e estudantes cadastrados diante do agregado publicado
   q.amostraNominal = function (escolaId) {
     if (q.registrosNominais(escolaId) !== 'amostra') { return null; }

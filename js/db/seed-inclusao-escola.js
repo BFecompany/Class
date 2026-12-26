@@ -19,6 +19,7 @@
     ctx.get('estudantes', EST).necessita_apoio = true;
 
     /* ---- Equipe e espaço do AEE na Horizonte ---- */
+    // 14ª linha de salas da Horizonte: escolas.salas (seed-rede.js) já conta com ela; verificar.js confere a igualdade
     add('salas', { id: 'hz-srm', escola_id: 'hz', nome: 'Sala de recursos multifuncionais', capacidade: 8, tipo: 'recursos' });
     add('profissionais', { id: 'prof-aee-01', nome: 'Professor(a) AEE 01', funcao: 'professor_aee', carga_horaria: 30, vinculo: 'efetivo' });
     add('lotacoes', { id: 'lot-aee-01', profissional_id: 'prof-aee-01', escola_id: 'hz', funcao: 'professor_aee', inicio: '2025-02-03' });

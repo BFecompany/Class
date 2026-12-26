@@ -14,12 +14,14 @@
   function temNominal(escolaId) { return q.escolaTemDadosNominais(escolaId); }
   // E10: há registro nominal para consultar (Horizonte inteira ou a amostra de uma turma da Mirante)
   function temRegistros(escolaId) { return !!q.registrosNominais(escolaId); }
+  // Unidade com registro nominal de parte das turmas (na demonstração: a Mirante, 1 turma de 28)
+  function temAmostra(escolaId) { return q.registrosNominais(escolaId) === 'amostra'; }
   // Aviso das telas que mostram a amostra: quantas turmas e estudantes estão cadastrados diante do agregado da unidade
-  function calloutAmostra(escolaId) {
+  function calloutAmostra(escolaId, complemento) {
     var a = q.amostraNominal(escolaId), e = q.escola(escolaId);
     if (!a) { return null; }
-    return h('div', { class: 'callout info' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, 'Amostra nominal da unidade'),
-      h('p', null, 'Na demonstração, a ' + e.nome_curto + ' tem registro nominal de ' + T.numero(a.turmas.length) + ' de ' + T.numero(a.deTurmas) + ' turmas (' + a.turmas.map(function (t) { return t.nome; }).join(', ') + ', ' + T.numero(a.estudantes) + ' de ' + T.numero(a.deEstudantes) + ' estudantes). Os demais números da unidade são indicadores agregados.')));
+    return h('div', { class: 'callout info callout-amostra' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, 'Amostra da demonstração'),
+      h('p', null, plural(a.turmas.length, 'turma', 'turmas') + ' com ' + plural(a.estudantes, 'estudante', 'estudantes') + ' (' + a.turmas.map(function (t) { return t.nome; }).join(', ') + '); os totais da unidade são agregados: a ' + e.nome_curto + ' tem ' + T.numero(a.deEstudantes) + ' estudantes em ' + T.numero(a.deTurmas) + ' turmas.' + (complemento ? ' ' + complemento : ''))));
   }
   // Aviso padrão para unidades sem dado nominal (PLANO §6 E4), com atalho que troca a unidade em uso
   function hintNominal(opts) {
@@ -27,7 +29,7 @@
     var hz = q.escola('hz'), amostra = opts.escolaId ? q.amostraNominal(opts.escolaId) : null;
     return ui.vazio({
       icone: 'school', titulo: 'Lista nominal disponível só na E. M. Horizonte',
-      texto: 'Na demonstração, a lista nominal está disponível para a ' + (hz ? hz.nome_curto : 'E. M. Horizonte') + '. Nas demais unidades, esta tela mostra apenas os indicadores agregados' + (opts.complemento ? ' ' + opts.complemento : '') + '.' + (amostra ? ' Desta unidade, a amostra nominal (' + amostra.turmas.map(function (t) { return t.nome; }).join(', ') + ') aparece em Documentos e na Supervisão de conversas.' : ''),
+      texto: 'Na demonstração, a lista nominal está disponível para a ' + (hz ? hz.nome_curto : 'E. M. Horizonte') + '. Nas demais unidades, esta tela mostra apenas os indicadores agregados' + (opts.complemento ? ' ' + opts.complemento : '') + '.' + (amostra ? ' Desta unidade, a amostra nominal (' + amostra.turmas.map(function (t) { return t.nome; }).join(', ') + ') aparece em Alunos, Turmas, Pedagógico, Documentos e Supervisão de conversas, e a Merenda mostra o cardápio da unidade.' : ''),
       acao: { rotulo: 'Usar a E. M. Horizonte', icone: 'swap_horiz', dataAcao: 'usarHorizonte' }
     });
   }
@@ -64,5 +66,5 @@
   function pct(v) { return v === null || v === undefined ? '—' : T.percentual(v); }
   function plural(n, um, varios) { return T.numero(n) + ' ' + T.plural(n, um, varios); }
 
-  BFCO.views.gestao.comum = { escolaAtual: escolaAtual, temNominal: temNominal, temRegistros: temRegistros, calloutAmostra: calloutAmostra, hintNominal: hintNominal, usarHorizonte: usarHorizonte, calloutRestrito: calloutRestrito, callout: callout, stat: stat, pessoaEstudante: pessoaEstudante, voltar: voltar, eyebrow: eyebrow, pct: pct, plural: plural };
+  BFCO.views.gestao.comum = { escolaAtual: escolaAtual, temNominal: temNominal, temRegistros: temRegistros, temAmostra: temAmostra, calloutAmostra: calloutAmostra, hintNominal: hintNominal, usarHorizonte: usarHorizonte, calloutRestrito: calloutRestrito, callout: callout, stat: stat, pessoaEstudante: pessoaEstudante, voltar: voltar, eyebrow: eyebrow, pct: pct, plural: plural };
 })(window.BFCO);

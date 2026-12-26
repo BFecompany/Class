@@ -229,6 +229,13 @@
     conferir('Inclusão: os indicadores da rede não trazem nome nem id de estudante', !/est-|Estudante/.test(JSON.stringify(db.select('indicadores_inclusao_escola'))));
     conferir('Comunicado da reunião pedagógica bate com a grade (aula da manhã às 7h)', (function () { var c = db.get('comunicados', 'com-003'), h1 = q.horariosDoDia('hz-5a', D.HOJE)[0]; return !!c && !!h1 && h1.inicio === '07:00' && /começam às 7h/.test(c.corpo) && /começa às 7h/.test(c.texto_simples) && !/9h na segunda|aulas?[^.]*9h/.test(c.titulo + ". " + c.corpo + " " + c.texto_simples); })());
 
+    /* ---- 8d. Salas e espaços: o número exibido bate com a tabela salas ---- */
+    var salasHz = q.salasDaEscola('hz');
+    igual('Salas: o total exibido da Horizonte bate com a tabela salas (9 de aula + 5 espaços)', salasHz.total + '/' + db.count('salas', { escola_id: 'hz' }) + '/' + salasHz.aula + '/' + salasHz.outros, '14/14/9/5');
+    conferir('Salas: a Horizonte é a única unidade com todos os espaços detalhados e a sala de recursos entra no total', salasHz.completo && db.count('salas', { escola_id: 'hz', tipo: 'recursos' }) === 1 && db.select('escolas').every(function (e) { return e.id === 'hz' || !q.salasDaEscola(e.id).completo; }));
+    conferir('Salas: nenhuma unidade tem mais espaços detalhados do que o total do cadastro', db.select('escolas').every(function (e) { var s = q.salasDaEscola(e.id); return s.detalhadas <= s.total; }));
+    conferir('Pendências: origem declarada bate com o cálculo (Horizonte e Mirante dos registros; diários de hoje só na Horizonte)', q.origemPendencias('hz').documentos === 'registros' && q.origemPendencias('hz').diarios === 'aulas' && q.origemPendencias('mr').justificativas === 'registros' && q.origemPendencias('mr').diarios === 'unidade' && q.origemPendencias('cm').documentos === 'unidade' && q.indicadoresEscola('hz').pendencias.diarios === q.diariosPendentes('hz').length);
+
     /* ---- 9. Determinismo ---- */
     var soma1 = db.somaVerificacao();
     var soma2 = db.fnv1a(db.serializar(db.construirSeed()));

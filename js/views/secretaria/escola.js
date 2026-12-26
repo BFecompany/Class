@@ -19,6 +19,7 @@
       if (!e || !ind) { return P.vazio({ icone: 'school', titulo: 'Unidade não encontrada', texto: 'Esta unidade não existe na demonstração.', acao: { rotulo: 'Ver as escolas', href: '#/secretaria/escolas' } }); }
       var periodo = D.periodoAtual(), mensais = q.indicadoresMensais(e.id), epe = q.estudantesPorEtapaAgrupado(e.id), planos = q.planosAcao(e.id), direcao = e.responsavel_id ? db.get('profissionais', e.responsavel_id) : null;
       var pend = ind.pendencias || {}, totalPend = Object.keys(pend).reduce(function (s, k) { return s + (pend[k] || 0); }, 0);
+      var sl = q.salasDaEscola(e.id), salasTxt = T.numero(sl.total) + ' salas e espaços' + (sl.completo ? ' (' + T.numero(sl.aula) + ' salas de aula)' : '');
       var etapasNomes = e.etapas.map(function (id) { var et = db.get('etapas', id); return et ? et.nome : id; });
 
       var linha = mensais.length ? ui.graficos.linha({
@@ -29,6 +30,19 @@
       }) : P.vazio({ icone: 'show_chart', titulo: 'Sem série mensal' });
       var etapasDados = epe.porEtapa.map(function (r) { return { rotulo: r.etapa.nome.replace('Ensino Fundamental · ', 'EF '), valor: r.estudantes }; }).sort(function (a, b) { return b.valor - a.valor; });
       var turnosDados = epe.porTurno.map(function (r) { return { rotulo: T.rotulo('turno', r.turno), valor: r.estudantes }; }).sort(function (a, b) { return b.valor - a.valor; });
+      // Legenda honesta: diz de onde vem cada número (q.origemPendencias), sem chamar de "informado" o que é calculado
+      var origem = q.origemPendencias(e.id), ORDEM_PEND = ['documentos', 'justificativas', 'diarios', 'solicitacoes'], NOME_PEND = { documentos: 'documentos', justificativas: 'justificativas', diarios: 'diários pendentes', solicitacoes: 'solicitações' };
+      function nomesPend(tipo) { return ORDEM_PEND.filter(function (k) { return pend[k] !== undefined && origem[k] === tipo; }).map(function (k) { return NOME_PEND[k]; }); }
+      function lista(nomes) { return nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0]; }
+      var legendaPend = null;
+      if (totalPend && !origem.registros) { legendaPend = S.plural(totalPend, 'pendência informada pela unidade', 'pendências informadas pela unidade'); }
+      else if (totalPend) {
+        var deReg = nomesPend('registros'), deAulas = nomesPend('aulas'), deUnid = nomesPend('unidade'), partes = [];
+        if (deReg.length) { partes.push(lista(deReg) + ' calculados dos pedidos registrados' + (origem.registros === 'amostra' ? ' na amostra nominal da unidade' : '')); }
+        if (deAulas.length) { partes.push(lista(deAulas) + ' calculados das aulas de hoje'); }
+        if (deUnid.length) { partes.push(lista(deUnid) + (deUnid.length > 1 || deUnid[0] !== 'solicitações' ? ' informados pela unidade' : ' informadas pela unidade')); }
+        legendaPend = partes.join(' · '); legendaPend = legendaPend.charAt(0).toUpperCase() + legendaPend.slice(1);
+      }
       var pendItens = ['diarios', 'documentos', 'justificativas', 'solicitacoes'].filter(function (k) { return pend[k]; }).map(function (k) {
         return ui.pill(T.rotulo('tipoPendencia', k) + ': ' + T.numero(pend[k]), { sm: true, icone: { diarios: 'menu_book', documentos: 'description', justificativas: 'fact_check', solicitacoes: 'handshake' }[k] });
       });
@@ -38,7 +52,7 @@
           h('div', { style: { minWidth: '0', flex: '1 1 auto' } },
             h('div', { class: 'row', style: { gap: '6px' } }, ui.pill(T.rotulo('zona', e.zona), { sm: true, icone: 'school' }), ui.pill(T.listaTurnos(e.turnos), { sm: true, icone: 'schedule' }), ui.selo('escola', e.situacao, { sm: true }), ui.seloDemo({ sm: true })),
             h('p', { class: 'det-sub' }, etapasNomes.join(' · ')),
-            h('p', { class: 'small txt-3' }, 'Direção: ' + (direcao ? direcao.nome : '—') + ' · ' + S.plural(e.salas, 'sala', 'salas') + ' · capacidade de ' + T.numero(e.capacidade) + ' estudantes'))),
+            h('p', { class: 'small txt-3' }, 'Direção: ' + (direcao ? direcao.nome : '—') + ' · ' + salasTxt + ' · capacidade de ' + T.numero(e.capacidade) + ' estudantes'))),
         h('div', { class: 'det-acoes' },
           S.btnVisaoEscola(e, { primaria: true }),
           h('a', { class: 'btn-secondary', href: '#/secretaria/indicadores?unidade=' + e.id }, ui.icone('bar_chart'), 'Indicadores desta unidade')),
@@ -55,10 +69,10 @@
           turnosDados.length ? ui.graficos.barrasH({ dados: turnosDados, formato: T.numero, titulo: 'Por turno', rotulo: 'Estudantes por turno em ' + e.nome_curto + ': ' + turnosDados.map(function (d) { return d.rotulo + ' ' + T.numero(d.valor); }).join('; ') + '.' }) : null),
           'Agregado por etapa e turno · total de ' + T.numero(epe.total) + ' estudantes'),
         secao('Famílias conectadas', ind.contas ? ui.proporcao({ valor: ind.contas.acessaram_periodo, total: ind.contas.vinculadas, lg: true, rotulo: 'Contas de responsáveis que acessaram no período', texto: T.numero(ind.contas.acessaram_periodo) + ' de ' + T.numero(ind.contas.vinculadas) + ' contas vinculadas · ' + T.percentual(ind.contas.vinculadas ? 100 * ind.contas.acessaram_periodo / ind.contas.vinculadas : 0) }) : P.vazio({ icone: 'family_restroom', titulo: 'Sem contas registradas' }), 'Contas vinculadas e contas que acessaram são contagens distintas; não somam pessoas únicas.'),
-        secao('Pendências administrativas', pendItens.length ? h('div', { class: 'row', style: { gap: '6px' } }, pendItens) : P.vazio({ icone: 'check_circle', titulo: 'Sem pendências agregadas' }), totalPend ? S.plural(totalPend, 'pendência informada pela unidade', 'pendências informadas pela unidade') + (e.id === 'hz' ? ' · diários pendentes calculados das aulas de hoje' : '') : null),
+        secao('Pendências administrativas', pendItens.length ? h('div', { class: 'row', style: { gap: '6px' } }, pendItens) : P.vazio({ icone: 'check_circle', titulo: 'Sem pendências agregadas' }), legendaPend),
         secao('Planos de ação da unidade', planos.length ? h('div', { class: 'lista-simples' }, planos.map(function (p) { return S.item('flag', 'c-rede', p.titulo, p.motivo + ' · prazo ' + D.fmtCurta(p.prazo) + ' · ' + p.feitas + ' de ' + p.etapas.length + ' etapas', null, ui.selo('plano', p.situacao, { sm: true })); })) : P.vazio({ icone: 'flag', titulo: 'Nenhum plano específico desta unidade', texto: 'Planos de escopo de rede aparecem na Visão geral.' })),
         secao('Sinais para análise', S.listaSinais(e.id, { semLink: true })),
-        P.dl([['Nome completo', e.nome], ['Etapas de atendimento', etapasNomes.join(', ')], ['Turnos', T.listaTurnos(e.turnos)], ['Salas', T.numero(e.salas)], ['Capacidade', T.numero(e.capacidade) + ' estudantes'], ['Zona', T.rotulo('zona', e.zona)], ['Direção', direcao ? direcao.nome : '—'], ['Situação', T.situacao('escola', e.situacao).rotulo]]),
+        P.dl([['Nome completo', e.nome], ['Etapas de atendimento', etapasNomes.join(', ')], ['Turnos', T.listaTurnos(e.turnos)], ['Salas e espaços', salasTxt], ['Capacidade', T.numero(e.capacidade) + ' estudantes'], ['Zona', T.rotulo('zona', e.zona)], ['Direção', direcao ? direcao.nome : '—'], ['Situação', T.situacao('escola', e.situacao).rotulo]]),
         h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     }
   };

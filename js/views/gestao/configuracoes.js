@@ -16,11 +16,11 @@
       var rede = q.rede(), ano = rede ? db.get('anos_letivos', rede.ano_letivo_atual_id) : null;
       var periodos = ano ? db.select('periodos', { ano_letivo_id: ano.id }, { ordenar: 'ordem' }) : [];
       var completa = q.escolasRede().filter(function (e) { return e.id === escola.id; })[0] || escola;
-      var salas = db.select('salas', { escola_id: escola.id }), salasCompletas = salas.length >= escola.salas;
+      var sl = q.salasDaEscola(escola.id), salas = sl.lista, salasCompletas = sl.completo;
       var cUnidade = P.card('Unidade', P.dl([
         ['Nome', escola.nome], ['Situação', ui.selo('escola', escola.situacao, { sm: true })], ['Zona', T.rotulo('zona', escola.zona)],
         ['Etapas', (completa.etapas_nomes || []).join(' · ')], ['Turnos', T.listaTurnos(escola.turnos)],
-        ['Capacidade', h('span', { class: 'mono' }, T.numero(escola.capacidade) + ' estudantes')], ['Salas', h('span', { class: 'mono' }, String(escola.salas))],
+        ['Capacidade', h('span', { class: 'mono' }, T.numero(escola.capacidade) + ' estudantes')], ['Salas e espaços', h('span', null, h('span', { class: 'mono' }, String(sl.total)), salasCompletas ? h('span', { class: 'td-sec' }, ' · ' + sl.aula + ' salas de aula e ' + sl.outros + ' outros espaços') : null)],
         ['Direção', completa.direcao ? completa.direcao.nome : null]
       ]), { icone: 'school', familia: 'c-rede', sub: 'Cadastro mantido pela Secretaria de Educação' });
       var cAno = P.card('Ano letivo e períodos', h('div', { class: 'stack' },
@@ -37,8 +37,8 @@
           { chave: 'tipo', rotulo: 'Tipo', valor: function (s) { return T.rotulo('tipoSala', s.tipo); }, render: function (s) { return T.rotulo('tipoSala', s.tipo); } },
           { chave: 'capacidade', rotulo: 'Capacidade', num: true, render: function (s) { return h('span', { class: 'mono' }, String(s.capacidade)); } }
         ] }).el,
-        salasCompletas ? null : h('p', { class: 'small txt-3' }, 'Na demonstração, esta unidade tem ' + G.plural(salas.length, 'espaço detalhado', 'espaços detalhados') + ' de ' + escola.salas + ' salas.'))
-        : P.vazio({ icone: 'meeting_room', titulo: 'Salas sem detalhe nesta unidade', texto: 'A unidade tem ' + escola.salas + ' salas no cadastro da rede. O detalhe por sala está disponível na E. M. Horizonte.' }),
+        salasCompletas ? null : h('p', { class: 'small txt-3' }, 'Na demonstração, esta unidade tem ' + G.plural(salas.length, 'espaço detalhado', 'espaços detalhados') + ' de ' + sl.total + ' salas e espaços do cadastro da rede.'))
+        : P.vazio({ icone: 'meeting_room', titulo: 'Salas sem detalhe nesta unidade', texto: 'A unidade tem ' + sl.total + ' salas e espaços no cadastro da rede. O detalhe por sala está disponível na E. M. Horizonte.' }),
         { icone: 'meeting_room', familia: 'c-oper', sub: 'Usados em turmas, horários e reservas' });
       var cParam = P.card('Parâmetros herdados da rede', h('div', { class: 'stack' },
         h('dl', { class: 'det-dl cfg-params' }, db.select('parametros_rede').map(function (p) { return [h('dt', null, ROTULO_PARAM[p.chave] || p.chave), h('dd', null, h('span', { class: /^\d/.test(p.valor) ? 'mono' : null }, p.valor), h('span', { class: 'td-sec cfg-desc' }, p.descricao))]; })),
