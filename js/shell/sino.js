@@ -53,6 +53,12 @@
       if (perfil === 'estudante') { return '#/academy/curso/' + db.get('academy_matriculas', id).curso_id; }
       if (perfil === 'familia') { return '#/familia/academy'; }
     }
+    // E9b: envios da família chegam à central da Gestão; notas publicadas e materiais abrem a tela de cada perfil
+    if (n.ref_tabela === 'solicitacoes_documentos' && db.get(n.ref_tabela, id)) { if (perfil === 'gestao') { return '#/gestao/documentos?aba=documentos'; } if (perfil === 'familia') { return '#/familia/documentos?aba=documentos'; } }
+    if (n.ref_tabela === 'justificativas' && db.get(n.ref_tabela, id)) { if (perfil === 'gestao') { return '#/gestao/documentos?aba=justificativas'; } if (perfil === 'familia') { return '#/familia/documentos?aba=justificativas'; } }
+    if (n.ref_tabela === 'autorizacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'gestao') { return '#/gestao/documentos?aba=autorizacoes'; } if (perfil === 'familia') { return '#/familia/autorizacoes'; } }
+    if (n.ref_tabela === 'avaliacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'familia') { return '#/familia/boletim'; } if (perfil === 'estudante') { return '#/estudante/avaliacoes'; } }
+    if (n.ref_tabela === 'materiais' && db.get(n.ref_tabela, id) && perfil === 'estudante') { return '#/estudante/materiais'; }
     return null;
   }
   function quando(iso) {

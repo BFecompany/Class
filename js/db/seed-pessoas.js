@@ -28,7 +28,8 @@
         var estId = 'est-' + pad(n, 3), respId = 'resp-' + pad(n, 3);
         add('estudantes', {
           id: estId, nome: 'Estudante ' + pad(n, 2), data_nascimento: nascimento(serie.idade_referencia),
-          codigo_matricula: 'HZ-2026-' + pad(n, 4), necessita_apoio: rnd.chance(0.04)
+          codigo_matricula: 'HZ-2026-' + pad(n, 4), necessita_apoio: rnd.chance(0.04),
+          rota_id: n === 1 ? 'rota-01' : null   // E9b: só o Estudante 01 tem rota nominal na demonstração (F10); os demais ficam no número agregado da rota
         });
         add('matriculas', { id: 'mat-' + pad(n, 3), estudante_id: estId, turma_id: turmaId, ano_letivo_id: 'al-2026', situacao: 'ativa', data: '2026-02-02' });
         add('responsaveis', { id: respId, nome: 'Responsável ' + pad(n, 2), prefere_canal: rnd.chance(0.82) ? 'app' : 'atendimento_escola' });
@@ -40,7 +41,7 @@
     });
 
     // Estudante do ensino médio (E. M. Mirante), 16 anos, linha Future; vinculado ao Responsável 01
-    add('estudantes', { id: 'est-em-01', nome: 'Estudante EM 01', data_nascimento: '2010-05-18', codigo_matricula: 'MR-2026-0117', necessita_apoio: false });
+    add('estudantes', { id: 'est-em-01', nome: 'Estudante EM 01', data_nascimento: '2010-05-18', codigo_matricula: 'MR-2026-0117', necessita_apoio: false, rota_id: null });
     add('matriculas', { id: 'mat-em-01', estudante_id: 'est-em-01', turma_id: 'mr-em2a', ano_letivo_id: 'al-2026', situacao: 'ativa', data: '2026-02-02' });
     add('vinculos', { id: 'vin-em-01', responsavel_id: 'resp-001', estudante_id: 'est-em-01', parentesco: 'mae', autorizado: true, pode_ver_academy: true });
 

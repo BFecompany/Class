@@ -638,7 +638,7 @@
     var ref = db.get(n.ref_tabela, n.ref_id);
     if (!ref) { return true; }
     var turma = q.turmaDoEstudante(estudanteId);
-    if (n.ref_tabela === 'atividades') { return !!turma && ref.turma_id === turma.id; }
+    if (n.ref_tabela === 'atividades' || n.ref_tabela === 'avaliacoes' || n.ref_tabela === 'materiais') { return !!turma && ref.turma_id === turma.id; }
     if (n.ref_tabela === 'comunicados' || n.ref_tabela === 'eventos') {
       if (ref.escopo === 'rede') { return true; }
       if (ref.escopo === 'turma') { return !!turma && ref.turma_id === turma.id; }
@@ -762,5 +762,78 @@
         chamados: cham.length, chamadosAbertos: cham.filter(function (c) { return c.situacao !== 'concluido'; }).length, chamadosBloqueados: cham.filter(function (c) { return c.situacao === 'bloqueado'; }).length,
         estoqueItens: estq.itens.length, estoqueAbaixo: estq.abaixo };
     });
+  };
+
+  /* ---------- Apoio às telas da E9b (P1 de professor, família e estudante) ----------
+     Família: tudo por (responsável, estudante selecionado) com vínculo autorizado; nada de um estudante aparece no outro.
+     Estudante: só os próprios registros. Listas de turma sempre em ordem alfabética (sem ranking). */
+  // Avaliações de uma turma com o andamento do lançamento (quantas notas de quantos estudantes); mais recentes primeiro
+  q.avaliacoesDaTurma = function (turmaId) {
+    var total = db.count('matriculas', { turma_id: turmaId, situacao: 'ativa' });
+    return db.select('avaliacoes', { turma_id: turmaId }, { ordenar: ['-data', 'titulo'] }).map(function (a) {
+      return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), periodo: db.get('periodos', a.periodo_id), lancadas: db.count('notas', { avaliacao_id: a.id }), estudantes: total, aplicada: a.data <= D.HOJE });
+    });
+  };
+  // Estudantes da turma da avaliação, em ordem alfabética, com a nota lançada (ou null)
+  q.notasDaAvaliacao = function (avaliacaoId) {
+    var a = db.get('avaliacoes', avaliacaoId);
+    if (!a) { return []; }
+    var notas = porId(db.select('notas', { avaliacao_id: avaliacaoId }), 'estudante_id');
+    return q.estudantesDaTurma(a.turma_id).map(function (e) { return { estudante: e, nota: notas[e.id] || null }; });
+  };
+  // Avaliações do próprio estudante: as publicadas (com a nota dele, se lançada) e as próximas da turma (só data e componente)
+  q.avaliacoesDoEstudante = function (estudanteId) {
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (!turma) { return { publicadas: [], proximas: [], periodos: [] }; }
+    var minhas = porId(db.select('notas', { estudante_id: estudanteId }), 'avaliacao_id');
+    var todas = db.select('avaliacoes', { turma_id: turma.id }).map(function (a) { return Object.assign({}, a, { disciplina: db.get('disciplinas', a.disciplina_id), periodo: db.get('periodos', a.periodo_id), nota: minhas[a.id] || null }); });
+    return {
+      publicadas: todas.filter(function (a) { return a.publicada_familia; }).sort(function (a, b) { return a.data < b.data ? 1 : -1; }),
+      proximas: todas.filter(function (a) { return a.data >= D.HOJE; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; }),
+      periodos: db.select('periodos', null, { ordenar: 'ordem' })
+    };
+  };
+  // Rota de transporte do estudante, com os avisos que a Gestão registrou para ela (mais recente primeiro). Só texto:
+  // pontos de referência e horários; nunca posição, e nunca a lista de quem usa a rota (CLAUDE.md regra 6).
+  q.rotaDoEstudante = function (estudanteId) {
+    var e = db.get('estudantes', estudanteId), r = e && e.rota_id ? db.get('rotas', e.rota_id) : null;
+    if (!r) { return null; }
+    return Object.assign({}, r, { escola: db.get('escolas', r.escola_id), avisos: db.select('avisos_transporte', { rota_id: r.id }).sort(function (a, b) { return a.data < b.data ? 1 : (a.data > b.data ? -1 : (a.id < b.id ? 1 : -1)); }) });
+  };
+  q.solicitacoesDaFamilia = function (responsavelId, estudanteId) {
+    if (!q.vinculoAutorizado(responsavelId, estudanteId)) { return []; }
+    return db.select('solicitacoes_documentos', { responsavel_id: responsavelId, estudante_id: estudanteId }, { ordenar: '-aberta_em' });
+  };
+  q.justificativasDaFamilia = function (responsavelId, estudanteId) {
+    if (!q.vinculoAutorizado(responsavelId, estudanteId)) { return []; }
+    return db.select('justificativas', { responsavel_id: responsavelId, estudante_id: estudanteId }, { ordenar: '-data' });
+  };
+  q.autorizacoesDaFamilia = function (responsavelId, estudanteId) {
+    if (!q.vinculoAutorizado(responsavelId, estudanteId)) { return []; }
+    return db.select('autorizacoes', { responsavel_id: responsavelId, estudante_id: estudanteId }).map(function (a) {
+      var ev = db.get('eventos', a.evento_id);
+      return Object.assign({}, a, { evento: ev, passado: !!ev && D.soData(ev.inicio) < D.HOJE });
+    }).sort(function (a, b) { var ia = a.evento ? a.evento.inicio : '', ib = b.evento ? b.evento.inicio : ''; return ia < ib ? 1 : (ia > ib ? -1 : 0); });
+  };
+  // Álbuns que a família do estudante pode ver: só os publicados, da escola dele ou da turma dele
+  q.albunsDaFamilia = function (responsavelId, estudanteId) {
+    var turma = q.vinculoAutorizado(responsavelId, estudanteId) ? q.turmaDoEstudante(estudanteId) : null;
+    if (!turma) { return []; }
+    return q.albunsDaEscola(turma.escola_id).filter(function (a) { return a.situacao === 'publicado' && (a.publico === 'escola' || a.turma_id === turma.id); });
+  };
+  q.preferenciasNotificacao = function (responsavelId) { return db.select('preferencias_notificacao', { responsavel_id: responsavelId }); };
+  q.bibliotecaDaEscola = function (escolaId) { return db.select('biblioteca_itens', { escola_id: escolaId }, { ordenar: 'titulo' }); };
+  // Portfólio privado do estudante: itens próprios, com a origem resolvida (atividade da escola ou curso da Academy)
+  q.portfolioDoEstudante = function (estudanteId) {
+    return db.select('portfolio_itens', { estudante_id: estudanteId }, { ordenar: '-data' }).map(function (it) {
+      var atividade = it.origem === 'atividade' ? db.get('atividades', it.ref_id) : null;
+      var mat = it.origem === 'academy' ? db.get('academy_matriculas', it.ref_id) : null;
+      return Object.assign({}, it, { atividade: atividade, disciplina: atividade ? db.get('disciplinas', atividade.disciplina_id) : null, curso: mat ? db.get('academy_cursos', mat.curso_id) : null });
+    });
+  };
+  // Quem recebe na Gestão o que a família envia: secretaria escolar da unidade e direção (sem repetir)
+  q.destinatariosSecretaria = function (escolaId) {
+    var lot = db.um('lotacoes', { escola_id: escolaId, funcao: 'secretaria_escolar' }), e = db.get('escolas', escolaId);
+    return [lot ? lot.profissional_id : null, e ? e.responsavel_id : null].filter(function (id, i, a) { return !!id && a.indexOf(id) === i; });
   };
 })(window.BFCO);

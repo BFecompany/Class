@@ -1,7 +1,6 @@
 /* js/views/familia/mais.js — F8 "Mais" (#/familia/mais; PLANO §3.6; CTX §8): tudo o que não cabe nas quatro abas, a
    partir do mesmo mapa de navegação da sidebar (shell/nav.js): boletim e frequência, merenda, documentos, autorizações,
-   galeria, transporte, Academy e configurações. Telas P1 ainda não construídas levam a um .hint-card "Disponível em breve
-   na demonstração" (views/comum/em-breve.js): nenhum link morto. A Academy aparece em bloco próprio, como formação
+   galeria, transporte, Academy e configurações. Todas as áreas funcionam desde a E9b: nenhum link morto. A Academy aparece em bloco próprio, como formação
    complementar. Linhas de 56px (alvo de toque ≥ 44px). */
 (function (BFCO) {
   'use strict';
@@ -19,17 +18,16 @@
 
   BFCO.views.familia.mais = {
     titulo: function () { return 'Mais'; },
-    descricao: 'Lista das demais áreas da Família. Boletim e merenda já funcionam; as áreas previstas para a próxima etapa abrem um aviso "Disponível em breve na demonstração".',
+    descricao: 'Lista das demais áreas da Família. Boletim, merenda, documentos e justificativas, autorizações, galeria, transporte, Academy (se o vínculo autorizar) e configurações.',
     tabelas: ['vinculos'],
     render: function (ctx) {
       var ud = q.usuarioDemoAtual(), respId = ud ? ud.ref_id : 'resp-001', estId = ctx.store.get('estudanteFamiliaId'), est = q.estudante(estId);
       var vinculo = db.um('vinculos', { responsavel_id: respId, estudante_id: estId });
-      var emBreve = BFCO.views.comum.emBreve;
       var itens = nav.demais('familia').filter(function (it) { return it.chave !== 'academy' || (vinculo && vinculo.pode_ver_academy); });
       function linha(it) {
-        var info = INFO[it.chave] || {}, breve = emBreve && emBreve.eEmBreve('familia', it.chave);
+        var info = INFO[it.chave] || {};
         return P.linha({ href: it.rota, role: 'listitem', icone: it.icone, familia: info.familia, titulo: it.rotulo, sub: info.sub,
-          selos: [it.chave === 'academy' ? ui.pill(T.avisos.formacao, { tom: 'nv', icone: 'auto_stories', sm: true }) : null, breve ? ui.pill('Em breve', { sm: true, icone: 'schedule' }) : null] });
+          selos: [it.chave === 'academy' ? ui.pill(T.avisos.formacao, { tom: 'nv', icone: 'auto_stories', sm: true }) : null] });
       }
       var escola = itens.filter(function (it) { return it.chave !== 'academy' && it.chave !== 'configuracoes'; });
       var academy = itens.filter(function (it) { return it.chave === 'academy'; });

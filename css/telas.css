@@ -376,7 +376,6 @@
 @container (min-width: 900px){.view-mais .lin-lista.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));} .view-mais .lin{border-right:1px solid var(--border-2);}}
 .is-kids .lin{min-height:68px;}
 .is-kids .lin-titulo{font-size:16px;}
-.view-em-breve .hint-card{max-width:560px;}
 
 /* aviso da escola (comunicado) em cartão */
 .aviso{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);}
@@ -665,3 +664,75 @@ a.acad-etapa:focus-visible{outline-offset:-2px;}
 .cfg-estado{min-width:9ch;font-size:12.5px;font-weight:600;color:var(--txt-2);text-align:right;}
 .cfg-params dd{display:flex;flex-direction:column;gap:2px;}
 .cfg-desc{font-size:12px;}
+
+/* ===== E9b: P1 de professor, família e estudante ===== */
+/* P7 janela "Lançar notas": uma linha por estudante, em ordem alfabética */
+.notas-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--space-2);}
+.nota-linha{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface);}
+.nota-linha.is-invalid{border-color:var(--red);}
+.nota-est{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;font-size:13.5px;font-weight:500;color:var(--txt-1);cursor:pointer;}
+.nota-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nota-input{flex:0 0 72px;width:72px;text-align:center;}
+.nota-publicar{padding:var(--space-3);border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);}
+
+/* F11 envios da família (pedidos e justificativas) */
+.env-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.env-item{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2) var(--space-3);padding:var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+.env-corpo{display:flex;flex-direction:column;gap:var(--space-1);flex:1 1 20ch;min-width:0;}
+.env-titulo{font-size:14px;font-weight:600;color:var(--txt-1);overflow-wrap:anywhere;}
+.env-meta{font-size:12px;color:var(--txt-3);}
+.env-andamento{display:flex;flex-direction:column;gap:var(--space-1);margin-top:var(--space-1);}
+.env-selos{display:inline-flex;flex-wrap:wrap;gap:6px;flex-shrink:0;}
+
+/* F12 autorizações */
+.aut-lista{display:grid;grid-template-columns:1fr;gap:var(--space-3);}
+@container (min-width: 900px){.aut-lista{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.aut-lista > *{min-width:0;}
+.aut-hd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2) var(--space-3);}
+.aut-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 16ch;min-width:0;}
+.aut-titulo{font-family:var(--font-serif);font-size:17px;font-weight:700;color:var(--txt-1);overflow-wrap:anywhere;}
+.aut-meta{font-size:12px;color:var(--txt-3);}
+.aut-card .btn-secondary{min-height:40px;}
+
+/* F14 chave de preferência: a linha inteira é o alvo de toque */
+.cfg-toque{cursor:pointer;min-height:48px;}
+.cfg-toque{flex-wrap:nowrap;}
+.cfg-toque .cfg-txt{flex:1 1 auto;}
+.cfg-toque .cfg-ctl{flex-shrink:0;}
+/* F11 abas: sem barra de rolagem vertical de 1px no celular */
+.view-fam-documentos .tabs{overflow-y:hidden;}
+
+/* F10 texto do aviso da rota */
+.aviso-rota-txt{font-size:13px;color:var(--txt-1);overflow-wrap:anywhere;}
+
+/* E7 e E10 cartões de leitura (sem link) */
+.atv-desc{font-size:12.5px;color:var(--txt-2);overflow-wrap:anywhere;}
+.port-lista{list-style:none;margin:0;padding:0;}
+div.atv-card:hover,li.atv-card:hover{border-color:var(--border);box-shadow:none;}
+
+/* E8 notas do próprio estudante */
+.nota-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.nota-item{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--border-2);}
+.nota-item:last-child{border-bottom:0;}
+.nota-item-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;}
+.nota-item-titulo{font-size:14px;font-weight:600;color:var(--txt-1);}
+.nota-item-meta{font-size:12px;color:var(--txt-3);overflow-wrap:anywhere;}
+.nota-item-dev{display:flex;align-items:center;gap:var(--space-1);font-size:12.5px;color:var(--txt-2);}
+.nota-item-dev .mat{font-size:14px;color:var(--txt-3);}
+.is-kids .nota-item-titulo{font-size:16px;}
+
+/* E9 componentes e grade: lista por dia no estreito, tabela no largo */
+.disc-lin{cursor:default;}
+.disc-lin:hover{background:none;}
+.lin-lista{list-style:none;margin:0;padding:0;}
+.grade-bloco{display:flex;flex-direction:column;gap:var(--space-3);}
+.grade-larga{display:none;}
+.grade-dias{display:grid;grid-template-columns:1fr;gap:var(--space-3);}
+.grade-dia{padding:var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+.grade-dia.is-hoje{border-color:var(--brand-primary);}
+.grade-dia-titulo{font-family:var(--font);font-size:13px;font-weight:600;color:var(--txt-1);margin-bottom:var(--space-2);}
+.grade-dia.is-hoje .grade-dia-titulo{color:var(--brand-primary);}
+.grade-dia-aulas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;}
+.grade-dia-aulas li{display:flex;align-items:baseline;gap:var(--space-3);}
+.grade-dia-hora{flex:0 0 5ch;font-size:12px;color:var(--txt-3);}
+@container (min-width: 760px){.grade-larga{display:block;}.grade-dias{display:none;}}

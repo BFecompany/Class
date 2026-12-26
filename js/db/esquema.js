@@ -22,7 +22,7 @@
     /* 3.2 Pessoas e vínculos */
     profissionais:      { prefixo: 'prof', fks: {} },
     lotacoes:           { prefixo: 'lot', fks: { profissional_id: 'profissionais', escola_id: 'escolas' } },
-    estudantes:         { prefixo: 'est', fks: {} },
+    estudantes:         { prefixo: 'est', fks: { rota_id: 'rotas' } },   // rota_id (E9b): rota de transporte que o estudante usa; nunca listado por rota
     matriculas:         { prefixo: 'mat', fks: { estudante_id: 'estudantes', turma_id: 'turmas', ano_letivo_id: 'anos_letivos' } },
     responsaveis:       { prefixo: 'resp', fks: {} },
     vinculos:           { prefixo: 'vin', fks: { responsavel_id: 'responsaveis', estudante_id: 'estudantes' } },

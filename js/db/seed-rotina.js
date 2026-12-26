@@ -152,6 +152,9 @@
       contAva++;
       add('avaliacoes', { id: 'ava-' + pad(contAva, 3), turma_id: 'hz-5b', disciplina_id: disc, periodo_id: 'per-2026-3', titulo: 'Avaliação de ' + ctx.get('disciplinas', disc).nome + ' · 3º bimestre', data: ['2026-09-02', '2026-09-11', '2026-09-23', '2026-09-25', '2026-09-30'][i], peso: 1, publicada_familia: false });
     });
+    // E9b: avaliação já aplicada no 5º A, ainda sem notas e não publicada: é a que o professor lança e publica no P7.
+    // Sem notas geradas, para não deslocar a sequência do gerador determinístico.
+    add('avaliacoes', { id: 'ava-021', turma_id: 'hz-5a', disciplina_id: 'geo', periodo_id: 'per-2026-3', titulo: 'Trabalho avaliativo: Mapas e legendas · 3º bimestre', data: '2026-09-04', peso: 1, publicada_familia: false });
     // Eventos de avaliação futuros do 5º A (22/09 Ciências está na agenda à mão, PLANO §5.3)
     add('eventos', { id: 'evt-ava-cie', escopo: 'turma', escola_id: 'hz', turma_id: 'hz-5a', tipo: 'prova', titulo: 'Avaliação de Ciências', descricao: '3º bimestre · Ciclo da água e Sistema Solar', inicio: '2026-09-22T08:00', fim: '2026-09-22T09:30', local: 'Sala 5', publico: 'todos', atividade_id: null });
 

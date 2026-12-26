@@ -1,7 +1,7 @@
 /* js/views/estudante/mais.js — E6 "Mais" (#/estudante/mais; PLANO §3.7; CTX §9): atividades, disciplinas, materiais,
    avaliações e portfólio, a partir do mesmo mapa de navegação da sidebar (shell/nav.js), e a BF&CO. Academy em bloco
-   separado, rotulada "Formação complementar" (área própria; nunca altera notas nem frequência). Telas P1 ainda não
-   construídas abrem um .hint-card "Disponível em breve na demonstração" (views/comum/em-breve.js). Kids: linhas maiores. */
+   separado, rotulada "Formação complementar" (área própria; nunca altera notas nem frequência). Todas as áreas funcionam
+   desde a E9b. Kids: linhas maiores. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, q = BFCO.q, P = BFCO.views.comum.partes, nav = BFCO.shell.nav;
@@ -19,12 +19,12 @@
     descricao: 'Demais áreas do Estudante e a entrada da BF&CO. Academy, em bloco separado e rotulada como formação complementar.',
     render: function (ctx) {
       var ud = q.usuarioDemoAtual(), estId = ud ? ud.ref_id : ctx.store.get('personaEstudante'), kids = P.eKids(estId);
-      var tb = q.turmaDoEstudante(estId), linhaAc = q.linhaAcademyDoEstudante(estId), emBreve = BFCO.views.comum.emBreve;
+      var tb = q.turmaDoEstudante(estId), linhaAc = q.linhaAcademyDoEstudante(estId);
       var itens = nav.demais('estudante');
       function linha(it) {
-        var info = INFO[it.chave] || {}, breve = emBreve && emBreve.eEmBreve('estudante', it.chave);
+        var info = INFO[it.chave] || {};
         return P.linha({ href: it.rota, role: 'listitem', icone: it.icone, familia: info.familia, titulo: it.rotulo, sub: kids ? info.kids : info.sub,
-          selos: [it.chave === 'academy' ? ui.pill(T.avisos.formacao, { tom: 'nv', icone: 'auto_stories', sm: true }) : null, breve ? ui.pill('Em breve', { sm: true, icone: 'schedule' }) : null] });
+          selos: [it.chave === 'academy' ? ui.pill(T.avisos.formacao, { tom: 'nv', icone: 'auto_stories', sm: true }) : null] });
       }
       var escola = itens.filter(function (it) { return it.chave !== 'academy'; }), academy = itens.filter(function (it) { return it.chave === 'academy'; });
       return h('section', { class: 'view view-mais' + (kids ? ' is-kids' : '') },

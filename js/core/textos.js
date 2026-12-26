@@ -29,7 +29,6 @@
     conversaEstudante: 'Conversa com registro, acompanhada pela escola',
     tecnologia: 'Tecnologia BF&CO. Class',
     emConstrucao: 'Em construção nesta etapa',
-    emBreve: 'Disponível em breve na demonstração',
     enviadaDemo: 'Enviada na demonstração',
     anexoFicticio: 'arquivo fictício, sem conteúdo',
     nenhumEnvio: 'Nenhum dado sai desta demonstração.'
@@ -62,7 +61,16 @@
     planoCriado: 'Plano de ação criado na demonstração',
     etapaPlano: 'Etapa do plano atualizada na demonstração',
     exportacaoSimulada: 'Exportação simulada: nenhum arquivo foi gerado',
-    configuracaoDemo: 'Configuração ilustrativa: nada é alterado na demonstração'
+    configuracaoDemo: 'Configuração ilustrativa: nada é alterado na demonstração',
+    // E9b: P1 de professor, família e estudante
+    notasSalvas: 'Notas salvas na demonstração',
+    notasPublicadas: 'Notas salvas e publicadas na demonstração. Nada foi enviado.',
+    notasRecolhidas: 'Notas salvas. A avaliação deixou de aparecer para a família e o estudante.',
+    materialPublicado: 'Material publicado na demonstração. Nenhum arquivo foi enviado.',
+    solicitacaoRegistrada: 'Solicitação registrada na demonstração. Nenhum documento foi emitido.',
+    justificativaRegistrada: 'Justificativa registrada na demonstração. A frequência não foi alterada.',
+    autorizacaoRegistrada: 'Resposta registrada na demonstração. Nada foi enviado.',
+    preferenciaSalva: 'Preferência salva na demonstração'
   };
 
   // Tons do DS §10.3: ok · info · warn · bad · nv · '' (neutro)
@@ -106,6 +114,8 @@
     canalConversa: { professor: 'Professor(a)', coordenacao: 'Coordenação', secretaria_escolar: 'Secretaria escolar', estudante_professor: 'Estudante e professor(a)' },
     autorTipo: { responsavel: 'Responsável', profissional: 'Escola', estudante: 'Estudante', sistema: 'Sistema' },
     tipoNotificacao: { atividade: 'Atividade', comunicado: 'Comunicado', mensagem: 'Mensagem', evento: 'Agenda', documento: 'Documento', academy: 'Academy', frequencia: 'Frequência' },
+    preferenciaNotificacao: { atividade: 'Atividades e prazos', comunicado: 'Comunicados da escola e da rede', mensagem: 'Respostas da escola', evento: 'Agenda e eventos', documento: 'Documentos e solicitações', academy: 'BF&CO. Academy (formação complementar)', frequencia: 'Frequência' },
+    motivoJustificativa: { saude: 'Consulta ou motivo de saúde', familiar: 'Compromisso familiar', transporte: 'Problema com o transporte', outro: 'Outro motivo' },
     tipoMaterial: { texto: 'Texto', pdf: 'PDF', video: 'Vídeo', link: 'Link autorizado' },
     tipoRegistro: { observacao: 'Observação', encaminhamento: 'Encaminhamento', apoio: 'Apoio' },
     origemPortfolio: { atividade: 'Atividade', academy: 'Academy' },
