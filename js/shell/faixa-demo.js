@@ -57,7 +57,7 @@
     if (atual === 'gestao') {
       itens.push({ sep: true }, { k: 'Unidade' });
       BFCO.q.escolas().forEach(function (e) {
-        itens.push({ rotulo: e.nome_curto, descricao: e.id === 'hz' ? 'dados nominais' : 'só indicadores', icone: 'school', ativo: BFCO.store.get('escolaId') === e.id, aoClicar: function () { escolherUnidade(e.id); } });
+        itens.push({ rotulo: e.nome_curto, descricao: { completo: 'dados nominais', amostra: 'indicadores e amostra de uma turma' }[BFCO.q.registrosNominais(e.id)] || 'só indicadores', icone: 'school', ativo: BFCO.store.get('escolaId') === e.id, aoClicar: function () { escolherUnidade(e.id); } });
       });
     }
     return itens;

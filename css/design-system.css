@@ -36,7 +36,7 @@
   /* --- Texto --- */
   --txt-1:#0B1220;             /* corpo */
   --txt-2:#334155;             /* secundário */
-  --txt-3:#64748B;             /* descrição: 4,76:1 sobre --surface; sobre --bg (4,40:1) use --txt-2 em texto pequeno */
+  --txt-3:#5F6F86;             /* descrição. Difere do DS (#64748B): aquele dá 4,40:1 sobre --bg e 4,27:1 sobre --amber-bg; este dá ≥ 4,6:1 em todos os fundos claros (E10; CLAUDE.md regra 8). O slate de ícones segue em --cat-slate */
   --txt-4:#94A3B8;             /* discreto, só decorativo (ícone de vazio, placeholder) */
 
   /* --- Ação --- */

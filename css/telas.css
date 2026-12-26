@@ -138,7 +138,7 @@
 .turma-card .card-bd{display:flex;flex-direction:column;gap:var(--space-3);}
 
 /* ---------- P3 Diário de classe: aulas do dia + chamada (.chamada, PLANO §1.17) ---------- */
-.diario-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4);align-items:start;}
+.diario-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;}
 @container (min-width: 1000px){.diario-grid{grid-template-columns:minmax(300px,2fr) minmax(0,3fr);}}
 .diario-dia{display:inline-flex;align-items:center;gap:6px;}
 .diario-dia-txt{font-size:13px;font-weight:500;color:var(--txt-1);min-width:16ch;text-align:center;}
@@ -279,7 +279,7 @@
 
 /* G1 Dashboard: a faixa de indicadores pode ter 6 cartões; em contêiner largo, 3 por linha */
 .view-gestao-inicio .ind-band{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
-@container (min-width: 1100px){.view-gestao-inicio .ind-band{grid-template-columns:repeat(6,1fr);}}
+@container (min-width: 1100px){.view-gestao-inicio .ind-band{grid-template-columns:repeat(4,minmax(0,1fr));}}
 
 /* G3 / G5 cabeçalho de detalhe */
 .aluno-topo{flex:1 1 320px;min-width:0;align-items:center;}

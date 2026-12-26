@@ -39,7 +39,8 @@
     if (args.voltar) {
       return h('header', { class: 'mtop mtop-pagina' },
         h('a', { class: 'btn-icon lg', href: args.voltar, 'aria-label': 'Voltar' }, ui.icone('arrow_back')),
-        h('p', { class: 'mtop-titulo' }, args.titulo || def.titulo || ''),
+        // E10: em página de detalhe o título da barra é o h1 da tela, a menos que a própria view já traga um
+        h(args.no && args.no.querySelector && args.no.querySelector('h1') ? 'p' : 'h1', { class: 'mtop-titulo' }, args.titulo || def.titulo || ''),
         h('div', { class: 'mtop-acoes' }, def.area === 'academy' ? ui.seloFormacao({ sm: true }) : null));
     }
     return h('header', { class: 'mtop' },
@@ -62,7 +63,9 @@
     var def = args.def;
     var shell = h('div', { class: 'mshell', 'data-layout': 'mobile', 'data-area': def.area || 'class' },
       topo(args),
-      h('div', { class: 'mshell-scroll' }, h('main', { id: 'conteudo', class: 'view-root', 'data-layout': 'mobile', tabindex: '-1' }, args.no)),
+      h('div', { class: 'mshell-scroll' }, h('main', { id: 'conteudo', class: 'view-root', 'data-layout': 'mobile', tabindex: '-1' }, args.no),
+        // E10: no white label, crédito discreto de tecnologia; só aparece sem a moldura (no mockup ele fica no painel ao lado)
+        BFCO.shell.marca.eRede(def.area) ? h('p', { class: 'mshell-tec' }, T.avisos.tecnologia) : null),
       barra(def));
     return shell;
   }

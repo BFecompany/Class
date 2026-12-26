@@ -10,6 +10,11 @@
   var SIT_SOL = ['recebida', 'em_analise', 'pendente_documento', 'pronta'], SIT_JUS = ['enviada', 'em_analise', 'aceita'];
   var PASSO = { recebida: 1, em_analise: 2, pendente_documento: 2, pronta: 3 };
 
+  // E10: a família é avisada quando a secretaria escolar muda a situação (o sino dela abre a tela do registro)
+  function notificarFamilia(respId, tipo, titulo, tabela, id) {
+    if (!respId) { return; }
+    db.insert('notificacoes', { destinatario_tipo: 'responsavel', destinatario_id: respId, tipo: tipo, titulo: titulo, ref_tabela: tabela, ref_id: id, criada_em: P.agora(), lida: false });
+  }
   function avisar(dominio, v) { ui.toast(T.toasts.situacaoAtualizada + ': ' + T.situacao(dominio, v).rotulo.toLowerCase() + '. Nenhum documento foi emitido.', { icone: 'description' }); }
 
   function abaDocumentos(escola, local) {
@@ -27,7 +32,7 @@
         { chave: 'andamento', rotulo: 'Andamento', ordenavel: false, render: function (s) { return ui.trilho({ total: 3, feitas: PASSO[s.situacao] || 0, rotulo: 'Andamento da solicitação', unidade: 'passos', compacto: true }); } },
         { chave: 'situacao', rotulo: 'Situação', valor: function (s) { return SIT_SOL.indexOf(s.situacao); }, render: function (s) { return ui.selo('solicitacao', s.situacao, { sm: true }); } },
         { chave: 'acoes', rotulo: 'Ações', sr: true, classeTd: 'td-acoes', render: function (s) {
-          return O.btnSituacao({ id: 'sol-sit-' + s.id, dominio: 'solicitacao', valores: SIT_SOL, atual: s.situacao, alvo: T.rotulo('tipoDocumento', s.tipo) + (s.estudante ? ' de ' + s.estudante.nome : ''), aoEscolher: function (v) { db.update('solicitacoes_documentos', s.id, { situacao: v, atualizada_em: P.agora() }); avisar('solicitacao', v); } });
+          return O.btnSituacao({ id: 'sol-sit-' + s.id, dominio: 'solicitacao', valores: SIT_SOL, atual: s.situacao, alvo: T.rotulo('tipoDocumento', s.tipo) + (s.estudante ? ' de ' + s.estudante.nome : ''), aoEscolher: function (v) { db.lote(function () { db.update('solicitacoes_documentos', s.id, { situacao: v, atualizada_em: P.agora() }); notificarFamilia(s.responsavel_id, 'documento', T.rotulo('tipoDocumento', s.tipo) + (s.estudante ? ' de ' + s.estudante.nome : '') + ': situação alterada para "' + T.situacao('solicitacao', v).rotulo + '" na demonstração', 'solicitacoes_documentos', s.id); }); avisar('solicitacao', v); } });
         } }
       ] });
     var filtros = ui.filtros({ chips: [{ chave: 'todas', rotulo: 'Todas', contagem: todas.length }, { chave: 'abertas', rotulo: 'Em aberto', icone: 'schedule', contagem: todas.filter(function (s) { return s.situacao !== 'pronta'; }).length }, { chave: 'pendente_documento', rotulo: 'Pendentes de documento', icone: 'pending', contagem: todas.filter(function (s) { return s.situacao === 'pendente_documento'; }).length }, { chave: 'pronta', rotulo: 'Prontas', icone: 'check_circle', contagem: todas.filter(function (s) { return s.situacao === 'pronta'; }).length }],
@@ -48,7 +53,7 @@
         { chave: 'motivo', rotulo: 'Motivo', ordenavel: false, classeTd: 'td-texto', render: function (j) { return h('span', { class: 'td-sec' }, j.motivo); } },
         { chave: 'situacao', rotulo: 'Situação', valor: function (j) { return SIT_JUS.indexOf(j.situacao); }, render: function (j) { return ui.selo('justificativa', j.situacao, { sm: true }); } },
         { chave: 'acoes', rotulo: 'Ações', sr: true, classeTd: 'td-acoes', render: function (j) {
-          return O.btnSituacao({ id: 'jus-sit-' + j.id, dominio: 'justificativa', valores: SIT_JUS, atual: j.situacao, alvo: 'justificativa de ' + j.estudante.nome, aoEscolher: function (v) { db.update('justificativas', j.id, { situacao: v }); ui.toast(T.toasts.situacaoAtualizada + ': ' + T.situacao('justificativa', v).rotulo.toLowerCase() + '. A frequência não foi alterada.', { icone: 'event_busy' }); } });
+          return O.btnSituacao({ id: 'jus-sit-' + j.id, dominio: 'justificativa', valores: SIT_JUS, atual: j.situacao, alvo: 'justificativa de ' + j.estudante.nome, aoEscolher: function (v) { db.lote(function () { db.update('justificativas', j.id, { situacao: v }); notificarFamilia(j.responsavel_id, 'documento', 'Justificativa de ausência de ' + j.estudante.nome + ' (' + D.fmtCurta(j.data) + '): situação alterada para "' + T.situacao('justificativa', v).rotulo + '" na demonstração', 'justificativas', j.id); }); ui.toast(T.toasts.situacaoAtualizada + ': ' + T.situacao('justificativa', v).rotulo.toLowerCase() + '. A frequência não foi alterada.', { icone: 'event_busy' }); } });
         } }
       ] });
     return h('div', { class: 'stack' }, tabela.el,
@@ -66,7 +71,7 @@
         { chave: 'respondida_em', rotulo: 'Resposta', valor: function (a) { return a.respondida_em || ''; }, render: function (a) { return a.respondida_em ? h('span', { class: 'mono' }, D.fmtDataHora(a.respondida_em)) : h('span', { class: 'td-sec' }, 'sem resposta'); } },
         { chave: 'situacao', rotulo: 'Situação', valor: function (a) { return a.situacao; }, render: function (a) { return ui.selo('autorizacao', a.situacao, { sm: true }); } },
         { chave: 'acoes', rotulo: 'Ações', sr: true, classeTd: 'td-acoes', render: function (a) {
-          return a.situacao === 'pendente' ? h('button', { type: 'button', class: 'btn-secondary btn-sm', 'aria-label': 'Lembrar ' + (a.responsavel ? a.responsavel.nome : 'a família') + ' da autorização de ' + a.estudante.nome, onclick: function () { ui.toast(T.toasts.lembreteSimulado, { icone: 'notifications' }); } }, ui.icone('notifications'), 'Lembrar') : null;
+          return a.situacao === 'pendente' ? h('button', { type: 'button', class: 'btn-secondary btn-sm', 'aria-label': 'Lembrar ' + (a.responsavel ? a.responsavel.nome : 'a família') + ' da autorização de ' + a.estudante.nome, onclick: function () { notificarFamilia(a.responsavel_id, 'evento', 'Lembrete da escola: autorização pendente de ' + a.estudante.nome + (a.evento ? ' para ' + a.evento.titulo : '') + ' (registrado na demonstração)', 'autorizacoes', a.id); ui.toast(T.toasts.lembreteSimulado, { icone: 'notifications' }); } }, ui.icone('notifications'), 'Lembrar') : null;
         } }
       ] });
     return h('div', { class: 'stack' }, tabela.el,
@@ -77,7 +82,7 @@
     titulo: function () { return 'Documentos'; },
     tabelas: ['solicitacoes_documentos', 'justificativas', 'autorizacoes'],
     render: function (ctx) {
-      var local = ctx.local, escola = G.escolaAtual(ctx), nominal = G.temNominal(escola.id);
+      var local = ctx.local, escola = G.escolaAtual(ctx), nominal = G.temRegistros(escola.id);
       if (ctx.query.aba && ABAS.some(function (a) { return a.chave === ctx.query.aba; }) && local.queryAba !== ctx.query.aba) { local.aba = ctx.query.aba; local.queryAba = ctx.query.aba; }
       local.aba = local.aba || 'documentos';
       var cabecalho = P.cabecalho({ eyebrow: G.eyebrow(ctx), titulo: 'Documentos', sub: 'Central da secretaria escolar: solicitações de documentos, justificativas de ausência e autorizações de eventos.' });
@@ -88,7 +93,7 @@
             G.stat('description', 'c-equipe', 'Documentos pendentes', T.numero(pend.documentos || 0), 'indicador agregado da unidade'),
             G.stat('event_busy', 'c-equipe', 'Justificativas a analisar', T.numero(pend.justificativas || 0), 'indicador agregado da unidade')
           ]),
-          G.hintNominal({ complemento: 'de documentos' }), h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
+          G.hintNominal({ complemento: 'de documentos', escolaId: escola.id }), h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
       }
       var sols = q.solicitacoesDaEscola(escola.id), jus = q.justificativasDaEscola(escola.id), aut = q.autorizacoesDaEscola(escola.id);
       var abertas = sols.filter(function (s) { return s.situacao !== 'pronta'; }).length, analisar = jus.filter(function (j) { return j.situacao !== 'aceita'; }).length, pendentes = aut.filter(function (a) { return a.situacao === 'pendente'; }).length;
@@ -103,7 +108,7 @@
           G.stat('event_busy', 'c-equipe', 'Justificativas a analisar', analisar, 'de ' + jus.length + ' enviadas'),
           G.stat('task_alt', 'c-com', 'Autorizações sem resposta', pendentes, 'de ' + aut.length + ' pedidas')
         ]),
-        abas.el, h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
+        G.calloutAmostra(escola.id), abas.el, h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     },
     acoes: { usarHorizonte: G.usarHorizonte }
   };

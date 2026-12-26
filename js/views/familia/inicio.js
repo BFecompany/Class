@@ -39,7 +39,7 @@
       var cardEst = h('div', { class: 'est-card' },
         h('div', { class: 'est-card-topo' },
           ui.avatar(ui.iniciais(est.nome), { tam: 'lg' }),
-          h('div', { class: 'est-card-txt' }, h('h2', { class: 'est-card-nome' }, est.nome), h('p', { class: 'est-card-sub' }, turma ? turma.nome + ' · ' + T.rotulo('turno', turma.turno) + ' · ' + turma.escola.nome_curto : 'Sem matrícula ativa'))),
+          h('div', { class: 'est-card-txt' }, h('h1', { class: 'est-card-nome' }, est.nome), h('p', { class: 'est-card-sub' }, turma ? turma.nome + ' · ' + T.rotulo('turno', turma.turno) + ' · ' + turma.escola.nome_curto : 'Sem matrícula ativa'))),
         ui.seloDemo({ sm: true }));
 
       var compromissos = agenda.length ? h('div', { class: 'lista-simples' }, agenda.map(function (x) {

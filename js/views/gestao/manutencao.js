@@ -113,6 +113,10 @@
         return h('section', { class: 'view view-gestao-manutencao' }, cabecalho, G.hintNominal({ complemento: 'e não lista chamados de manutenção' }), h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
       }
       var todos = q.chamadosDaEscola(escola.id);
+      // E10: a notificação do sino abre o chamado (#/gestao/manutencao?chamado=id), uma vez por chegada
+      var qc = ctx.query.chamado;
+      if (!qc) { local.queryChamado = null; }
+      else if (local.queryChamado !== qc && todos.some(function (c) { return c.id === qc; })) { local.queryChamado = qc; setTimeout(function () { abrirDetalhe(qc, document.getElementById('cham-abre-' + qc)); }, 0); }
       function conta(s) { return todos.filter(function (c) { return c.situacao === s; }).length; }
       var atrasados = todos.filter(function (c) { return c.atrasado; }).length;
       function filtrar() {

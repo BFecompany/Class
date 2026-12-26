@@ -126,6 +126,7 @@
     r('/gestao/pedagogico', 'gestao', 'pedagogico', 'Coordenação pedagógica', 'pedagogico', 'E4'),
     r('/gestao/agenda', 'gestao', 'agenda', 'Agenda da escola', 'agenda', 'E4'),
     r('/gestao/comunicacao', 'gestao', 'comunicacao', 'Comunicação', 'comunicacao', 'E4'),
+    r('/gestao/comunicacao/supervisao', 'gestao', 'supervisao', 'Supervisão de conversas', 'comunicacao', 'E10'),
     r('/gestao/merenda', 'gestao', 'merenda', 'Merenda', 'merenda', 'E4'),
     r('/gestao/equipe', 'gestao', 'equipe', 'Equipe', 'equipe', 'E9a'),
     r('/gestao/documentos', 'gestao', 'documentos', 'Central de solicitações', 'documentos', 'E9a'),

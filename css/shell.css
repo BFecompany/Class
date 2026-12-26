@@ -29,9 +29,19 @@
   .demo-bar-acoes .demo-btn-txt{display:none;}
   .demo-bar-acoes .demo-btn-curto{display:inline;}
 }
+/* E10: até 800px a faixa tem 44px de altura, para os botões só com ícone (e o botão compacto) terem alvo de toque de 44px */
+@media (max-width: 800px){
+  :root{--demo-bar-h:44px;}
+  .demo-bar-compacto .demo-btn{height:44px;min-width:44px;}
+}
 @media (min-width: 600px) and (max-width: 800px){
   .demo-bar-acoes .demo-btn-curto{display:none;}
-  .demo-bar-acoes .demo-btn{min-width:32px;justify-content:center;padding:0 var(--space-2);}
+  /* E10: só ícone, com alvo de toque de 44×44px; a faixa ganha 4px de altura e encolhe o respiro para não estourar a largura */
+  .demo-bar{gap:var(--space-2);padding:0 var(--space-3);}
+  .demo-bar-acoes{gap:0;}
+  .demo-bar-acoes .demo-btn{min-width:44px;height:44px;justify-content:center;padding:0 var(--space-2);}
+  .demo-bar-acoes .demo-btn .mat{font-size:19px;}
+  .demo-bar-acoes .demo-btn-seta{display:none;}
 }
 
 /* ============================================================================
@@ -138,6 +148,9 @@ button.tb-ctx .mat{font-size:17px;color:var(--txt-3);}
 .est-switch-pop .pop-item{min-height:44px;}
 .mshell-scroll{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;}
 .mshell .view-root{padding:var(--space-4) var(--space-3) var(--space-6);max-width:none;}
+/* E10: crédito de tecnologia do white label no shell sem moldura (no mockup ele fica no painel ao lado) */
+.mshell-tec{margin:0;padding:0 var(--space-3) var(--space-4);font-size:11px;color:var(--txt-3);text-align:center;}
+.device .mshell-tec{display:none;}
 .mshell .view-titulo{font-size:22px;}
 .mnav{position:sticky;bottom:0;z-index:var(--z-topbar);display:grid;grid-template-columns:repeat(4,1fr);min-height:var(--mobile-nav-h);background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);}
 .mnav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:6px 2px;color:var(--txt-3);font-size:12px;font-weight:500;text-decoration:none;transition:color .12s;}

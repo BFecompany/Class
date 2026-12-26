@@ -58,9 +58,26 @@
     igual('Horários do 5º A: 25 aulas semanais', db.count('horarios', { turma_id: 'hz-5a' }), 25);
     var vinc01 = q.estudantesDaFamilia('resp-001');
     conferir('Responsável 01 tem 2 vínculos autorizados em escolas diferentes', vinc01.length === 2 && vinc01[0].escola && vinc01[1].escola && vinc01[0].escola.id !== vinc01[1].escola.id, vinc01.map(function (v) { return v.nome + ' (' + (v.escola ? v.escola.nome_curto : '?') + ')'; }).join(' · '));
-    igual('Responsáveis: 428 (um por estudante da Horizonte)', db.count('responsaveis'), 428);
-    igual('Vínculos: 429', db.count('vinculos'), 429);
+    igual('Responsáveis: 458 (428 da Horizonte + 30 da amostra da Mirante)', db.count('responsaveis'), 458);
+    igual('Vínculos: 459', db.count('vinculos'), 459);
     igual('Personas da demonstração: 6', db.count('usuarios_demo'), 6);
+
+    /* ---- 3b. Amostra nominal da Mirante (E10) ---- */
+    var mr = q.indicadoresEscola('mr'), amostra = q.amostraNominal('mr');
+    conferir('Mirante: agregados publicados mantidos (708 / 28 / 37 / 93,4%)', mr && mr.estudantes === 708 && mr.turmas === 28 && mr.professores === 37 && mr.frequencia_periodo === 93.4);
+    conferir('Mirante: amostra nominal de 1 turma com os 31 estudantes previstos', amostra && amostra.turmas.length === 1 && amostra.estudantes === 31 && db.get('turmas', 'mr-em2a').estudantes_previstos === 31, amostra ? amostra.estudantes + ' estudantes' : 'sem amostra');
+    conferir('Só a Horizonte tem registro nominal completo', q.registrosNominais('hz') === 'completo' && q.registrosNominais('mr') === 'amostra' && q.registrosNominais('cm') === null);
+    conferir('Contadores vêm dos dados: Horizonte 6 documentos / 3 justificativas; Mirante 12 / 7', hz.pendencias.documentos === 6 && hz.pendencias.justificativas === 3 && mr.pendencias.documentos === 12 && mr.pendencias.justificativas === 7, [hz.pendencias.documentos, hz.pendencias.justificativas, mr.pendencias.documentos, mr.pendencias.justificativas].join('/'));
+    conferir('Contadores calculados iguais ao agregado publicado (pendencias_escola)', ['hz', 'mr'].every(function (id) { var i = q.indicadoresEscola(id); return ['documentos', 'justificativas'].every(function (tp) { var p = db.um('pendencias_escola', { escola_id: id, tipo: tp }); return !!p && p.quantidade === i.pendencias[tp]; }); }));
+    igual('Grade da 2ª série EM A: 25 aulas semanais em 10 componentes', db.count('horarios', { turma_id: 'mr-em2a' }) + '/' + db.count('turma_disciplinas', { turma_id: 'mr-em2a' }), '25/10');
+    conferir('Grade da 2ª série EM A bate com aulas_semana de cada componente', db.select('turma_disciplinas', { turma_id: 'mr-em2a' }).every(function (td) { return db.count('horarios', { turma_id: 'mr-em2a', disciplina_id: td.disciplina_id }) === td.aulas_semana; }));
+    var feEm = q.frequenciaEstudante('est-em-01', 'per-2026-3'), bolEm = q.boletim('est-em-01');
+    conferir('Estudante EM 01: frequência do bimestre com 3 dias de ausência (1 justificada)', feEm.ausencias === 10 && feEm.justificadas === 5 && feEm.pct !== null, 'ausências ' + feEm.ausencias + ' · justificadas ' + feEm.justificadas + ' · ' + feEm.pct + '%');
+    conferir('Estudante EM 01: boletim com 10 componentes e notas nos dois primeiros bimestres', bolEm.disciplinas.length === 10 && bolEm.disciplinas.every(function (d) { return d.porPeriodo['per-2026-1'] !== null && d.porPeriodo['per-2026-2'] !== null; }), bolEm.disciplinas.length + ' componentes');
+    conferir('Mirante: cardápio da semana cadastrado (seg–qui publicado, sex em revisão)', q.cardapioSemana('mr', D.HOJE).map(function (d) { return d.situacao; }).join(',') === 'publicado,publicado,publicado,publicado,revisao');
+    conferir('Mirante: nenhum diário pendente gerado (o indicador de diários segue agregado)', q.diariosPendentes('mr', D.HOJE).length === 0 && mr.pendencias.diarios === 3);
+    conferir('Família envia à Mirante e alguém recebe (secretaria escolar e direção)', q.destinatariosSecretaria('mr').length === 2);
+    conferir('Supervisão: conversas Estudante–professor só da própria unidade', q.conversasSupervisao('hz').length === 1 && q.conversasSupervisao('mr').length === 1 && q.conversasSupervisao('mr')[0].estudante_id === 'est-em-01');
 
     /* ---- 4. Rotina e invariantes do fluxo ---- */
     var diario = q.diarioDoDia('hz-5a', D.HOJE);
@@ -156,7 +173,7 @@
 
     /* ---- 8. Privacidade e conteúdo ---- */
     var nomesRuins = [];
-    var RE_PSEUDO = /^(Estudante( EM)? \d{2,3}|Responsável \d{2,3}|Professor\(a\)( EM)? \d{2}|Direção \d{2}|Coordenação \d{2}|Secretaria escolar \d{2}|Nutricionista \d{2}|Gestão da rede \d{2}|Apoio escolar \d{2})$/;
+    var RE_PSEUDO = /^(Estudante( EM)? \d{2,3}|Responsável( EM)? \d{2,3}|Professor\(a\)( EM)? \d{2}|Direção \d{2}|Coordenação \d{2}|Secretaria escolar \d{2}|Nutricionista \d{2}|Gestão da rede \d{2}|Apoio escolar \d{2})$/;
     ['estudantes', 'responsaveis', 'profissionais'].forEach(function (n) { db.select(n).forEach(function (l) { if (!RE_PSEUDO.test(l.nome)) { nomesRuins.push(n + ':' + l.nome); } }); });
     conferir('Nomes de pessoas são só pseudônimos numerados', nomesRuins.length === 0, nomesRuins.slice(0, 5).join(' · '));
     var camposProibidos = [];

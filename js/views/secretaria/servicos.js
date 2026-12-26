@@ -1,6 +1,6 @@
 /* js/views/secretaria/servicos.js — S8 Serviços da rede (#/secretaria/servicos; PLANO §3.3, §6 E9a; CTX §5.2): merenda,
    transporte, manutenção e materiais agregados por unidade. Só contagens: nenhuma rota no mapa, nenhuma localização,
-   nenhum estudante. Na demonstração, só a E. M. Horizonte tem registro operacional; as demais aparecem "sem registro".
+   nenhum estudante. Na demonstração, a E. M. Horizonte tem registro operacional completo e a E. M. Mirante só o cardápio; as demais aparecem "sem registro".
    Unidades em ordem alfabética (sem ranking). Só leitura. */
 (function (BFCO) {
   'use strict';
@@ -45,7 +45,7 @@
           servico('build', 'c-oper', 'Manutenção', soma(com, 'chamadosAbertos') + ' de ' + soma(com, 'chamados'), 'chamados ainda em aberto nas unidades com registro.', bloqueados.length ? 'Bloqueado: ' + bloqueados.map(function (c) { return c.titulo; }).join('; ') + '.' : null),
           servico('inventory_2', 'c-oper', 'Materiais', S.plural(soma(com, 'estoqueAbaixo'), 'item', 'itens'), 'abaixo do estoque mínimo, de ' + soma(com, 'estoqueItens') + ' acompanhados.', 'Estoque da merenda; outros materiais são módulo planejado.')),
         P.card('Por unidade', tabela.el, { icone: 'school', familia: 'c-rede', sub: 'Ordem alfabética · sem classificação de unidades', semPadding: true, classe: 'card-tabela' }),
-        G.callout('info', 'info', 'Registro operacional parcial', 'Na demonstração, só a E. M. Horizonte tem cardápios, rotas, chamados e estoque cadastrados. "Sem registro" não significa serviço ausente: significa que a unidade não foi detalhada no conjunto de dados fictício.'),
+        G.callout('info', 'info', 'Registro operacional parcial', 'Na demonstração, só a E. M. Horizonte tem cardápios, rotas, chamados e estoque cadastrados; a E. M. Mirante tem só o cardápio. "Sem registro" não significa serviço ausente: significa que a unidade não foi detalhada no conjunto de dados fictício.'),
         h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     },
     acoes: {}

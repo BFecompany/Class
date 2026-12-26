@@ -184,6 +184,12 @@
     return h('div', { class: 'stack' }, tabela.el, G.callout(null, 'info', 'Reuniões pedidas pela família', 'A família solicita pelo aplicativo; a escola confirma e a reunião entra na agenda das duas partes. Confirmar aqui registra a confirmação na demonstração e avisa a família e o profissional; nada é enviado fora dela.'));
   }
 
+  // E10: entrada da tela de consulta das conversas Estudante–professor (supervisão da coordenação)
+  function atalhoSupervisao() {
+    return h('div', { class: 'callout info' }, ui.icone('visibility'), h('div', null, h('span', { class: 'callout-k' }, 'Conversas entre estudantes e professores'),
+      h('p', null, 'São conversas com registro, acompanhadas pela escola. A coordenação consulta todas, sem responder por esta tela. ', h('a', { class: 'lnk', href: '#/gestao/comunicacao/supervisao' }, 'Abrir supervisão de conversas', ui.icone('arrow_forward')))));
+  }
+
   BFCO.views.gestao.comunicacao = {
     titulo: function () { return 'Comunicação'; },
     tabelas: ['comunicados', 'leituras_comunicado', 'conversas', 'mensagens', 'reunioes', 'solicitacoes_documentos'],
@@ -196,7 +202,7 @@
       if (!nominal) {
         var comRede = q.comunicadosDaEscola(escola.id);
         return h('section', { class: 'view view-gestao-comunicacao' }, cabecalho,
-          G.hintNominal({ complemento: 'e não lista atendimentos nem reuniões' }),
+          G.hintNominal({ complemento: 'e não lista atendimentos nem reuniões', escolaId: escola.id }), atalhoSupervisao(),
           P.card('Comunicados visíveis à unidade', comRede.length ? h('div', { class: 'lista-simples' }, comRede.map(function (c) { return h('button', { type: 'button', class: 'ag-item ag-link', onclick: function (ev) { abrirComunicado(c, ev.currentTarget); } }, h('span', { class: 'ag-quando mono' }, D.fmtCurta(c.publicado_em)), ui.cti('campaign', 'c-com', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, T.rotulo('categoriaComunicado', c.categoria) + ' · ' + T.rotulo('escopo', c.escopo))), h('span', { class: 'ag-selos' }, ui.pill(T.rotulo('publico', c.publico), { sm: true, icone: 'group' }))); })) : P.vazio({ icone: 'campaign', titulo: 'Nenhum comunicado' }), { icone: 'campaign', familia: 'c-com' }),
           h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
       }
@@ -207,7 +213,7 @@
         if (c === 'reunioes') { return abaReunioes(ctx, escola, local); }
         return abaComunicados(ctx, escola, local);
       } });
-      return h('section', { class: 'view view-gestao-comunicacao' }, cabecalho, abas.el, h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
+      return h('section', { class: 'view view-gestao-comunicacao' }, cabecalho, abas.el, atalhoSupervisao(), h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     },
     acoes: {
       novoComunicado: function (ev, el, ctx) { abrirNovoComunicado(el, ctx); },

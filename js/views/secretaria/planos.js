@@ -115,6 +115,10 @@
       var local = ctx.local;
       local.filtro = local.filtro || 'todos'; local.unidade = local.unidade || 'todas'; local.tab = local.tab || {};
       var todos = q.planosAcao();
+      // E10: a notificação do sino abre o plano (#/secretaria/planos?plano=id), uma vez por chegada
+      var qp = ctx.query.plano;
+      if (!qp) { local.queryPlano = null; }
+      else if (local.queryPlano !== qp && todos.some(function (p) { return p.id === qp; })) { local.queryPlano = qp; setTimeout(function () { abrirDetalhe(qp, document.getElementById('plano-abre-' + qp)); }, 0); }
       function conta(s) { return todos.filter(function (p) { return p.situacao === s; }).length; }
       function filtrar() {
         return todos.filter(function (p) { return (local.filtro === 'todos' || p.situacao === local.filtro) && (local.unidade === 'todas' || (local.unidade === 'rede' ? !p.escola_id : p.escola_id === local.unidade)); });

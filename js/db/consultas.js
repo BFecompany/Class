@@ -32,6 +32,14 @@
     var pend = {};
     db.select('pendencias_escola', { escola_id: escolaId }).forEach(function (p) { pend[p.tipo] = p.quantidade; });
     if (escolaId === 'hz') { pend.diarios = q.diariosPendentes(escolaId, D.HOJE).length; }
+    // E10: onde há registro nominal (Horizonte inteira; Mirante em amostra), Documentos e Justificativas vêm dos dados e
+    // mudam com os envios da Família. Nas demais unidades vale o agregado de pendencias_escola.
+    if (q.registrosNominais(escolaId)) {
+      var doEscola = {};
+      db.select('turmas', { escola_id: escolaId }).forEach(function (t) { db.select('matriculas', { turma_id: t.id }).forEach(function (m) { doEscola[m.estudante_id] = true; }); });
+      pend.documentos = db.count('solicitacoes_documentos', function (s) { return s.escola_id === escolaId && s.situacao !== 'pronta'; });
+      pend.justificativas = db.count('justificativas', function (j) { return !!doEscola[j.estudante_id] && j.situacao !== 'aceita'; });
+    }
     var escola = db.get('escolas', escolaId);
     return Object.assign({}, ind, {
       escola: escola, turnos: escola ? escola.turnos.length : 0, ocupacaoPct: ind.capacidade ? arred(100 * ind.estudantes / ind.capacidade, 1) : 0,
@@ -255,8 +263,11 @@
     var ud = db.get('usuarios_demo', usuarioDemoId);
     if (!ud) { return { lista: [], naoLidas: 0 }; }
     var tipoRef = { profissionais: 'profissional', responsaveis: 'responsavel', estudantes: 'estudante' }[ud.ref_tabela];
+    // Gestão (E10): a persona representa a direção da unidade em uso; trocar de unidade troca de quem é o sino
+    var refId = ud.ref_id, escolaUso = opts && opts.escolaId ? db.get('escolas', opts.escolaId) : null;
+    if (ud.perfil === 'gestao' && escolaUso && escolaUso.responsavel_id) { refId = escolaUso.responsavel_id; }
     var lista = db.select('notificacoes', function (n) {
-      return (n.destinatario_tipo === 'usuario_demo' && n.destinatario_id === ud.id) || (n.destinatario_tipo === tipoRef && n.destinatario_id === ud.ref_id);
+      return (n.destinatario_tipo === 'usuario_demo' && n.destinatario_id === ud.id) || (n.destinatario_tipo === tipoRef && n.destinatario_id === refId);
     }, { ordenar: '-criada_em' });
     // Família: só o que diz respeito ao estudante selecionado (E6; CTX §8)
     if (opts && opts.estudanteId) { lista = lista.filter(function (n) { return q.notificacaoDoEstudante(n, opts.estudanteId); }); }
@@ -399,6 +410,23 @@
   q.escolaTemDadosNominais = function (escolaId) {
     var ind = db.get('indicadores_escola', escolaId);
     return !!ind && db.count('turmas', { escola_id: escolaId }) === ind.turmas;
+  };
+  // E10: 'completo' (todas as turmas cadastradas: Horizonte), 'amostra' (parte das turmas: Mirante, 1 de 28) ou null (só agregados)
+  q.registrosNominais = function (escolaId) {
+    var ind = db.get('indicadores_escola', escolaId), n = db.count('turmas', { escola_id: escolaId });
+    if (!ind || !n) { return null; }
+    return n === ind.turmas ? 'completo' : 'amostra';
+  };
+  // Descrição da amostra nominal de uma unidade: turmas e estudantes cadastrados diante do agregado publicado
+  q.amostraNominal = function (escolaId) {
+    if (q.registrosNominais(escolaId) !== 'amostra') { return null; }
+    var ind = db.get('indicadores_escola', escolaId), turmas = db.select('turmas', { escola_id: escolaId });
+    var est = turmas.reduce(function (s, t) { return s + db.count('matriculas', { turma_id: t.id, situacao: 'ativa' }); }, 0);
+    return { turmas: turmas, estudantes: est, deTurmas: ind.turmas, deEstudantes: ind.estudantes };
+  };
+  // Conversas Estudante–professor da unidade, para a supervisão da coordenação (só leitura; mais recentes primeiro)
+  q.conversasSupervisao = function (escolaId) {
+    return q.conversasDe(function (c) { return c.escola_id === escolaId && c.canal === 'estudante_professor'; }).map(function (c) { return Object.assign(c, { turma: c.turma_id ? db.get('turmas', c.turma_id) : null }); });
   };
   // Estudantes da unidade com matrícula, turma e primeiro responsável (ordem alfabética; nunca por desempenho)
   q.estudantesDaEscola = function (escolaId) {
@@ -752,7 +780,7 @@
         confirmadas: db.count('leituras_comunicado', function (l) { return l.comunicado_id === c.id && !!l.confirmado; }) });
     });
   };
-  // Serviços por unidade (S8): na demonstração só a Horizonte tem registro operacional; as demais ficam "sem registro".
+  // Serviços por unidade (S8): a Horizonte tem registro operacional completo; a Mirante, só o cardápio; as demais ficam "sem registro".
   q.servicosRede = function () {
     return q.escolas().map(function (e) {
       var cards = db.select('cardapios', { escola_id: e.id }), rotas = db.select('rotas', { escola_id: e.id }), cham = db.select('chamados', { escola_id: e.id }), estq = q.estoqueMerenda(e.id);

@@ -10,6 +10,8 @@
     var ud = BFCO.q.usuarioDemoAtual();
     if (!ud) { return { lista: [], naoLidas: 0 }; }
     // Família: o sino só mostra o que diz respeito ao estudante selecionado (E6; CTX §8: nunca misturar estudantes)
+    // Gestão (E10): o sino acompanha a unidade em uso; mostra o que chega à direção daquela escola
+    if (ud.perfil === 'gestao') { return BFCO.q.notificacoes(ud.id, { escolaId: BFCO.store.get('escolaId') }); }
     return BFCO.q.notificacoes(ud.id, ud.perfil === 'familia' ? { estudanteId: BFCO.store.get('estudanteFamiliaId') } : null);
   }
   function rotuloBotao(n) { return n ? 'Notificações, ' + n + (n === 1 ? ' não lida' : ' não lidas') : 'Notificações, nenhuma não lida'; }
@@ -59,6 +61,14 @@
     if (n.ref_tabela === 'autorizacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'gestao') { return '#/gestao/documentos?aba=autorizacoes'; } if (perfil === 'familia') { return '#/familia/autorizacoes'; } }
     if (n.ref_tabela === 'avaliacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'familia') { return '#/familia/boletim'; } if (perfil === 'estudante') { return '#/estudante/avaliacoes'; } }
     if (n.ref_tabela === 'materiais' && db.get(n.ref_tabela, id) && perfil === 'estudante') { return '#/estudante/materiais'; }
+    // E10: chamados, planos de ação e demais avisos de gestão abrem a tela que resolve; reunião e evento abrem a agenda
+    if (n.ref_tabela === 'chamados' && db.get(n.ref_tabela, id) && perfil === 'gestao') { return '#/gestao/manutencao?chamado=' + id; }
+    if (n.ref_tabela === 'planos_acao' && db.get(n.ref_tabela, id) && perfil === 'secretaria') { return '#/secretaria/planos?plano=' + id; }
+    if (n.ref_tabela === 'movimentacoes' && perfil === 'secretaria') { return '#/secretaria/matriculas'; }
+    if (n.ref_tabela === 'pendencias_escola' && perfil === 'gestao') { return '#/gestao/documentos?aba=documentos'; }
+    if (n.ref_tabela === 'turmas' && db.get(n.ref_tabela, id) && perfil === 'professor') { return '#/professor/diario?turma=' + id; }
+    if (n.ref_tabela === 'reunioes' && db.get(n.ref_tabela, id)) { if (perfil === 'professor') { return '#/professor/agenda'; } if (perfil === 'gestao') { return '#/gestao/comunicacao?aba=reunioes'; } if (perfil === 'familia') { return '#/familia/agenda'; } }
+    if (n.ref_tabela === 'eventos' && db.get(n.ref_tabela, id)) { if (perfil === 'familia') { return '#/familia/agenda/' + id; } if (perfil === 'estudante') { return '#/estudante/agenda'; } }
     return null;
   }
   function quando(iso) {
