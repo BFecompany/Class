@@ -328,7 +328,7 @@ O plano de produto é que a BF&CO. produza e mantenha seus próprios cursos, com
 |---|---|---|
 | Academy Kids | 6–10 anos | Criatividade digital, lógica e sequências, fundamentos lúdicos de tecnologia, colaboração, organização de tarefas e escolhas conscientes. |
 | Academy Junior | 11–14 anos | Pensamento computacional, introdução à programação, cidadania digital, organização de projetos, comunicação, planejamento simples de recursos. |
-| Academy Future | 15–17 anos, especialmente ensino médio | Fundamentos de tecnologia, IA responsável, comunicação, marketing e CRM introdutórios, processos, administração, educação financeira responsável, projetos e preparação para oportunidades de estudo e trabalho. |
+| Academy Future | 15–17 anos, especialmente ensino médio | Princípios de tecnologia, IA responsável, comunicação, marketing e CRM introdutórios, processos, administração, educação financeira responsável, projetos e preparação para oportunidades de estudo e trabalho. |
 | Academy Professional | Adultos, oferta independente | CRM, marketing, gestão, tecnologia e processos, em um produto/experiência própria, fora da oferta escolar. |
 
 As faixas etárias não são uma regra curricular e devem ser validadas com a equipe pedagógica. A prioridade comercial da Academy Future é oferecer repertório e preparação complementar aos estudantes que estão se aproximando do fim do ensino médio. Os temas, nomes e cargas horárias não foram fechados.
@@ -357,7 +357,7 @@ As faixas etárias não são uma regra curricular e devem ser validadas com a eq
 6. **Certificados:** card de certificado demonstrativo + visualização do documento marcado como “MODELO ILUSTRATIVO — SEM VALIDADE”.
 7. **Visão de rede/operação:** indicadores fictícios de participação, conclusão e temas utilizados, apartados dos resultados escolares regulares.
 
-Exemplo de demonstração: estudante de ensino médio acessa “Fundamentos de tecnologia” → vê dois ou três módulos de exemplo → marca uma etapa simulada como concluída → progresso local é atualizado → consulta o exemplo de certificado (sem emissão real). A versão Kids pode ser demonstrada como catálogo separado e conteúdo lúdico online, sem sugerir aulas presenciais ou aquisição de equipamentos.
+Exemplo de demonstração: estudante de ensino médio acessa “Princípios de tecnologia” → vê dois ou três módulos de exemplo → marca uma etapa simulada como concluída → progresso local é atualizado → consulta o exemplo de certificado (sem emissão real). A versão Kids pode ser demonstrada como catálogo separado e conteúdo lúdico online, sem sugerir aulas presenciais ou aquisição de equipamentos.
 
 ### 12.5. Relação com a marca BF&CO.
 

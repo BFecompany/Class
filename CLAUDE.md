@@ -29,7 +29,7 @@ Leia `documentacao/BFCO_CLASS_CONTEXT.md` integralmente antes de qualquer tarefa
 
 ## Design System (resumo — o DS v2.1 completo em `documentacao/DESIGN_SYSTEM_BFCO.md` prevalece; dentro dele, §10 e §11 vencem as seções 1–9)
 - Marca: quadrado sólido `#0A43D6` sem raio + wordmark Tinos "**BF&CO.** Class".
-- Navy `#0A1D4D` / `#16306B`; primário `#0A43D6`, hover `#0833A8`; bg `#F4F6FA`; surface `#FFF`; bordas `#DFE4EC`; texto `#0B1220`/`#334155`/`#64748B`.
+- Navy `#0A1D4D` / `#16306B`; primário `#0A43D6`, hover `#0833A8`; bg `#F4F6FA`; surface `#FFF`; bordas `#DFE4EC`; texto `#0B1220`/`#334155`/`#5F6F86`.
 - Raios 6/8/12/16px; espaçamento 4–24px; Tinos para títulos e números grandes, IBM Plex Sans para interface.
 - Shell desktop: sidebar navy 244px (recolhe para 80px), item ativo azul cheio; topbar 60px; notificações em popover; formulários em modal central (nunca drawer à direita).
 - Família/Estudante: mobile-first, barra inferior Início · Agenda · Mensagens · Mais; mockup de celular no desktop.
