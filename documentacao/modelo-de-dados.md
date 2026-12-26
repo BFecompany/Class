@@ -75,7 +75,7 @@ A Academy só se liga à Class por `estudante_id` (quem explora o curso) e `esco
 
 | Tabela | Campos | Relações | Origem · volume |
 |---|---|---|---|
-| `profissionais` | `id`, `nome` ("Professor(a) 01", "Direção 01", "Coordenação 01", "Secretaria escolar 01", "Nutricionista 01"), `funcao` enum(`professor`,`direcao`,`coordenacao`,`secretaria_escolar`,`apoio`,`nutricao`,`gestao_rede`), `carga_horaria` int, `vinculo` enum(`efetivo`,`contratado`) | — | à mão (Horizonte e rede) · ~32 |
+| `profissionais` | `id`, `nome` ("Professor(a) 01", "Direção 01", "Coordenação 01", "Secretaria escolar 01", "Nutricionista 01"), `funcao` enum(`professor`,`direcao`,`coordenacao`,`secretaria_escolar`,`apoio`,`nutricao`,`gestao_rede`, e na E11b `professor_aee`,`apoio_escolar`), `carga_horaria` int, `vinculo` enum(`efetivo`,`contratado`) | — | à mão (Horizonte e rede) · ~32 |
 | `lotacoes` | `id`, `profissional_id`, `escola_id`, `funcao`, `inicio` date | `fk→profissionais`, `fk→escolas` | à mão · ~32 |
 | `estudantes` | `id` (`est-001`), `nome` ("Estudante 01"), `data_nascimento` date (derivada da série), `codigo_matricula` text ("HZ-2026-0001", fictício), `necessita_apoio` bool (sem detalhe; acesso restrito), `rota_id` (rota de transporte que o estudante usa; nunca listado por rota) | `rota_id fk→rotas` (E9b) | gerado · 428 (Horizonte) + 31 (amostra da 2ª série EM A da Mirante, `est-em-01` a `est-em-31`, E10, `seed-mirante.js`); `rota_id` só no Estudante 01 (Rota 1) |
 | `matriculas` | `id`, `estudante_id`, `turma_id`, `ano_letivo_id`, `situacao` enum(`ativa`,`transferida`,`remanejada`,`concluida`), `data` date | três fk | gerado · 429 |
@@ -168,6 +168,26 @@ Progresso de curso não é guardado: é sempre `aulas concluídas ÷ aulas do cu
 | `marcas` | `id` (`bfco`,`rede`), `nome_produto`, `nome_curto`, `simbolo` enum(`bfco`,`rede`), `tema` (nome do bloco de tokens em CSS) | à mão · 2 |
 | `parametros_rede` | `id`, `chave`, `valor`, `descricao` (ex.: "Frequência mínima de referência: 75%, a validar") | à mão · ~6 |
 | `perfis_acesso` | `id`, `nome`, `descricao`, `escopo` | à mão · 5 (tela-resumo, sem efeito) |
+
+### 3.9 Inclusão e acessibilidade (CTX §22; E11a/E11b)
+
+Nenhuma tabela guarda diagnóstico, CID, laudo ou nome de condição: só preferências, apoios práticos e o plano pedagógico (CTX §22.4).
+
+| Tabela | Campos | Relações | Origem · volume |
+|---|---|---|---|
+| `preferencias_acessibilidade` | `id`, `pessoa_tipo` enum(`responsavel`,`estudante`,`profissional`), `pessoa_id`, `modo_calmo` bool, `texto_ampliado` bool, `alto_contraste` bool, `linguagem_simples` bool, `libras` bool, `ouvir` bool | `pessoa_id` conforme o tipo | à mão · Estudante 02, Responsável 02 e uma linha por persona da demonstração + runtime (E11a) |
+| `mudancas_rotina` | `id`, `turma_id`, `data` date, `tipo` enum(`horario`,`passeio`,`substituicao`,`evento`), `texto` (curto), `icone` | `fk→turmas` | à mão · 3 do 5º A (E11a) |
+| `cartoes_comunicacao` | `id`, `ordem`, `rotulo` ("Quero água"), `icone` | — | à mão · 12 genéricos (E11a) |
+| `apoios_estudante` | `id`, `estudante_id`, `categoria` enum(`comunicacao`,`rotina`,`sensorial`,`leitura`,`visao`,`audicao`,`mobilidade`,`atencao`,`altas_habilidades`), `orientacao` text (prática, nunca diagnóstico) | `fk→estudantes` | à mão · ~4 da Estudante 02 (E11b) |
+| `peis` | `id`, `estudante_id`, `periodo_id`, `profissional_aee_id`, `situacao` enum(`em_elaboracao`,`vigente`,`em_revisao`), `revisao_em` date, `familia_participou` bool | `fk→estudantes`, `fk→periodos`, `fk→profissionais` | à mão · 1 completo (Estudante 02) + 1 por estudante com `necessita_apoio` sem detalhe (E11b) |
+| `pei_metas` | `id`, `pei_id`, `area` enum(`comunicacao`,`autonomia`,`leitura_escrita`,`matematica`,`interacao`,`motor`), `descricao`, `descricao_simples` (para a família), `situacao` enum(`iniciada`,`em_progresso`,`alcancada`) | `fk→peis` | à mão · 3 (E11b) |
+| `pei_registros` | `id`, `meta_id`, `autor_id`, `data` date, `texto`, `evolucao` enum(`avancou`,`manteve`,`precisa_apoio`) | `fk→pei_metas`, `fk→profissionais` | à mão · ~8 + runtime (E11b) |
+| `atendimentos_aee` | `id`, `estudante_id`, `profissional_id`, `sala_id`, `dia_semana` int, `inicio`, `fim` | fk | à mão · 2 da Estudante 02 (E11b) |
+| `adaptacoes` | `id`, `ref_tabela` enum(`atividades`,`avaliacoes`), `ref_id`, `estudante_id`, `tipos` json (`tempo_extra`,`enunciado_audio`,`pictogramas`,`fonte_ampliada`,`versao_simplificada`,`ledor`,`interprete_libras`), `texto_adaptado` | `fk→estudantes`; `ref_id` conforme `ref_tabela` | runtime (o professor cria na demonstração) (E11b) |
+| `diario_casa_escola` | `id`, `estudante_id`, `data` date, `autor_tipo` enum(`familia`,`escola`), `autor_id`, `sono` enum(`bem`,`regular`,`mal`), `alimentacao` enum(`bem`,`regular`,`mal`), `dia` enum(`tranquilo`,`agitado`,`dificil`), `texto` (curto) | `fk→estudantes` | à mão · ~6 + runtime (E11b) |
+| `indicadores_inclusao_escola` | `id`, `escola_id`, `estudantes_plano_apoio` int, `por_tipo_apoio` json, `salas_recursos` int, `profissionais_apoio` int, `interpretes_libras` int, `vagas_transporte_adaptado` int, `acessibilidade` json (`rampa`,`banheiro_adaptado`,`piso_tatil`,`sinalizacao` → `tem`/`falta`) | `fk→escolas` | à mão · 8 (Horizonte bate com os dados; E11b) |
+
+Campos novos em tabelas existentes: `comunicados.texto_simples` e `atividades.texto_simples` (E11a); `profissionais.funcao` ganha `professor_aee` e `apoio_escolar`; `salas` ganha `hz-srm` (E11b). Consultas novas sugeridas: `q.rotinaDoDia(estudanteId, data)`, `q.peiDoEstudante(estudanteId)`, `q.apoiosDaTurma(turmaId)` (só para o professor da turma), `q.inclusaoRede()` (agregados).
 
 ## 4. Consultas nomeadas (`js/db/consultas.js`)
 

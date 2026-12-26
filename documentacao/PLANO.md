@@ -237,9 +237,40 @@ O DS §8 e §11.5 pedem que componente novo seja documentado antes do código. E
 | Grade de chamada | `.chamada` | linha por estudante com controle segmentado Presente/Ausente/Justificada (`.seg`), selo de situação, "Marcar todos presentes" |
 | Card de compromisso | `.ag-item` | data/hora em `--mono`, título, `.cti.sm` da família, selo opcional |
 | Certificado modelo | `.cert` | documento com marca BF&CO. Academy, faixa diagonal fixa "MODELO ILUSTRATIVO — SEM VALIDADE" e o mesmo texto no rodapé; área de QR é um quadro tracejado com a legenda "Validação prevista, não disponível" |
+| Ouvir em voz alta | `.ouvir` | botão secundário pequeno com `volume_up` "Ouvir" / `stop_circle` "Parar", `aria-pressed`; some quando o navegador não tem `speechSynthesis` (§1.18) |
+| Quadro de Libras | `.libras-quadro` | quadro navy 16:9 com `sign_language` e legenda "Vídeo em Libras produzido por intérprete — ilustrativo na demonstração" (§1.18) |
+| Rotina visual | `.rotina`, `.rotina-item` | sequência vertical de pictogramas (`.cti` grande + rótulo + horário em `--mono`), item "agora" destacado com texto além de cor (§3.10 E11) |
+| Cartão de comunicação | `.caa`, `.caa-cartao` | grade 2–3 colunas de cartões ≥ 120px com ícone 48px e rótulo; tocado, abre em tela cheia e lê em voz alta (§3.10 E12) |
 | Passo da apresentação | `.ap-passo` | seção de largura total, título Tinos 44–56px, abertura e fechamento em navy |
 
 Tokens novos vão no `:root` de `design-system.css`, num bloco comentado "Tokens do Class": `--demo-bar-h`, `--device-w`, `--device-h`, `--device-r`, `--mobile-nav-h`, `--mobile-top-h`, e os do corpo do aparelho (`--device-aro`, `--device-borda`, `--device-corpo-*`, `--device-*-r`, `--device-chao`, cores `--device-frame`, `--device-frame-hi`, `--device-bezel`, `--device-island`, `--device-cam`, `--device-home`, `--device-shadow` e sombras `--device-sh-*`).
+
+
+### 1.18 Acessibilidade pessoal e inclusão (CTX §22; E11a/E11b)
+
+- **Onde fica a preferência:** tabela `preferencias_acessibilidade` (MD §3.9), uma linha por pessoa (responsável ou estudante); o painel "Acessibilidade" lê e grava nela, então "Reiniciar demonstração" restaura. A preferência de quem está em uso vira atributos no `<html>`: `data-a11y-calmo`, `data-a11y-texto="ampliado"`, `data-a11y-contraste="alto"`, `data-a11y-simples`, `data-a11y-libras`. Profissionais (Secretaria, Gestão, Professor) usam uma linha própria da demonstração.
+- **Painel "Acessibilidade":** botão com ícone `accessibility_new` e `aria-label` no topo de todos os shells (topbar desktop, `.mtop` mobile, cabeçalho da Academy); abre um popover (desktop) ou página cheia com "Voltar" (celular) com chaves: modo calmo, texto ampliado, alto contraste, linguagem simples, Libras, ouvir em voz alta. Cada chave diz o estado em texto.
+- **Tokens:** texto ampliado e alto contraste redefinem só tokens (tamanhos e cores de texto, borda e foco), como o white label. Os literais ficam em `css/acessibilidade.css`, registrado em `ferramentas/conferir.sh` como o terceiro arquivo autorizado (com `design-system.css` e `marca-rede.css`). Alto contraste: todo par texto/fundo ≥ 7:1, medido e registrado no cabeçalho do arquivo. Texto ampliado: ≥ 125% sem estouro em 360px.
+- **Modo calmo:** desliga transições e animações (como `prefers-reduced-motion`), reduz itens secundários no Início do Estudante, suaviza destaques por token e agrupa notificações. Nunca esconde informação obrigatória (selo de demonstração, avisos de simulação).
+- **Ouvir em voz alta:** `window.speechSynthesis`, só vozes com `localService === true` e `lang` começando por `pt` (nada vai para a internet); botão "Ouvir" e "Parar"; sem voz local em português, aviso honesto "Este aparelho não tem voz em português instalada". Componente novo `.ouvir` (§1.17).
+- **Libras:** quadro ilustrativo `.libras-quadro` (navy, ícone `sign_language`, legenda "Vídeo em Libras produzido por intérprete — ilustrativo na demonstração"), mostrado em comunicados e atividades quando a preferência Libras está ligada. Sem VLibras nem vídeo externo (regra de nenhuma dependência externa).
+- **Linguagem simples:** campo `texto_simples` em `comunicados` e `atividades`; com a preferência ligada, a versão simples vem primeiro e "Ver texto completo" mostra a original. Sem texto simples cadastrado, mostra a original sem aviso de erro.
+- **Pictogramas:** ícones do Material Symbols já empacotado, sempre com rótulo em texto embaixo; registrar a lista na tabela de ícones abaixo. Um produto real usaria conjunto de pictogramas validado e licenciado para uso comercial (a validar).
+- **Privacidade (CTX §22.4):** nenhuma tela mostra diagnóstico, CID ou laudo; `apoios_estudante` e `peis` só aparecem para Gestão, Professor da turma (só os estudantes das próprias turmas) e a família do estudante; a Secretaria lê só `indicadores_inclusao_escola`. Diário, chamada, listas de turma e telas projetáveis não marcam quem tem apoio. A versão adaptada de uma atividade só aparece ao estudante dela e à família.
+- **Linguagem nas telas:** "estudante com plano de apoio", "público da educação especial", "AEE (atendimento educacional especializado)", "PEI (Plano Educacional Individualizado)". Nunca "portador", "especial" como rótulo, "problema" ou nome de condição.
+
+| Significado | Ícone | Família |
+|---|---|---|
+| Acessibilidade (painel) | `accessibility_new` | aluno |
+| Inclusão, plano de apoio, PEI | `diversity_3` | aluno |
+| Libras | `sign_language` | com. |
+| Ouvir em voz alta | `volume_up` / parar `stop_circle` | — |
+| Modo calmo | `self_improvement` | — |
+| Rotina visual | `view_timeline` | aluno |
+| Cartões de comunicação | `back_hand` | aluno |
+| Atividade adaptada | `tune` | pedag. |
+| Diário casa–escola | `edit_note` | com. |
+| Acessibilidade física da escola | `accessible` | oper. |
 
 ---
 
@@ -477,6 +508,26 @@ A visão de rede/operação da Academy (CTX §12.4 tela 7) é a S9.
 | Academy | 7 | 7 | 0 | M/D |
 | **Total** | **70** | **43** | **27** | 39 web/desktop · 31 mobile-first com versão web |
 
+
+### 3.10 Inclusão e acessibilidade (CTX §22; E11a/E11b)
+
+O painel "Acessibilidade" (§1.18) não é tela: é popover/página cheia disponível em todos os perfis. As telas novas:
+
+| # | Rota | Tela | Prio. | Etapa | Tabelas | Interações |
+|---|---|---|---|---|---|---|
+| E11 | `#/estudante/rotina` | Minha rotina: o dia em pictogramas a partir da grade da turma, "agora" e "depois", mudanças antecipadas dos próximos dias, "Ouvir" | P1 | E11a | L: `horarios`, `mudancas_rotina`, `preferencias_acessibilidade` | — |
+| E12 | `#/estudante/comunicar` | Cartões de comunicação: grade de cartões grandes; tocar amplia em tela cheia e lê em voz alta; não envia mensagem | P1 | E11a | L: `cartoes_comunicacao` | — |
+| S13 | `#/secretaria/inclusao` | Educação inclusiva na rede: estudantes atendidos pelo AEE por escola e por tipo de apoio, salas de recursos, profissionais de apoio, intérpretes, transporte adaptado, acessibilidade física (tem / falta); só agregados, ordem alfabética | P1 | E11b | L: `indicadores_inclusao_escola` | I3 |
+| G17 | `#/gestao/inclusao` | Inclusão na escola (acesso restrito): estudantes com plano de apoio e situação do PEI, agenda do AEE, profissionais de apoio | P1 | E11b | L: `peis`, `atendimentos_aee`, `profissionais` | I3, I4 |
+| G18 | `#/gestao/inclusao/pei/:id` (J, 880) | PEI: apoios, metas com evolução, adaptações, participação da família, próxima revisão; "Registrar evolução" | P1 | E11b | L/E: `peis`, `pei_metas`, `pei_registros`, `apoios_estudante` | I4 |
+| P9 | `#/professor/apoios` | Apoios da turma: orientações práticas dos estudantes da turma em uso que têm plano de apoio, metas do PEI com "Registrar evolução"; nada de diagnóstico | P1 | E11b | L/E: `apoios_estudante`, `pei_metas`, `pei_registros` | I4 |
+| F15 | `#/familia/plano-de-apoio` | Plano de apoio do estudante selecionado (só se houver PEI): metas em linguagem simples, evolução registrada pela escola, próxima revisão | P1 | E11b | L: `peis`, `pei_metas`, `pei_registros` | — |
+| F16 | `#/familia/diario` | Diário casa–escola: registros dos dois lados (noite, alimentação, como foi o dia) com pictogramas e texto curto; "Novo registro" | P1 | E11b | L/E: `diario_casa_escola` | I4 |
+
+Telas existentes que mudam: P4 (janela de atividade ganha "Versão adaptada": estudante da turma com plano de apoio + adaptações + texto adaptado), P7 (avaliação mostra adaptação indicada para quem tem: tempo extra, ledor, enunciado em áudio, só na janela do professor), E3/F3 (o estudante da versão adaptada e sua família veem a versão adaptada, com "Ouvir"), F4/F5 e comunicados (linguagem simples e quadro de Libras pela preferência), F14 (seção "Acessibilidade" com as mesmas chaves do painel), G1 e G5 (atalho para a inclusão, sem nomes no dashboard), faixa de demonstração (personas Estudante 02 e Responsável 02), apresentação (passo "Inclusão e acessibilidade", total 14 passos).
+
+Contagem depois da E11: 79 telas (71 + 8).
+
 ---
 
 ## 4. Mapa de navegação
@@ -641,6 +692,18 @@ Matrículas seed:
 
 Conteúdo escrito para o demo: as 9 etapas de Princípios de tecnologia (texto curto + uma questão de múltipla escolha em 3 delas) e 4 etapas de Lógica e sequências. Os demais cursos só têm título, resumo, objetivos e módulos.
 
+
+### 5.6 Inclusão (à mão; CTX §22.6; E11a/E11b)
+
+- **Estudante 02** (`est-002`, 5º ano A, E. M. Horizonte): `necessita_apoio: true`; preferências de acessibilidade com modo calmo e rotina visual ligados; PEI vigente do 3º bimestre com 3 metas (comunicação, autonomia na rotina, leitura) e 2–3 registros de evolução cada; apoios práticos ("avisar antes de mudar de atividade", "fone de proteção auditiva disponível", "enunciado curto com pictogramas", "pausa combinada com sinal"); AEE 2 vezes por semana no contraturno com o Professor(a) AEE 01 na sala de recursos multifuncionais; diário casa–escola com ~6 registros da semana anterior.
+- **Responsável 02** (`resp-002`): preferências Libras e linguagem simples ligadas; vira persona da Família na faixa de demonstração.
+- **Outros estudantes com `necessita_apoio`** na Horizonte: aparecem em G17 com PEI "em elaboração" ou "vigente" sem detalhe ("não detalhado na demonstração"); sem apoios nem metas.
+- **Equipe nova da Horizonte:** Professor(a) AEE 01 (`funcao` `professor_aee`) e Profissional de apoio 01 (`funcao` `apoio_escolar`); sala `hz-srm` "Sala de recursos multifuncionais".
+- **Agregados da rede** (`indicadores_inclusao_escola`, uma linha por escola): na Horizonte, estudantes com plano de apoio = contagem de `necessita_apoio` dos dados (`verificar.js` confere); nas demais, números fictícios plausíveis em torno de 4% das matrículas, somando no total da rede; salas de recursos, profissionais de apoio, intérpretes, vagas de transporte adaptado e itens de acessibilidade física (tem / falta), com pelo menos uma escola com falta em cada item para a tela mostrar o que falta.
+- **Cartões de comunicação:** 12 cartões genéricos (quero água, banheiro, preciso de pausa, estou com dor, sim, não, ajuda, terminei, não entendi, quero brincar, estou cansado(a), barulho demais).
+- **Mudanças de rotina:** 3 na semana da demonstração para o 5º A (troca de horário de Educação Física, passeio, professor substituto), com pictograma e texto curto.
+- **Atividade e comunicado:** pelo menos um comunicado da Horizonte e uma atividade publicada do 5º A com `texto_simples` preenchido; nenhuma atividade seed com versão adaptada (o professor cria na demonstração).
+
 ---
 
 ## 6. Etapas de execução
@@ -771,6 +834,23 @@ Checklist DS §11.4 abreviado como **K1–K11** (na ordem do DS): K1 sem literal
 - **Tarefas:** varredura de acessibilidade (contraste medido de todos os pares texto/fundo, foco, teclado, `aria-*`, `prefers-reduced-motion`, zoom 200%); 6 larguras em todas as 70 telas (planilha de conferência no resumo da sessão); consistência de dados entre telas (lista dos números que aparecem em mais de uma tela e onde); textos: nenhum "comprovado", "garantido", "aumenta", "reduz" como fato; Academy sempre "curso livre online"/"formação complementar"; nada de cidade real, brasão, dado pessoal; `conferir.sh` limpo; README com instruções e o roteiro de 10 minutos para a reunião.
 - **Aceite:** cada item do CTX §20 marcado com a evidência (tela e passo); fluxo do CLAUDE.md roda 3 vezes seguidas com reinício entre elas.
 - **Checklist DS:** K1–K11.
+
+
+### E11a — Inclusão: acessibilidade para quem usa (camada 1)
+
+- **Objetivo:** painel "Acessibilidade" em todos os perfis (§1.18), com modo calmo, texto ampliado, alto contraste, linguagem simples, Libras (quadro ilustrativo) e ouvir em voz alta; personas Estudante 02 e Responsável 02 na faixa de demonstração; E11 Minha rotina e E12 Cartões de comunicação; F14 com a seção Acessibilidade; comunicados e atividades com linguagem simples e quadro de Libras.
+- **Dependências:** E10.
+- **Aceite:** cada chave muda a tela na hora e volta ao desligar, sem perder dados nem quebrar layout; alto contraste ≥ 7:1 medido; texto ampliado sem estouro em 360px; "Ouvir" usa só voz local em português e avisa quando não há; Estudante 02 entra com modo calmo e vê a rotina do dia a partir da grade real; mudanças de rotina aparecem antes do dia; cartões ampliam e leem, sem enviar nada; Responsável 02 vê comunicado em linguagem simples e com quadro de Libras; trocar de persona troca as preferências; "Reiniciar demonstração" restaura tudo; nenhuma tela mostra diagnóstico.
+- **Teste:** 1440, 1280, 1024, 430, 390 e 360, cada chave ligada; teclado e leitor de tela nos painéis novos; `prefers-reduced-motion`; `conferir.sh`.
+- **Checklist DS:** K1, K3, K6, K7, K8, K10, K11.
+
+### E11b — Inclusão: a escola organizando o apoio (camada 2) e passo da apresentação
+
+- **Objetivo:** S13, G17, G18, P9, F15, F16; versão adaptada na janela de atividade (P4) e no detalhe do Estudante e da Família (E3/F3); adaptação indicada na avaliação (P7); passo "Inclusão e acessibilidade" na apresentação, depois da Academy (14 passos).
+- **Dependências:** E11a.
+- **Aceite:** o fluxo do CTX §22.7 roda de ponta a ponta; a versão adaptada aparece só para a Estudante 02 e o Responsável 02 (Estudante 01 e a Família do Estudante 01 não veem que existe); evolução registrada no P9 ou G18 aparece em F15; registro do diário em F16 aparece para a escola (G18 ou P9) e vice-versa; S13 só com agregados, em ordem alfabética, sem ranking, com o total da Horizonte batendo com os dados; diário de classe, chamada e listas de turma sem marcação de apoio; o passo novo usa prévias reais e "Ver na demonstração", e o total de passos vem do motor (nada de "de 13" fixo); "Reiniciar demonstração" volta tudo.
+- **Teste:** 1440, 1280, 1024 (Secretaria, Gestão, Professor); 430, 390, 360 e Web (Família, Estudante); troca de persona; apresentação 1→14 por teclado; `conferir.sh`.
+- **Checklist DS:** K1, K3, K4, K5, K6, K7, K10.
 
 ---
 
@@ -984,6 +1064,41 @@ Aceite: cada item do contexto §20 marcado com a evidência (tela e passo); o fl
 Ao terminar: resumo com a planilha de conferência (tela × largura), pendências e o checklist K1–K11; commit pequeno e descritivo na branch staging e push para origin/staging.
 ```
 
+
+### Prompt E11a
+
+```text
+Você vai executar a etapa E11a (Inclusão: acessibilidade para quem usa) do protótipo BF&CO. Class. Faça só esta etapa.
+
+Leia antes, na íntegra: CLAUDE.md; documentacao/BFCO_CLASS_CONTEXT.md §18 e §22 (inteira); documentacao/PLANO.md (§1.17, §1.18, §3.10, §5.6, §6 E11a); documentacao/modelo-de-dados.md §3.9; documentacao/DESIGN_SYSTEM_BFCO.md §10.7 e §11.4.
+
+Implemente o painel "Acessibilidade" em todos os perfis (modo calmo, texto ampliado, alto contraste, linguagem simples, Libras como quadro ilustrativo, ouvir em voz alta), as personas Estudante 02 e Responsável 02 na faixa de demonstração, E11 Minha rotina, E12 Cartões de comunicação, a seção Acessibilidade em F14 e a linguagem simples e o quadro de Libras em comunicados e atividades. Crie as tabelas preferencias_acessibilidade, mudancas_rotina e cartoes_comunicacao e o campo texto_simples, num seed novo carregado por último (não desloque a sequência do gerador).
+
+Regras: nenhuma tela com diagnóstico, CID ou laudo; nada marca o estudante diante da turma; literais de cor só em css/acessibilidade.css (registre em conferir.sh); alto contraste ≥ 7:1 medido e registrado; "Ouvir" com speechSynthesis só de vozes locais em português, com aviso honesto se não houver; nenhum vídeo, VLibras ou recurso externo; pictogramas do Material Symbols com rótulo em texto.
+
+Não altere Secretaria, Gestão nem a apresentação nesta etapa (o passo novo e as telas da escola são da E11b).
+
+Teste (PLANO §6 E11a): 1440, 1280, 1024, 430, 390 e 360 com cada chave ligada; teclado e leitor de tela nos painéis novos; prefers-reduced-motion; troca de persona; Reiniciar; ferramentas/conferir.sh. Se não tiver navegador automatizado, liste o roteiro para o dono.
+
+Ao terminar: resumo, pendências, checklist K1, K3, K6, K7, K8, K10, K11; commit pequeno e descritivo na branch staging e push para origin/staging.
+```
+
+### Prompt E11b
+
+```text
+Você vai executar a etapa E11b (Inclusão: a escola organizando o apoio, e o passo da apresentação) do protótipo BF&CO. Class. Faça só esta etapa.
+
+Leia antes, na íntegra: CLAUDE.md; documentacao/BFCO_CLASS_CONTEXT.md §16 e §22 (inteira); documentacao/PLANO.md (§1.18, §3.10, §5.6, §6 E11b); documentacao/modelo-de-dados.md §3.9; documentacao/DESIGN_SYSTEM_BFCO.md §10.3 e §11.4.
+
+Implemente S13, G17, G18, P9, F15 e F16; a versão adaptada na janela de atividade do Professor (P4) e no detalhe da atividade do Estudante e da Família (E3/F3); a adaptação indicada na avaliação (P7); e o passo "Inclusão e acessibilidade" na apresentação, logo depois da Academy (a apresentação passa a ter 14 passos). Crie as tabelas apoios_estudante, peis, pei_metas, pei_registros, atendimentos_aee, adaptacoes, diario_casa_escola e indicadores_inclusao_escola, com os dados da PLANO §5.6.
+
+Regras: sem diagnóstico, CID ou laudo; apoios e PEI só para Gestão, Professor da turma e a família do estudante; Secretaria só com agregados, escolas em ordem alfabética, sem ranking; diário de classe, chamada e listas de turma sem marcação de apoio; a versão adaptada só para o estudante dela e a família; textos com "estudante com plano de apoio", "AEE", "PEI", nunca "portador" ou "especial" como rótulo; ações confirmam "na demonstração". O total de passos vem do motor da apresentação: troque os "de 13" fixos (faixa-demo.js) pelo total real.
+
+Teste (PLANO §6 E11b): o fluxo do CTX §22.7 de ponta a ponta; 1440, 1280 e 1024 (Secretaria, Gestão, Professor); 430, 390, 360 e Web (Família, Estudante); troca de persona; apresentação 1→14 só com teclado; Reiniciar; ferramentas/conferir.sh. Se não tiver navegador automatizado, liste o roteiro para o dono.
+
+Ao terminar: resumo, pendências, checklist K1, K3, K4, K5, K6, K7, K10; commit pequeno e descritivo na branch staging e push para origin/staging.
+```
+
 ---
 
 ## 8. Riscos e perguntas em aberto
@@ -1006,6 +1121,10 @@ Respostas de 19/12/2026. As linhas "em aberto" mantêm a suposição até a resp
 | P10 | Tema do white label | **Decidido: aprovado** | `#0B6E63` / `#08564D` / sidebar `#0C2B33`; E8 ainda mede o contraste de cada par |
 | P11 | Data da demonstração | **Decidido: data letiva** | Segunda-feira 14/09/2026, 3º bimestre (§1.16). Janeiro descartado por ser férias escolares |
 | P12 | Mensagens do Estudante | **Decidido: só direto aos professores** | O estudante escreve apenas aos professores das próprias disciplinas; conversa institucional, com registro, que a coordenação pode acompanhar e o responsável pode consultar, para respeitar a regra 6 do CLAUDE.md (nada de conversa irrestrita adulto–menor) |
+| P14 | Camada de inclusão e acessibilidade (CTX §22) | **Decidido em 26/12/2026: as duas camadas** | E11a (acessibilidade para quem usa) e E11b (a escola organizando o apoio) |
+| P15 | Inclusão na apresentação | **Decidido: passo próprio** | Passo "Inclusão e acessibilidade" depois da Academy; a apresentação passa a 14 passos |
+| P16 | Personas de inclusão | **Decidido: sim** | Estudante 02 (5º A, autista na narrativa, sem diagnóstico na tela) e Responsável 02 (surdo, Libras e linguagem simples) (§5.6) |
+| P17 | Ouvir em voz alta | **Decidido: voz do próprio navegador** | `speechSynthesis` só com vozes locais em português; a voz varia por aparelho e a tela avisa quando não há (§1.18) |
 | P13 | Fluxo de git | **Decidido: direto em `staging`** | Cada etapa faz commit em `staging` e `git push origin staging` |
 
 ### 8.2 Riscos

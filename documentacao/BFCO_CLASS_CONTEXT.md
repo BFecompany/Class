@@ -500,11 +500,11 @@ Abaixo, a prioridade P0 corresponde ao que precisa estar bem navegável na prime
 
 | Perfil | Navegação P0 | Navegação P1 / detalhes |
 |---|---|---|
-| Secretaria | Visão geral, escolas, indicadores | Matrículas, equipe, planos de ação, serviços, relatórios, Academy |
-| Gestão escolar | Início, alunos, turmas, pedagógico, agenda, comunicação, merenda | Equipe, documentos, transporte, manutenção, biblioteca, configurações |
-| Professor | Início, minhas turmas, diário, atividades, agenda e mensagens | Avaliações, materiais, projetos, reuniões |
-| Família | Início, agenda, mensagens, boletim/frequência, merenda | Galeria, documentos, autorizações, transporte, Academy |
-| Estudante | Minha jornada, atividades, agenda, Academy | Materiais, biblioteca, avaliações e portfólio |
+| Secretaria | Visão geral, escolas, indicadores | Matrículas, equipe, planos de ação, serviços, relatórios, Academy, educação inclusiva (§22) |
+| Gestão escolar | Início, alunos, turmas, pedagógico, agenda, comunicação, merenda | Equipe, documentos, transporte, manutenção, biblioteca, configurações, inclusão e PEI (§22) |
+| Professor | Início, minhas turmas, diário, atividades, agenda e mensagens | Avaliações, materiais, projetos, reuniões, apoios da turma e atividade adaptada (§22) |
+| Família | Início, agenda, mensagens, boletim/frequência, merenda | Galeria, documentos, autorizações, transporte, Academy, plano de apoio e diário casa–escola (§22) |
+| Estudante | Minha jornada, atividades, agenda, Academy | Materiais, biblioteca, avaliações e portfólio, minha rotina e cartões de comunicação (§22) |
 | Academy | Catálogo, detalhe, aula, progresso, certificado de exemplo | Projetos, trilhas e visão agregada da rede |
 
 As funcionalidades planejadas descritas neste documento devem aparecer de forma organizada, mesmo quando representadas em telas-resumo. Priorizar qualidade visual e fluidez dos fluxos principais, sem criar dezenas de links inertes.
@@ -522,12 +522,13 @@ Esta é uma sequência recomendada; o apresentador deve conseguir navegar livrem
 7. **Família:** alternar para o celular, mostrar a mesma atividade, agenda, merenda, boletim e contato direto institucional.
 8. **Estudante:** consultar conteúdo escolar e transitar para o ambiente separado da Academy.
 9. **Academy:** apresentar as linhas Kids, Junior e Future, abrir um curso online, mostrar a jornada e o certificado meramente ilustrativo.
-10. **Indicadores e impacto:** big numbers e painel demonstrativo; benefícios que podem ser medidos depois de eventual piloto.
-11. **White label:** a plataforma se adapta à identidade de cada rede sem reconstruir todo o sistema.
-12. **Governança e implantação:** acesso por perfil, proteção de dados, validação de processos e roadmap.
-13. **Encerramento:** mostrar uma proposta de validação e próximo passo, não uma oferta contratual fechada. “Educação conectada. Oportunidades ampliadas.”
+10. **Inclusão e acessibilidade (§22):** a mesma plataforma para todos — rotina visual e atividade adaptada da Estudante 02, comunicado com Libras e linguagem simples para o Responsável 02, PEI acompanhado por escola e família, visão agregada na Secretaria. Sem diagnóstico na tela.
+11. **Indicadores e impacto:** big numbers e painel demonstrativo; benefícios que podem ser medidos depois de eventual piloto.
+12. **White label:** a plataforma se adapta à identidade de cada rede sem reconstruir todo o sistema.
+13. **Governança e implantação:** acesso por perfil, proteção de dados, validação de processos e roadmap.
+14. **Encerramento:** mostrar uma proposta de validação e próximo passo, não uma oferta contratual fechada. “Educação conectada. Oportunidades ampliadas.”
 
-O roteiro deve destacar a Academy como diferencial e a conexão entre gestão, professores e famílias como problema cotidiano que a Class pretende resolver. Evitar que a Academy pareça uma disciplina adicional ou serviço já em operação.
+O roteiro passou de 13 para 14 passos em 26/12/2026, com a inclusão (§22). O roteiro deve destacar a Academy e a inclusão como diferenciais e a conexão entre gestão, professores e famílias como problema cotidiano que a Class pretende resolver. Evitar que a Academy pareça uma disciplina adicional ou serviço já em operação.
 
 ## 17. Matriz das interações que devem funcionar no HTML
 
@@ -545,6 +546,10 @@ O roteiro deve destacar a Academy como diferencial e a conexão entre gestão, p
 | Acessar curso | Filtrar linha, abrir módulos/aula e atualizar progresso ao concluir uma etapa. |
 | Ver certificado | Exibir modelo claramente marcado como ilustrativo, sem gerar credencial. |
 | Ativar white label | Atualizar marca e tema de apresentação sem alterar dados. |
+| Ajustar acessibilidade | Ligar modo calmo, texto ampliado, alto contraste, linguagem simples ou Libras e ver a tela mudar na hora, sem perder dados (§22.2). |
+| Ouvir em voz alta | Ler o conteúdo com a voz local do aparelho; parar a qualquer momento; avisar se não houver voz em português. |
+| Publicar atividade adaptada | Criar a versão adaptada para um estudante; só ele e sua família a veem (§22.7). |
+| Registrar no PEI e no diário casa–escola | Gravar evolução de meta e registro do dia no estado local; refletir na família ou na escola. |
 | Reiniciar demo | Restaurar dataset e estado inicial. |
 
 Sugestões opcionais: modo fullscreen, atalho para voltar à narrativa, transições discretas com respeito a `prefers-reduced-motion` e cabeçalho que indique claramente apresentação x demonstração.
@@ -560,6 +565,7 @@ Os itens abaixo são requisitos de projeto para eventual produto real, não recu
 - Comunicação supervisionável por instituição, sem contatos privados irrestritos e sem exposição pública de dados escolares.
 - Requisitos aplicáveis de privacidade, proteção de dados, acessibilidade, segurança e integração a validar com a rede e profissionais responsáveis antes de piloto. Não alegar conformidade certificada, integração com Educacenso ou aprovação governamental.
 - Acessibilidade visual e de interação: contraste suficiente (mínimo 4,5:1 para textos normais como meta), foco visível, navegação por teclado, labels de campos, `aria-label` em botões apenas com ícone, texto junto a cores e estados, compatibilidade com zoom e leitores de tela.
+- Inclusão (§22.4): sem diagnóstico, CID ou laudo nas telas; apoios e PEI com acesso restrito; nenhum estudante identificado como público da educação especial diante da turma; Secretaria só com agregados.
 - Responsividade e baixo consumo de dados; nenhuma funcionalidade essencial deve depender de animações ou hover. Considerar, no produto futuro, formas alternativas de atendimento às famílias.
 - Não usar `innerHTML` com conteúdo digitado sem sanitização/escape. Preferir DOM seguro e `textContent` para entradas. Mesmo o demo deve evitar carregar informações externas ou transmitir dados.
 
@@ -590,6 +596,7 @@ A tecnologia não precisa nascer completa em produção para ser apresentada. A 
 - [ ] Não há dado pessoal real, backend, cadastro/login real, envio externo de mensagens, cobrança ou certificado emitido.
 - [ ] Layout testado em desktop (ex.: 1440px, 1280px) e mobile (ex.: 390px), sem sobreposição ou conteúdo cortado.
 - [ ] Legibilidade de títulos, gráficos, tabelas e estados, contraste e navegação via teclado revisados.
+- [ ] A camada de inclusão (§22) é demonstrável nos cinco perfis, sem diagnóstico na tela, sem expor estudantes e com o fluxo da §22.7 funcionando.
 - [ ] O HTML abre localmente de forma confiável e o projeto possui instruções simples de execução, quando necessárias.
 
 ## 21. Direção final para o Claude Code
@@ -603,3 +610,62 @@ Entregar o HTML/protótipo navegável e revisado. As decisões não fechadas (ca
 **Mensagem de encerramento da apresentação:**  
 BF&CO. Class — Educação conectada. Oportunidades ampliadas.  
 BF&CO. — Estrutura para evoluir.
+
+## 22. Inclusão e acessibilidade
+
+Acrescentada em 26/12/2026, depois da primeira versão do protótipo, por decisão dos sócios. A Class precisa atingir positivamente também os estudantes que mais dependem de uma escola organizada: estudantes com deficiência, autistas, com altas habilidades e com transtornos de aprendizagem, e as famílias que também têm deficiência. A inclusão é uma camada do produto, não um módulo isolado: aparece em cada perfil, no que faz sentido para ele.
+
+### 22.1. Para quem
+
+- **Público da educação especial:** estudantes com deficiência (visual, auditiva, física, intelectual, surdocegueira), estudantes autistas e estudantes com altas habilidades ou superdotação.
+- **Transtornos de aprendizagem:** dislexia, TDAH e outros, com acompanhamento na escola.
+- **Famílias:** responsáveis surdos, cegos, com baixa visão ou com pouca familiaridade com leitura também usam o aplicativo.
+
+### 22.2. Camada 1 — o aplicativo acessível para quem usa
+
+Preferências pessoais, ligadas pelo próprio estudante ou responsável em um painel "Acessibilidade", disponível em todos os perfis:
+
+| Recurso | Para quem | Comportamento no protótipo |
+|---|---|---|
+| Modo calmo | Autismo, TDAH | Sem animações nem transições, menos itens por tela, destaques suavizados, uma ação principal por vez |
+| Rotina visual | Autismo, deficiência intelectual | O dia do estudante em sequência de pictogramas (chegada, aulas, lanche, recreio, saída), montada da grade real da turma |
+| Aviso antecipado de mudança | Autismo | Mudanças de rotina (troca de horário, passeio, professor substituto) aparecem com dias de antecedência, com pictograma e texto curto |
+| Cartões de comunicação (CAA) | Estudantes que não falam ou falam pouco | Cartões grandes ("quero água", "preciso de pausa", "estou com dor", "banheiro") para mostrar ao adulto, com leitura em voz alta; não enviam mensagem |
+| Ouvir em voz alta | Baixa visão, dislexia, quem ainda não lê | Leitura do conteúdo com a voz instalada no próprio computador ou celular, sem internet; se não houver voz em português, a tela diz isso |
+| Libras | Estudantes e famílias surdos | Comunicados e atividades com espaço para vídeo em Libras; no protótipo, quadro ilustrativo "Vídeo em Libras produzido por intérprete — ilustrativo" |
+| Linguagem simples | Deficiência intelectual, famílias com pouca leitura, surdos (português como segunda língua) | Versão curta e direta de comunicados e atividades, com "Ver texto completo" |
+| Texto ampliado e alto contraste | Baixa visão | Texto maior e cores mais fortes, sem cortar nem estourar a tela |
+| Leitor de tela | Cegos | Já é requisito (§18); reforçado com rótulos, ordem de leitura e títulos em toda tela |
+
+### 22.3. Camada 2 — a escola organizando a inclusão
+
+| Perfil | O que ganha |
+|---|---|
+| Secretaria | Visão **agregada** da educação inclusiva na rede: estudantes atendidos pelo AEE (atendimento educacional especializado) por escola e por tipo de apoio, salas de recursos, profissionais de apoio, intérpretes de Libras, transporte adaptado, acessibilidade física de cada escola (rampa, banheiro adaptado, piso tátil, sinalização) e o que falta. Nunca nomes. Escolas em ordem alfabética, sem ranking de inclusão. |
+| Gestão escolar | Estudantes com plano de apoio (acesso restrito), **PEI** (Plano Educacional Individualizado) com metas, apoios, adaptações e revisão por bimestre; agenda do AEE no contraturno; profissionais de apoio alocados; participação da família no plano. |
+| Professor | **Apoios da turma**: orientações práticas por estudante ("sentar perto da lousa", "avisar antes de mudar de atividade", "enunciado em áudio"), nunca diagnóstico. **Atividade adaptada**: a mesma atividade com uma versão adaptada para um estudante. Avaliação com adaptação indicada (tempo extra, ledor, enunciado em áudio). Registro de evolução nas metas do PEI. |
+| Família | Acompanhar o PEI do filho em linguagem simples; **diário casa–escola** nos dois sentidos (como foi a noite, alimentação, como foi o dia na escola); preferências de acessibilidade e de comunicação (Libras, linguagem simples, ouvir). |
+| Estudante | Minha rotina (visual), avisos antecipados, cartões de comunicação e a versão adaptada das atividades, com "Ouvir". |
+
+### 22.4. Cuidados inegociáveis
+
+1. **Sem diagnóstico.** O sistema registra **necessidades de apoio e adaptações**, não doenças: nada de CID, laudo ou nome de condição nas telas do produto. Dado de saúde é dado pessoal sensível e dado de criança tem proteção reforçada (LGPD, arts. 11 e 14). A exigência de laudo para o AEE deve ser verificada com a rede.
+2. **Acesso restrito.** Orientações e PEI ficam com a equipe autorizada (AEE, coordenação, direção e professores da turma) e com a família do estudante. A Secretaria vê só números agregados.
+3. **Nunca expor o estudante.** Nenhuma marcação de "apoio" na chamada, em listas projetáveis da turma, para colegas ou para outras famílias. A versão adaptada de uma atividade só aparece para o próprio estudante e sua família.
+4. **Sem promessa clínica.** A Class organiza o apoio pedagógico; não diagnostica, não faz triagem, não usa IA para "detectar" condições e não substitui profissionais de saúde ou terapeutas.
+5. **Linguagem respeitosa:** "estudante com deficiência", "estudante autista", "público da educação especial". Nunca "portador", "especial" como rótulo ou "problema".
+6. **Honestidade da demonstração.** Vídeos em Libras, pictogramas e vozes são ilustrativos. Pictogramas do protótipo usam o conjunto de ícones já empacotado; um produto real usaria um conjunto validado, com licença compatível com uso comercial (a validar).
+7. **Construção conjunta.** Tudo nesta seção fica "a validar" com professores do AEE, famílias, estudantes e a rede antes de qualquer piloto.
+
+### 22.5. Referências a verificar com a rede (não alegar conformidade)
+
+Lei Brasileira de Inclusão (Lei 13.146/2015); Lei 12.764/2012 (pessoa com transtorno do espectro autista); Lei 10.436/2002 e Decreto 5.626/2005 (Libras); Decreto 7.611/2011 (educação especial e AEE); Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva (2008); Lei 14.254/2021 (dislexia, TDAH e outros transtornos de aprendizagem); LGPD (Lei 13.709/2018). O protótipo não alega atender a nenhuma delas; elas orientam a conversa de descoberta.
+
+### 22.6. Personas fictícias da demonstração
+
+- **Estudante 02** (5º ano A, E. M. Horizonte): estudante autista na narrativa da apresentação. No produto aparecem só os apoios: rotina visual, avisos antecipados, modo calmo, cartões de comunicação e atividades adaptadas. Tem PEI vigente com metas de comunicação, autonomia e leitura.
+- **Responsável 02**: responsável pela Estudante 02, surdo, prefere Libras e linguagem simples. Mostra comunicados com quadro de Libras e versão simples, e o diário casa–escola.
+
+### 22.7. Fluxo de inclusão que precisa funcionar
+
+Professor publica uma atividade com versão adaptada para a Estudante 02 → a Estudante 02 vê a versão adaptada, com pictogramas e "Ouvir", e os colegas não veem que ela existe → o Responsável 02 vê a atividade em linguagem simples e o comunicado com quadro de Libras → o professor registra evolução em uma meta do PEI → a família vê a evolução → a família envia um registro no diário casa–escola e a escola vê → a Secretaria vê os números agregados mudarem só onde fazem sentido, sem nomes. "Reiniciar demonstração" volta tudo.

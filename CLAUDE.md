@@ -26,6 +26,7 @@ Leia `documentacao/BFCO_CLASS_CONTEXT.md` integralmente antes de qualquer tarefa
 6. Sem chat privado irrestrito adulto–menor, sem ranking de alunos, sem localização individual de transporte.
 7. Segurança: nunca `innerHTML` com texto digitado; usar `textContent`/criação de nós.
 8. Acessibilidade: contraste ≥ 4,5:1, foco visível, teclado, `aria-label` em botões só com ícone, estados com texto além de cor, `prefers-reduced-motion`.
+9. Inclusão (CTX §22): nenhuma tela com diagnóstico, CID ou laudo; apoios e PEI só para a equipe autorizada e a família do estudante; nenhum estudante marcado como público da educação especial diante da turma (chamada, listas, telas projetáveis); Secretaria só com agregados; nada de "portador" ou "especial" como rótulo.
 
 ## Design System (resumo — o DS v2.1 completo em `documentacao/DESIGN_SYSTEM_BFCO.md` prevalece; dentro dele, §10 e §11 vencem as seções 1–9)
 - Marca: quadrado sólido `#0A43D6` sem raio + wordmark Tinos "**BF&CO.** Class".
@@ -38,6 +39,8 @@ Leia `documentacao/BFCO_CLASS_CONTEXT.md` integralmente antes de qualquer tarefa
 
 ## Fluxo de demonstração que sempre precisa funcionar
 Professor seleciona turma → diário → marca presença → salva. Publica atividade de disciplina existente → aparece na agenda da Família → aparece no portal do Estudante. Estudante entra na Academy → conclui etapa → progresso atualiza → vê certificado ilustrativo. "Reiniciar demonstração" volta tudo.
+
+Inclusão (a partir da E11b, CTX §22.7): Professor publica atividade com versão adaptada para a Estudante 02 → só ela e o Responsável 02 veem a versão adaptada (com pictogramas, "Ouvir", linguagem simples e quadro de Libras) → professor registra evolução no PEI → família vê → diário casa–escola nos dois sentidos → Secretaria só com agregados.
 
 ## Como trabalhar
 - Uma etapa por vez, commits pequenos e descritivos.
