@@ -90,7 +90,12 @@
     /* 3.8 Configuração da demonstração */
     marcas:             { prefixo: 'marca', fks: {} },
     parametros_rede:    { prefixo: 'par', fks: {} },
-    perfis_acesso:      { prefixo: 'pa', fks: {} }
+    perfis_acesso:      { prefixo: 'pa', fks: {} },
+
+    /* 3.9 Inclusão e acessibilidade (E11a; CTX §22). Nenhuma tabela guarda diagnóstico, CID, laudo ou nome de condição */
+    preferencias_acessibilidade: { prefixo: 'pac', fks: {}, ref: { tabela: 'pessoa_tipo', id: 'pessoa_id', mapa: { responsavel: 'responsaveis', estudante: 'estudantes', profissional: 'profissionais' } } },
+    mudancas_rotina:    { prefixo: 'mud', fks: { turma_id: 'turmas' } },
+    cartoes_comunicacao: { prefixo: 'caa', fks: {} }
   };
 
   Object.keys(T).forEach(function (nome) { T[nome].nome = nome; T[nome].pk = T[nome].pk || 'id'; });

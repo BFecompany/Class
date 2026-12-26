@@ -80,7 +80,7 @@
 
   function abrir(btn) {
     var painel = h('div', { class: 'np-pop', role: 'dialog', 'aria-label': 'Notificações' });
-    var registro = null;
+    var registro = null, abertosCalmo = {};
     function marcar(n) { if (!n.lida) { BFCO.db.update('notificacoes', n.id, { lida: true }); } }
     function marcarTodas() {
       var d = dados(), qtd = 0;
@@ -107,6 +107,17 @@
         h('h2', { class: 'np-title' }, 'Notificações'),
         d.naoLidas ? ui.pill(d.naoLidas + (d.naoLidas === 1 ? ' nova' : ' novas'), { tom: 'info', icone: 'notifications', sm: true }) : null,
         h('button', { type: 'button', class: 'btn-icon', 'aria-label': 'Fechar notificações', onclick: function () { if (registro) { registro.fechar('fechar'); } } }, ui.icone('close'))));
+      // Modo calmo (E11a): avisos agrupados por tipo, fechados; nada some, cada grupo abre com um toque
+      if (BFCO.a11y && BFCO.a11y.pref('modo_calmo') && itens.length) {
+        var grupos = [], porTipo = {};
+        d.lista.forEach(function (n, i) { if (!porTipo[n.tipo]) { porTipo[n.tipo] = { tipo: n.tipo, nos: [], novas: 0 }; grupos.push(porTipo[n.tipo]); } porTipo[n.tipo].nos.push(itens[i]); if (!n.lida) { porTipo[n.tipo].novas++; } });
+        itens = grupos.map(function (g) {
+          var pg = ui.porTipo(g.tipo);
+          return h('details', { class: 'np-grupo', open: abertosCalmo[g.tipo] ? '' : null, ontoggle: function (ev) { abertosCalmo[g.tipo] = ev.currentTarget.open; } },
+            h('summary', { class: 'np-grupo-hd' }, ui.cti(pg.icone, pg.familia, { tam: 'sm' }), h('span', { class: 'np-txt' }, T.rotulo('tipoNotificacao', g.tipo)),
+              h('span', { class: 'np-meta' }, g.nos.length + (g.nos.length === 1 ? ' aviso' : ' avisos') + (g.novas ? ' · ' + g.novas + (g.novas === 1 ? ' novo' : ' novos') : '')), ui.icone('expand_more', { classe: 'np-grupo-seta' })), g.nos);
+        });
+      }
       painel.appendChild(itens.length ? h('div', { class: 'np-list' }, itens) : h('div', { class: 'np-vazio' }, 'Nenhuma notificação nesta demonstração.'));
       painel.appendChild(h('div', { class: 'np-ft' }, d.naoLidas
         ? h('button', { type: 'button', class: 'lnk', onclick: marcarTodas }, 'Marcar todas como lidas')

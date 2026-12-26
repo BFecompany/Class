@@ -60,7 +60,7 @@
     conferir('Responsável 01 tem 2 vínculos autorizados em escolas diferentes', vinc01.length === 2 && vinc01[0].escola && vinc01[1].escola && vinc01[0].escola.id !== vinc01[1].escola.id, vinc01.map(function (v) { return v.nome + ' (' + (v.escola ? v.escola.nome_curto : '?') + ')'; }).join(' · '));
     igual('Responsáveis: 458 (428 da Horizonte + 30 da amostra da Mirante)', db.count('responsaveis'), 458);
     igual('Vínculos: 459', db.count('vinculos'), 459);
-    igual('Personas da demonstração: 6', db.count('usuarios_demo'), 6);
+    igual('Personas da demonstração: 8 (com Estudante 02 e Responsável 02)', db.count('usuarios_demo'), 8);
 
     /* ---- 3b. Amostra nominal da Mirante (E10) ---- */
     var mr = q.indicadoresEscola('mr'), amostra = q.amostraNominal('mr');
@@ -183,6 +183,30 @@
     conferir('Nenhuma URL externa no dataset', !/https?:\/\//i.test(texto));
     conferir('Nenhuma cidade real do contexto no dataset', !/Porangaba|Cesário Lange|Cesario Lange|(município|cidade|prefeitura) de Quadra/i.test(texto));
     conferir('Rotas de transporte só com pontos de referência em texto', db.select('rotas').every(function (r) { return Array.isArray(r.pontos_referencia) && r.pontos_referencia.every(function (p) { return typeof p === 'string'; }); }));
+
+    /* ---- 8b. Inclusão, camada 1 (E11a; CTX §22) ---- */
+    var pacs = db.select('preferencias_acessibilidade'), CH = ['modo_calmo', 'texto_ampliado', 'alto_contraste', 'linguagem_simples', 'libras', 'ouvir'];
+    conferir('Acessibilidade: uma linha de preferências por persona da demonstração', db.select('usuarios_demo').every(function (ud) { return pacs.filter(function (p) { return p.pessoa_id === ud.ref_id; }).length === 1; }) && pacs.length === db.count('usuarios_demo'), pacs.length);
+    conferir('Acessibilidade: as seis chaves são booleanas em toda linha', pacs.every(function (p) { return CH.every(function (c) { return typeof p[c] === 'boolean'; }); }));
+    var pE2 = db.um('preferencias_acessibilidade', { pessoa_id: 'est-002' }), pR2 = db.um('preferencias_acessibilidade', { pessoa_id: 'resp-002' });
+    conferir('Estudante 02 começa com modo calmo; Responsável 02 com Libras e linguagem simples', !!pE2 && pE2.modo_calmo && !!pR2 && pR2.libras && pR2.linguagem_simples);
+    conferir('Demais personas começam com tudo desligado', pacs.filter(function (p) { return p.pessoa_id !== 'est-002' && p.pessoa_id !== 'resp-002'; }).every(function (p) { return CH.every(function (c) { return p[c] === false; }); }));
+    conferir('Responsável 02 tem vínculo autorizado com a Estudante 02, do 5º A', q.vinculoAutorizado('resp-002', 'est-002') && (q.turmaDoEstudante('est-002') || {}).id === 'hz-5a');
+    var muds = db.select('mudancas_rotina'), semanaDemo = D.diasDaSemana(D.HOJE);
+    conferir('Rotina: 3 mudanças do 5º A, na semana da demonstração, em dias diferentes e com ícone e texto', muds.length === 3 && muds.every(function (m) { return m.turma_id === 'hz-5a' && semanaDemo.indexOf(m.data) > 0 && m.icone && m.texto; }) && muds.map(function (m) { return m.data; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).length === 3, muds.map(function (m) { return m.tipo + ' ' + m.data; }).join(' · '));
+    var mudH = db.um('mudancas_rotina', { tipo: 'horario' }), rotH = mudH ? q.rotinaDoDia('est-002', mudH.data) : null;
+    conferir('Rotina: a troca de horário avisada bate com a grade real (Educação Física muda de posição)', !!rotH && rotH.itens.filter(function (i) { return i.mudou; }).length === 2 && rotH.itens.some(function (i) { return i.mudou && i.rotulo === 'Educação Física'; }));
+    var rotHoje = q.rotinaDoDia('est-002', D.HOJE);
+    conferir('Rotina de hoje: 5 aulas da grade do 5º A, com recreio, e nenhuma mudança', !!rotHoje && rotHoje.itens.filter(function (i) { return i.tipo === 'aula'; }).length === 5 && rotHoje.itens.some(function (i) { return i.tipo === 'recreio'; }) && rotHoje.mudancas.length === 0);
+    igual('Cartões de comunicação: 12', db.count('cartoes_comunicacao'), 12);
+    conferir('Cartões de comunicação: todos com rótulo em texto e pictograma', db.select('cartoes_comunicacao').every(function (c) { return c.rotulo && c.icone; }));
+    conferir('Linguagem simples: 6 comunicados e 6 atividades com versão em linguagem simples, em frases curtas',
+      db.select('comunicados', function (c) { return !!c.texto_simples; }).length === 6 && db.select('atividades', function (a) { return !!a.texto_simples; }).length === 6 &&
+      db.select('comunicados').concat(db.select('atividades')).every(function (l) { return !l.texto_simples || l.texto_simples.split(/[.!?]\s+/).every(function (f) { return f.split(/\s+/).length <= 16; }); }));
+    var camposSaude = [];
+    esquema.nomes.forEach(function (n) { var l0 = db.select(n)[0]; if (l0) { Object.keys(l0).forEach(function (k) { if (/diagn|^cid$|cid_|laudo|defici|transtorno|condicao|sindrome/i.test(k)) { camposSaude.push(n + '.' + k); } }); } });
+    conferir('Nenhum campo de diagnóstico, CID, laudo ou condição em tabela alguma', camposSaude.length === 0, camposSaude.join(' · '));
+    conferir('Nenhum texto do dataset cita diagnóstico, CID, laudo, portador ou nome de condição', !/diagn[oó]stic|\bCID\b|\blaudo|portador|autis|\bTEA\b|\bTDAH\b|s[ií]ndrome|defici[eê]n|transtorno/i.test(db.serializar(db.snapshot())));
 
     /* ---- 9. Determinismo ---- */
     var soma1 = db.somaVerificacao();

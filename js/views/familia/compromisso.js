@@ -53,7 +53,7 @@
             ['Publicada em', a.publicada_em ? D.fmtDataHora(a.publicada_em) : ''],
             ['Anexo', a.anexo_ficticio ? P.anexo(a.anexo_ficticio) : null]
           ]),
-          h('div', null, h('span', { class: 'legenda' }, 'Instruções'), h('p', { class: 'det-texto' }, a.descricao || 'Sem instruções registradas.')),
+          h('div', { class: 'det-leitura' }, h('span', { class: 'legenda' }, 'Instruções'), BFCO.a11y.leitura({ titulo: a.titulo, completo: a.descricao || 'Sem instruções registradas.', simples: a.texto_simples, chave: 'atv-' + a.id, classe: 'det-texto' })),
           h('div', { class: 'det-entrega' },
             h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'legenda' }, 'Entrega de ' + est.nome), ui.selo('entrega', sit)),
             ent && ent.atualizada_em ? h('p', { class: 'small txt-3' }, 'Atualizada em ' + D.fmtDataHora(ent.atualizada_em)) : null,

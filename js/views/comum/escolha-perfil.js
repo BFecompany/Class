@@ -15,7 +15,7 @@
         extra = (turma ? turma.nome : '') + (linha ? ' · ' + linha.nome : '');
       } else if (escola) { extra = escola.nome_curto; }
       else { var rede = BFCO.db.select('rede')[0]; extra = rede ? rede.nome : ''; }
-      var href = nav.rotaInicial(perfil) + (perfil === 'estudante' ? '?estudante=' + ud.ref_id : '');
+      var href = nav.rotaInicial(perfil) + (perfil === 'estudante' ? '?estudante=' + ud.ref_id : (perfil === 'familia' ? '?responsavel=' + ud.ref_id : ''));
       return h('a', { class: 'btn-secondary', href: href }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'login'), 'Entrar como ' + ud.rotulo, extra ? h('span', { class: 'perfil-card-extra' }, ' · ' + extra) : null);
     });
     return h('article', { class: 'card perfil-card', 'aria-labelledby': 'perfil-' + perfil },

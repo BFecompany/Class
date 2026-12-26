@@ -58,7 +58,8 @@
       { chave: 'galeria', rotulo: 'Galeria', rota: '#/familia/galeria', icone: 'photo_library' },
       { chave: 'transporte', rotulo: 'Transporte', rota: '#/familia/transporte', icone: 'directions_bus' },
       { chave: 'academy', rotulo: 'Academy', rota: '#/familia/academy', icone: 'auto_stories' },
-      { chave: 'configuracoes', rotulo: 'Configurações', rota: '#/familia/configuracoes', icone: 'settings' }
+      { chave: 'configuracoes', rotulo: 'Configurações', rota: '#/familia/configuracoes', icone: 'settings' },
+      { chave: 'acessibilidade', rotulo: 'Acessibilidade', rota: '#/familia/acessibilidade', icone: 'accessibility_new' }
     ] },
     estudante: { layout: 'mobile', inicial: '#/estudante', itens: [
       { chave: 'inicio', rotulo: 'Início', rota: '#/estudante', icone: 'home', aba: 'inicio' },
@@ -70,6 +71,9 @@
       { chave: 'materiais', rotulo: 'Materiais', rota: '#/estudante/materiais', icone: 'folder_open' },
       { chave: 'avaliacoes', rotulo: 'Avaliações', rota: '#/estudante/avaliacoes', icone: 'grading' },
       { chave: 'portfolio', rotulo: 'Portfólio', rota: '#/estudante/portfolio', icone: 'collections_bookmark' },
+      { chave: 'rotina', rotulo: 'Minha rotina', rota: '#/estudante/rotina', icone: 'view_timeline' },
+      { chave: 'comunicar', rotulo: 'Cartões de comunicação', rota: '#/estudante/comunicar', icone: 'back_hand', rail: 'Cartões' },
+      { chave: 'acessibilidade', rotulo: 'Acessibilidade', rota: '#/estudante/acessibilidade', icone: 'accessibility_new' },
       { chave: 'academy', rotulo: 'Academy', rota: '#/academy', icone: 'auto_stories' }
     ] },
     // Sub-shell da Academy (área separada; a persona é a do perfil Estudante). PLANO §3.8 [suposição]
@@ -164,6 +168,7 @@
     r('/familia/autorizacoes', 'familia', 'autorizacoes', 'Autorizações', 'autorizacoes', 'E9b'),
     r('/familia/galeria', 'familia', 'galeria', 'Galeria', 'galeria', 'E9b'),
     r('/familia/configuracoes', 'familia', 'configuracoes', 'Configurações', 'configuracoes', 'E9b'),
+    r('/familia/acessibilidade', 'familia', 'acessibilidade', 'Acessibilidade', 'acessibilidade', 'E11a', { janela: true, pai: '/familia/mais', largura: 560, icone: 'accessibility_new', familia: 'c-aluno' }),
 
     /* Estudante (PLANO §3.7) */
     r('/estudante', 'estudante', 'jornada', 'Minha jornada', 'inicio', 'E3'),
@@ -176,6 +181,9 @@
     r('/estudante/avaliacoes', 'estudante', 'avaliacoes', 'Avaliações', 'avaliacoes', 'E9b'),
     r('/estudante/disciplinas', 'estudante', 'disciplinas', 'Disciplinas', 'disciplinas', 'E9b'),
     r('/estudante/portfolio', 'estudante', 'portfolio', 'Portfólio', 'portfolio', 'E9b'),
+    r('/estudante/rotina', 'estudante', 'rotina', 'Minha rotina', 'rotina', 'E11a'),
+    r('/estudante/comunicar', 'estudante', 'comunicar', 'Cartões de comunicação', 'comunicar', 'E11a'),
+    r('/estudante/acessibilidade', 'estudante', 'acessibilidade', 'Acessibilidade', 'acessibilidade', 'E11a', { janela: true, pai: '/estudante/mais', largura: 560, icone: 'accessibility_new', familia: 'c-aluno' }),
 
     /* BF&CO. Academy (PLANO §3.8) */
     r('/academy', 'academy', 'home', 'BF&CO. Academy', 'inicio', 'E7'),
@@ -185,7 +193,8 @@
     r('/academy/minha-formacao', 'academy', 'minhaFormacao', 'Minha formação', 'formacao', 'E7'),
     r('/academy/certificados', 'academy', 'certificados', 'Certificados', 'certificados', 'E7'),
     r('/academy/certificados/:id', 'academy', 'certificado', 'Modelo ilustrativo de certificado', 'certificados', 'E7', { janela: true, pai: '/academy/certificados', largura: 880, icone: 'workspace_premium', familia: 'c-pedag' }),
-    r('/academy/mais', 'academy', 'mais', 'Mais', 'mais', 'E7')
+    r('/academy/mais', 'academy', 'mais', 'Mais', 'mais', 'E7'),
+    r('/academy/acessibilidade', 'academy', 'acessibilidade', 'Acessibilidade', 'mais', 'E11a', { janela: true, pai: '/academy/mais', largura: 560, icone: 'accessibility_new', familia: 'c-aluno' })
   ];
 
   // Menu da Academy conforme quem está vendo: Estudante (cursos) ou Família (só acompanhamento)

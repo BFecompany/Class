@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ferramentas/conferir.sh — greps de conformidade do protótipo BF&CO. Class (PLANO §6 E0; DS §11.4).
 # Falha (exit 1) se encontrar:
-#   1. literal de cor (#hex, rgb/rgba), raio ou sombra em css/*.css fora de design-system.css e marca-rede.css
+#   1. literal de cor (#hex, rgb/rgba), raio ou sombra em css/*.css fora de design-system.css, marca-rede.css e
+#      acessibilidade.css (os três arquivos autorizados: fundação, white label e acessibilidade pessoal, E11a)
 #   2. innerHTML em js/ fora de js/core/dom.js (e em index.html)
 #   3. http:// ou https:// em index.html, css/ ou js/ (nenhum recurso externo)
 #   4. type="module" ou fetch( em index.html ou js/
@@ -30,7 +31,7 @@ checar() {
 
 # --- arquivos ---
 css_telas=()
-while IFS= read -r f; do css_telas+=("$f"); done < <(find css -name '*.css' ! -name 'design-system.css' ! -name 'marca-rede.css' 2>/dev/null | sort)
+while IFS= read -r f; do css_telas+=("$f"); done < <(find css -name '*.css' ! -name 'design-system.css' ! -name 'marca-rede.css' ! -name 'acessibilidade.css' 2>/dev/null | sort)
 js_todos=()
 while IFS= read -r f; do js_todos+=("$f"); done < <(find js -name '*.js' 2>/dev/null | sort)
 js_sem_dom=()
@@ -38,7 +39,7 @@ for f in "${js_todos[@]}"; do [ "$f" != "js/core/dom.js" ] && js_sem_dom+=("$f")
 html_entrada=()
 [ -f index.html ] && html_entrada+=(index.html)
 
-echo "== 1. Literais fora da fundação (css/ exceto design-system.css e marca-rede.css) =="
+echo "== 1. Literais fora da fundação (css/ exceto design-system.css, marca-rede.css e acessibilidade.css) =="
 checar "sem cor hexadecimal literal"            '#[0-9a-fA-F]{3,8}\b'              "${css_telas[@]}"
 checar "sem rgb()/rgba() literal"               'rgba?\('                           "${css_telas[@]}"
 checar "sem border-radius numérico literal"     'border-radius:[[:space:]]*[0-9]'   "${css_telas[@]}"
@@ -69,7 +70,7 @@ for f in assets/fonts/Tinos-Regular.woff2 assets/fonts/Tinos-Bold.woff2 assets/f
          assets/fonts/MaterialSymbolsOutlined-Variable.woff2 \
          assets/fonts/LICENSE-IBM-Plex-OFL.txt assets/fonts/LICENSE-Tinos-OFL.txt assets/fonts/LICENSE-Material-Symbols-Apache-2.0.txt \
          assets/brand/bfco-monograma.svg assets/brand/favicon.svg assets/brand/bfco-logo-navy.png assets/brand/bfco-logo-branco.png assets/brand/bfco-logo-preto.png \
-         assets/brand/rede-exemplo-simbolo.svg css/marca-rede.css; do
+         assets/brand/rede-exemplo-simbolo.svg css/marca-rede.css css/acessibilidade.css; do
   if [ -s "$f" ]; then ok "presente: $f"; else falha "ausente ou vazio: $f"; fi
 done
 for f in assets/fonts/*.woff2; do

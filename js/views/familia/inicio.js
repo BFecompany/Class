@@ -57,7 +57,7 @@
         var confirmar = c.requer_confirmacao && !(lei && lei.confirmado);
         return h('li', { class: 'ag-item com-item' },
           h('span', { class: 'ag-quando mono' }, P.quando(c.publicado_em)), ui.cti('campaign', 'c-com', { tam: 'sm' }),
-          h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, c.corpo)),
+          h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, BFCO.a11y.texto(c.corpo, c.texto_simples))),
           h('span', { class: 'ag-selos' }, confirmar
             ? h('button', { type: 'button', class: 'btn-secondary btn-sm', 'data-acao': 'confirmarLeitura', 'data-id': c.id }, ui.icone('task_alt'), 'Confirmar leitura')
             : (c.requer_confirmacao ? ui.selo('leitura', 'lida', { sm: true }) : null)));

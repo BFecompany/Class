@@ -133,8 +133,17 @@
     try {
       if (q.turma && BFCO.db.get('turmas', q.turma)) { st.set('turmaId', q.turma); }
       if (q.escola && BFCO.db.get('escolas', q.escola)) { st.set('escolaId', q.escola); }
+      // ?responsavel=resp-002 escolhe a persona da Família (só entre as personas da demonstração; E11a)
+      if (q.responsavel && r.def.perfil === 'familia' && BFCO.db.um('usuarios_demo', { perfil: 'familia', ref_id: q.responsavel })) { st.set('personaFamilia', q.responsavel); }
       if (q.estudante && BFCO.db.get('estudantes', q.estudante)) {
-        if (r.def.perfil === 'familia') { st.set('estudanteFamiliaId', q.estudante); }
+        // Família: só troca para estudante com vínculo autorizado; se for de outra persona da demonstração, troca a persona junto
+        if (r.def.perfil === 'familia') {
+          if (!BFCO.q.vinculoAutorizado(st.get('personaFamilia'), q.estudante)) {
+            var outra = BFCO.db.select('usuarios_demo', { perfil: 'familia' }).filter(function (u) { return BFCO.q.vinculoAutorizado(u.ref_id, q.estudante); })[0];
+            if (outra) { st.set('personaFamilia', outra.ref_id); }
+          }
+          if (BFCO.q.vinculoAutorizado(st.get('personaFamilia'), q.estudante)) { st.set('estudanteFamiliaId', q.estudante); }
+        }
         if (r.def.perfil === 'estudante') { st.set('personaEstudante', q.estudante); }
       }
     } catch (e) { /* valor fora do domínio: ignora */ }

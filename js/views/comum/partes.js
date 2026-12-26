@@ -117,7 +117,8 @@
     return h('article', { class: 'aviso' },
       h('div', { class: 'aviso-hd' }, ui.cti('campaign', 'c-com', { tam: 'sm' }),
         h('div', { class: 'aviso-txt' }, h('h3', { class: 'aviso-titulo' }, c.titulo), h('span', { class: 'aviso-meta' }, [T.rotulo('categoriaComunicado', c.categoria), quando(c.publicado_em), c.autor ? c.autor.nome : null, T.rotulo('escopo', c.escopo)].filter(Boolean).join(' · ')))),
-      h('p', { class: 'aviso-corpo' }, c.corpo),
+      // E11a: linguagem simples primeiro, "Ouvir" e quadro de Libras, conforme a preferência de quem está vendo
+      BFCO.a11y ? BFCO.a11y.leitura({ titulo: c.titulo, completo: c.corpo, simples: c.texto_simples, chave: 'com-' + c.id, classe: 'aviso-corpo' }) : h('p', { class: 'aviso-corpo' }, c.corpo),
       acao ? h('div', { class: 'aviso-ft' }, acao) : null);
   }
 

@@ -28,7 +28,7 @@
 
   BFCO.views.familia.configuracoes = {
     titulo: function () { return 'Configurações'; },
-    descricao: 'Preferências de notificação e canal preferido do responsável. A demonstração guarda a escolha e não envia nada.',
+    descricao: 'Preferências de notificação, acessibilidade (E11a) e canal preferido do responsável. A demonstração guarda a escolha e não envia nada.',
     render: function (ctx) {
       var respId = responsavelAtual(), resp = db.get('responsaveis', respId), ud = q.usuarioDemoAtual();
       var prefs = q.preferenciasNotificacao(respId).slice().sort(function (a, b) { return ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo); });
@@ -44,6 +44,8 @@
         P.cabecalho({ eyebrow: P.eyebrowPerfil(ctx.def), titulo: 'Configurações', sub: 'Escolha o que você quer acompanhar e como prefere falar com a escola.' }),
         P.card('Notificações', prefs.length ? h('div', { class: 'cfg-lista' }, prefs.map(chave)) : h('p', { class: 'small txt-3' }, 'Sem preferências cadastradas para este responsável na demonstração.'),
           { icone: 'notifications', familia: 'c-com', sub: 'Vale para todos os estudantes vinculados' }),
+        P.card('Acessibilidade', h('div', { class: 'stack' }, BFCO.a11y.chaves({ prefixo: 'a11y-' }), h('p', { class: 'small txt-3' }, BFCO.a11y.nota())),
+          { icone: 'accessibility_new', familia: 'c-aluno', sub: 'Como você prefere ler e ouvir as telas' }),
         P.card('Canal preferido', h('div', { class: 'stack' }, seg.el, dicaCanal), { icone: 'forum', familia: 'c-com', sub: 'Como você prefere tratar os assuntos com a escola' }),
         P.card('Conta na demonstração', h('div', { class: 'stack' },
           P.dl([['Responsável', ud ? ud.rotulo : (resp ? resp.nome : '—')], ['Estudantes vinculados', estudantes.length ? estudantes.map(function (e) { return e.nome + (e.turma ? ' · ' + e.turma.nome : ''); }).join('; ') : 'Nenhum']]),

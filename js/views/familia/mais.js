@@ -13,7 +13,8 @@
     galeria: { familia: 'c-com', sub: 'Fotos de eventos, só com autorização' },
     transporte: { familia: 'c-oper', sub: 'Rota, horários e avisos; sem localização' },
     academy: { familia: 'c-pedag', sub: 'Progresso nos cursos complementares' },
-    configuracoes: { familia: 'c-equipe', sub: 'Notificações e canais de atendimento' }
+    configuracoes: { familia: 'c-equipe', sub: 'Notificações e canais de atendimento' },
+    acessibilidade: { familia: 'c-aluno', sub: 'Texto ampliado, contraste, linguagem simples, Libras e leitura em voz alta' }
   };
 
   BFCO.views.familia.mais = {
@@ -29,9 +30,9 @@
         return P.linha({ href: it.rota, role: 'listitem', icone: it.icone, familia: info.familia, titulo: it.rotulo, sub: info.sub,
           selos: [it.chave === 'academy' ? ui.pill(T.avisos.formacao, { tom: 'nv', icone: 'auto_stories', sm: true }) : null] });
       }
-      var escola = itens.filter(function (it) { return it.chave !== 'academy' && it.chave !== 'configuracoes'; });
+      var escola = itens.filter(function (it) { return it.chave !== 'academy' && it.chave !== 'configuracoes' && it.chave !== 'acessibilidade'; });
       var academy = itens.filter(function (it) { return it.chave === 'academy'; });
-      var conta = itens.filter(function (it) { return it.chave === 'configuracoes'; });
+      var conta = itens.filter(function (it) { return it.chave === 'configuracoes' || it.chave === 'acessibilidade'; });
       function bloco(titulo, lista) { return lista.length ? h('section', { class: 'mais-bloco', 'aria-label': titulo }, h('h2', { class: 'mais-titulo' }, titulo), h('div', { class: 'lin-lista card', role: 'list' }, lista.map(linha))) : null; }
 
       return h('section', { class: 'view view-mais' },

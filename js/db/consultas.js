@@ -65,7 +65,7 @@
   /* ---------- Pessoas ---------- */
   q.usuarioDemo = function (perfil, persona) {
     var lista = db.select('usuarios_demo', { perfil: perfil });
-    if (perfil === 'estudante' && persona) {
+    if ((perfil === 'estudante' || perfil === 'familia') && persona) {
       for (var i = 0; i < lista.length; i++) { if (lista[i].ref_id === persona) { return lista[i]; } }
     }
     return lista[0] || null;
@@ -73,7 +73,7 @@
   q.usuarioDemoAtual = function () {
     var st = BFCO.store, perfil = st.get('perfil');
     if (!perfil) { return null; }
-    return q.usuarioDemo(perfil, perfil === 'estudante' ? st.get('personaEstudante') : null);
+    return q.usuarioDemo(perfil, perfil === 'estudante' ? st.get('personaEstudante') : (perfil === 'familia' ? st.get('personaFamilia') : null));
   };
   q.estudante = function (estudanteId) { return db.get('estudantes', estudanteId); };
   q.matriculaAtiva = function (estudanteId) { return db.um('matriculas', { estudante_id: estudanteId, situacao: 'ativa' }); };
@@ -858,6 +858,64 @@
       var mat = it.origem === 'academy' ? db.get('academy_matriculas', it.ref_id) : null;
       return Object.assign({}, it, { atividade: atividade, disciplina: atividade ? db.get('disciplinas', atividade.disciplina_id) : null, curso: mat ? db.get('academy_cursos', mat.curso_id) : null });
     });
+  };
+  /* ---------- Inclusão, camada 1 (E11a; CTX §22): acessibilidade de quem usa ---------- */
+  // Preferências de acessibilidade de uma pessoa (uma linha por persona). Só dizem o que está ligado, nunca o porquê.
+  q.preferenciasAcessibilidade = function (pessoaId) { return db.um('preferencias_acessibilidade', { pessoa_id: pessoaId }); };
+  q.cartoesComunicacao = function () { return db.select('cartoes_comunicacao', null, { ordenar: 'ordem' }); };
+  // Mudanças de rotina da turma do estudante entre duas datas (inclusive), da mais próxima para a mais distante
+  q.mudancasDeRotina = function (estudanteId, de, ate) {
+    var turma = q.turmaDoEstudante(estudanteId);
+    if (!turma) { return []; }
+    return db.select('mudancas_rotina', function (m) { return m.turma_id === turma.id && m.data >= de && (!ate || m.data <= ate); }, { ordenar: 'data' });
+  };
+  // Pictograma (Material Symbols) de cada componente curricular; o rótulo em texto vai sempre junto
+  var ICONE_DISCIPLINA = { lp: 'menu_book', mat: 'calculate', cie: 'science', his: 'history_edu', geo: 'public', art: 'palette', edf: 'sports_soccer', ing: 'translate', bio: 'eco', fis: 'bolt', qui: 'science' };
+  q.iconeDaDisciplina = function (disciplinaId) { return ICONE_DISCIPLINA[disciplinaId] || 'school'; };
+  // Rotina visual do dia: a grade real da turma em sequência, com o recreio e as mudanças avisadas já aplicadas.
+  // Cada item: { tipo: 'aula'|'recreio'|'mudanca', inicio, fim, rotulo, icone, mudou, nota }.
+  q.rotinaDoDia = function (estudanteId, data) {
+    var turma = q.turmaDoEstudante(estudanteId), dia = data || D.HOJE;
+    if (!turma) { return null; }
+    var mudancas = db.select('mudancas_rotina', { turma_id: turma.id, data: dia });
+    var aulas = q.horariosDoDia(turma.id, dia).map(function (hr) {
+      return { tipo: 'aula', ordem: hr.ordem, inicio: hr.inicio, fim: hr.fim, rotulo: hr.disciplina ? hr.disciplina.nome : 'Aula', icone: q.iconeDaDisciplina(hr.disciplina_id), mudou: false, nota: '' };
+    });
+    function daOrdem(o) { return aulas.filter(function (a) { return a.ordem === o; })[0]; }
+    mudancas.forEach(function (m) {
+      if (m.tipo === 'horario' && m.troca) {
+        var a = daOrdem(m.troca[0]), b = daOrdem(m.troca[1]);
+        if (a && b) {
+          var ra = a.rotulo, ia = a.icone;
+          a.rotulo = b.rotulo; a.icone = b.icone; b.rotulo = ra; b.icone = ia;
+          a.mudou = b.mudou = true; a.nota = b.nota = 'Mudou de horário';
+        }
+      }
+      if (m.tipo === 'substituicao' && m.ordens) {
+        m.ordens.forEach(function (o) { var x = daOrdem(o); if (x) { x.mudou = true; x.nota = 'Com outro(a) professor(a)'; } });
+      }
+    });
+    var itens = [];
+    aulas.forEach(function (a, i) {
+      if (i > 0 && aulas[i - 1].fim < a.inicio) { itens.push({ tipo: 'recreio', inicio: aulas[i - 1].fim, fim: a.inicio, rotulo: 'Recreio', icone: 'restaurant', mudou: false, nota: '' }); }
+      itens.push(a);
+    });
+    mudancas.forEach(function (m) {
+      if (m.tipo !== 'passeio' && m.tipo !== 'evento') { return; }
+      if (!m.inicio || !m.fim) { return; }
+      var pos = -1;
+      itens = itens.filter(function (it, i) { var dentro = it.inicio >= m.inicio && it.fim <= m.fim; if (dentro && pos < 0) { pos = i; } return !dentro; });
+      itens.splice(pos < 0 ? itens.length : pos, 0, { tipo: 'mudanca', inicio: m.inicio, fim: m.fim, rotulo: m.rotulo || 'Atividade diferente', icone: m.icone, mudou: true, nota: 'Diferente do costume' });
+    });
+    return { turma: turma, data: dia, letivo: itens.length > 0, itens: itens, mudancas: mudancas };
+  };
+  // "Agora" e "depois" de uma rotina, para um horário 'HH:MM' (o relógio da demonstração é datas.AGORA)
+  q.agoraDepois = function (rotina, hhmm) {
+    var itens = rotina ? rotina.itens : [], iAgora = -1, i;
+    for (i = 0; i < itens.length; i++) { if (itens[i].inicio <= hhmm && hhmm < itens[i].fim) { iAgora = i; break; } }
+    var iDepois = iAgora >= 0 ? iAgora + 1 : -1;
+    if (iAgora < 0) { for (i = 0; i < itens.length; i++) { if (itens[i].inicio > hhmm) { iDepois = i; break; } } }
+    return { agora: iAgora >= 0 ? itens[iAgora] : null, depois: iDepois >= 0 && iDepois < itens.length ? itens[iDepois] : null, indiceAgora: iAgora, indiceDepois: iDepois, acabou: itens.length > 0 && hhmm >= itens[itens.length - 1].fim };
   };
   // Quem recebe na Gestão o que a família envia: secretaria escolar da unidade e direção (sem repetir)
   q.destinatariosSecretaria = function (escolaId) {

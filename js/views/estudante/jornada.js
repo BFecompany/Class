@@ -34,6 +34,16 @@
       var materiais = turma ? q.materiaisDaTurma(turma.id).slice(0, kids ? 2 : 3) : [];
       var academy = q.matriculasAcademy(estId).filter(Boolean).slice(0, 2);
       var primeiroNome = est ? est.nome.split(' ')[0] : '';
+      // Modo calmo (E11a; PLANO §1.18): só o principal na tela. Nada some do produto: o restante continua em Mensagens e Mais.
+      var calmo = BFCO.a11y.pref('modo_calmo');
+      var rot = calmo ? q.rotinaDoDia(estId, D.HOJE) : null, ad = rot ? q.agoraDepois(rot, D.soHora(D.AGORA)) : null;
+      function passoRotina(k, it) {
+        return h('div', { class: 'rotina-passo' + (k === 'Agora' ? ' is-agora' : '') }, h('span', { class: 'rotina-passo-k' }, k),
+          h('span', { class: 'rotina-pic' }, ui.icone(it.icone)), h('span', { class: 'rotina-passo-rotulo' }, it.rotulo), h('span', { class: 'rotina-passo-hora mono' }, it.inicio));
+      }
+      var cardRotina = calmo && ad && (ad.agora || ad.depois) ? P.card('Minha rotina', h('div', { class: 'rotina-dupla' }, ad.agora ? passoRotina('Agora', ad.agora) : null, ad.depois ? passoRotina('Depois', ad.depois) : null),
+        { icone: 'view_timeline', familia: 'c-aluno', sub: D.fmtExtensa(D.HOJE), rodape: h('a', { class: 'lnk', href: '#/estudante/rotina' }, 'Ver o dia inteiro', ui.icone('arrow_forward')) }) : null;
+      if (calmo) { proximas = proximas.slice(0, 2); }
       // Densidade por persona (PLANO §3.7; CTX §9). Kids: três atalhos grandes e menos blocos. Future: resumo em números e a semana.
       var semana = !kids && turma ? q.agendaTurma(turma.id, D.HOJE, D.somarDias(D.HOJE, 14)).filter(function (i) { return i.publico !== 'equipe' && i.publico !== 'familias' && !(i.atividade && !i.atividade.visivel_estudante); }).slice(0, 4) : [];
       var entregues = atividades.filter(function (a) { return a.situacaoEntrega === 'entregue' || a.situacaoEntrega === 'em_revisao' || a.situacaoEntrega === 'devolvida'; }).length;
@@ -57,19 +67,21 @@
 
       return h('section', { class: 'view view-jornada' + (kids ? ' is-kids' : '') },
         P.cabecalho({ eyebrow: P.eyebrowPerfil(ctx.def, turma ? turma.nome + ' · ' + turma.escola.nome_curto : ''), titulo: 'Olá, ' + primeiroNome + '!', sub: kids ? 'Veja o que a escola preparou para você.' : 'Suas atividades, avisos e materiais da turma, num só lugar.' }),
+        cardRotina,
         destaque,
         atalhosKids,
-        resumo,
-        cardSemana,
+        calmo ? null : resumo,
+        calmo ? null : cardSemana,
         P.card('Atividades', proximas.length ? h('div', { class: 'atv-lista' }, proximas.map(function (a) { return itemAtividade(a, estId, kids); })) : P.vazio({ icone: 'assignment', titulo: 'Sem outras atividades por agora' }),
           { icone: 'assignment', familia: 'c-pedag', sub: pendentes.length + ' ' + T.plural(pendentes.length, 'pendente', 'pendentes') + ' de ' + atividades.length, rodape: h('a', { class: 'lnk', href: '#/estudante/atividades' }, 'Ver todas as atividades', ui.icone('arrow_forward')) }),
-        P.card('Avisos da escola', avisos.length ? h('ul', { class: 'lista-simples' }, avisos.map(function (c) {
-          return h('li', { class: 'ag-item' }, h('span', { class: 'ag-quando mono' }, P.quando(c.publicado_em)), ui.cti('campaign', 'c-com', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, c.corpo)));
+        calmo ? h('div', { class: 'callout' }, ui.icone('self_improvement'), h('div', null, h('span', { class: 'callout-k' }, 'Modo calmo ligado'), h('p', null, 'Esta tela mostra só o principal. Avisos, materiais e a Academy continuam em Mensagens e em Mais.'))) : null,
+        calmo ? null : P.card('Avisos da escola', avisos.length ? h('ul', { class: 'lista-simples' }, avisos.map(function (c) {
+          return h('li', { class: 'ag-item' }, h('span', { class: 'ag-quando mono' }, P.quando(c.publicado_em)), ui.cti('campaign', 'c-com', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, c.titulo), h('span', { class: 'ag-desc' }, BFCO.a11y.texto(c.corpo, c.texto_simples))));
         })) : P.vazio({ icone: 'campaign', titulo: 'Sem avisos novos' }), { icone: 'campaign', familia: 'c-com' }),
-        kids && !materiais.length ? null : P.card('Materiais da turma', materiais.length ? h('ul', { class: 'lista-simples' }, materiais.map(function (m) {
+        calmo || (kids && !materiais.length) ? null : P.card('Materiais da turma', materiais.length ? h('ul', { class: 'lista-simples' }, materiais.map(function (m) {
           return h('li', { class: 'ag-item' }, h('span', { class: 'ag-quando mono' }, D.fmtCurta(m.publicado_em)), ui.cti(P.iconeMaterial(m.tipo), 'c-pedag', { tam: 'sm' }), h('span', { class: 'ag-corpo' }, h('span', { class: 'ag-titulo' }, m.titulo), h('span', { class: 'ag-desc' }, (m.disciplina ? m.disciplina.nome : '') + ' · ' + T.rotulo('tipoMaterial', m.tipo) + ' · ' + T.avisos.anexoFicticio)));
         })) : P.vazio({ icone: 'folder_open', titulo: 'Sem materiais' }), { icone: 'folder_open', familia: 'c-pedag' }),
-        P.card('Minha trilha na Academy', h('div', { class: 'stack' },
+        calmo ? null : P.card('Minha trilha na Academy', h('div', { class: 'stack' },
           academy.length ? academy.map(function (p) {
             return h('div', { class: 'trilha-item' },
               h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'trilha-nome' }, p.curso ? (p.curso.titulo || p.curso.nome) : 'Curso'), ui.selo('academyMatricula', p.situacao, { sm: true })),

@@ -41,11 +41,11 @@
         h('a', { class: 'btn-icon lg', href: args.voltar, 'aria-label': 'Voltar' }, ui.icone('arrow_back')),
         // E10: em página de detalhe o título da barra é o h1 da tela, a menos que a própria view já traga um
         h(args.no && args.no.querySelector && args.no.querySelector('h1') ? 'p' : 'h1', { class: 'mtop-titulo' }, args.titulo || def.titulo || ''),
-        h('div', { class: 'mtop-acoes' }, def.area === 'academy' ? ui.seloFormacao({ sm: true }) : null));
+        h('div', { class: 'mtop-acoes' }, def.area === 'academy' ? ui.seloFormacao({ sm: true }) : null, BFCO.a11y ? BFCO.a11y.botao(def) : null));
     }
     return h('header', { class: 'mtop' },
       instituicao(def),
-      h('div', { class: 'mtop-acoes' }, seletorEstudante(def), BFCO.shell.sino.botao()));
+      h('div', { class: 'mtop-acoes' }, seletorEstudante(def), BFCO.a11y ? BFCO.a11y.botao(def) : null, BFCO.shell.sino.botao()));
   }
   function barra(def) {
     var chave = def.area === 'academy' ? 'academy' : def.perfil;

@@ -212,6 +212,8 @@
       if (def.area === 'academy') { direita.appendChild(ui.seloFormacao({ sm: true })); }
       var ctx = contexto(def);
       if (ctx) { direita.appendChild(ctx); direita.appendChild(h('span', { class: 'tb-div', 'aria-hidden': 'true' })); }
+      var a11y = BFCO.a11y ? BFCO.a11y.botao(def) : null;
+      if (a11y) { direita.appendChild(a11y); }
       direita.appendChild(BFCO.shell.sino.botao());
       direita.appendChild(h('button', { type: 'button', class: 'mono-av tb-mono', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Conta: ' + (ud ? ud.rotulo : 'visitante') + '. Abrir menu', onclick: function (ev) { menuConta(ev.currentTarget, def); } }, ud ? ud.iniciais : '?'));
     } else {

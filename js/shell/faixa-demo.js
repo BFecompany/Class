@@ -21,6 +21,11 @@
 
   /* ---------- ações ---------- */
   function irParaPerfil(perfil) { BFCO.router.ir(BFCO.shell.nav.rotaInicial(perfil)); }
+  // Persona da Família (E11a): Responsável 01 ou Responsável 02; o estudante selecionado acompanha a troca (store.js)
+  function escolherResponsavel(responsavelId) {
+    BFCO.store.set('personaFamilia', responsavelId);
+    if (perfilAtual() !== 'familia') { irParaPerfil('familia'); }
+  }
   function escolherPersona(estudanteId) {
     BFCO.store.set('personaEstudante', estudanteId);
     if (perfilAtual() !== 'estudante') { irParaPerfil('estudante'); }
@@ -44,7 +49,7 @@
   function itensPerfil() {
     var atual = perfilAtual(), itens = [{ k: 'Perfil da demonstração' }];
     ['secretaria', 'gestao', 'professor', 'familia', 'estudante'].forEach(function (p) {
-      var ud = BFCO.q.usuarioDemo(p, p === 'estudante' ? BFCO.store.get('personaEstudante') : null);
+      var ud = BFCO.q.usuarioDemo(p, p === 'estudante' ? BFCO.store.get('personaEstudante') : (p === 'familia' ? BFCO.store.get('personaFamilia') : null));
       itens.push({ rotulo: T.perfis[p].curto, descricao: ud ? ud.rotulo : '', icone: T.perfis[p].icone, ativo: atual === p, aoClicar: function () { irParaPerfil(p); } });
     });
     if (atual === 'estudante') {
@@ -52,6 +57,13 @@
       BFCO.db.select('usuarios_demo', { perfil: 'estudante' }).forEach(function (ud) {
         var linha = BFCO.q.linhaAcademyDoEstudante(ud.ref_id), turma = BFCO.q.turmaDoEstudante(ud.ref_id);
         itens.push({ rotulo: ud.rotulo, descricao: (turma ? turma.nome : '') + (linha ? ' · linha ' + linha.nome.replace('Academy ', '') : ''), icone: 'person', ativo: BFCO.store.get('personaEstudante') === ud.ref_id, aoClicar: function () { escolherPersona(ud.ref_id); } });
+      });
+    }
+    if (atual === 'familia') {
+      itens.push({ sep: true }, { k: 'Persona da Família' });
+      BFCO.db.select('usuarios_demo', { perfil: 'familia' }).forEach(function (ud) {
+        var vinc = BFCO.q.estudantesDaFamilia(ud.ref_id);
+        itens.push({ rotulo: ud.rotulo, descricao: vinc.map(function (e) { return e.nome + (e.turma ? ' · ' + e.turma.nome : ''); }).join('; '), icone: 'person', ativo: BFCO.store.get('personaFamilia') === ud.ref_id, aoClicar: function () { escolherResponsavel(ud.ref_id); } });
       });
     }
     if (atual === 'gestao') {

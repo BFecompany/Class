@@ -10,7 +10,8 @@
     escolaId: 'hz',                  // contexto da Gestão escolar
     turmaId: 'hz-5a',                // turma do Professor
     estudanteFamiliaId: 'est-001',   // estudante selecionado pela Família
-    personaEstudante: 'est-001',     // est-001 (Kids) · est-em-01 (Future)
+    personaEstudante: 'est-001',     // est-001 (Kids) · est-002 (Kids, persona de inclusão) · est-em-01 (Future)
+    personaFamilia: 'resp-001',      // resp-001 · resp-002 (persona de inclusão, E11a): qual responsável o perfil Família representa
     layoutMobile: 'celular',         // celular · web
     marca: 'bfco',                   // bfco · rede
     passoApresentacao: 1             // 1–13
@@ -19,9 +20,12 @@
     perfil: [null, 'secretaria', 'gestao', 'professor', 'familia', 'estudante'],
     layoutMobile: ['celular', 'web'],
     marca: ['bfco', 'rede'],
-    personaEstudante: ['est-001', 'est-em-01'],
-    estudanteFamiliaId: ['est-001', 'est-em-01']
+    personaEstudante: ['est-001', 'est-002', 'est-em-01'],
+    personaFamilia: ['resp-001', 'resp-002'],
+    estudanteFamiliaId: ['est-001', 'est-002', 'est-em-01']
   };
+
+  var ESTUDANTE_DA_FAMILIA = { 'resp-001': 'est-001', 'resp-002': 'est-002' };   // estudante que abre com cada persona da Família
 
   var estado = {};
   var sidebarFixada = false;
@@ -47,6 +51,8 @@
     if (anterior === valor) { return false; }
     estado[chave] = valor;
     if (chave === 'marca') { aplicarMarca(); }
+    // Persona da Família (E11a): o estudante selecionado tem de ser um dos vinculados a ela; nunca o de outra família
+    if (chave === 'personaFamilia') { estado.estudanteFamiliaId = ESTUDANTE_DA_FAMILIA[valor] || PADROES.estudanteFamiliaId; }
     BFCO.bus.emit('store:mudou', { chave: chave, valor: valor, anterior: anterior });
     return true;
   }
@@ -71,6 +77,10 @@
   // da apresentação (E8), que montam a tela real de um perfil sem trocar o perfil em uso.
   function simular(valores, fn) {
     var antes = {};
+    // prévias da apresentação foram desenhadas com o Responsável 01: sem pedido explícito, é ele que aparece
+    if (valores && valores.perfil === 'familia' && !('personaFamilia' in valores)) {
+      valores = Object.assign({ personaFamilia: PADROES.personaFamilia }, estado.personaFamilia !== PADROES.personaFamilia ? { estudanteFamiliaId: PADROES.estudanteFamiliaId } : null, valores);
+    }
     Object.keys(valores || {}).forEach(function (k) { if (k in PADROES) { antes[k] = estado[k]; estado[k] = valores[k]; } });
     try { return fn(); } finally { Object.keys(antes).forEach(function (k) { estado[k] = antes[k]; }); }
   }
