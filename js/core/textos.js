@@ -70,7 +70,12 @@
     solicitacaoRegistrada: 'Solicitação registrada na demonstração. Nenhum documento foi emitido.',
     justificativaRegistrada: 'Justificativa registrada na demonstração. A frequência não foi alterada.',
     autorizacaoRegistrada: 'Resposta registrada na demonstração. Nada foi enviado.',
-    preferenciaSalva: 'Preferência salva na demonstração'
+    preferenciaSalva: 'Preferência salva na demonstração',
+    // E11b: inclusão, a escola organizando o apoio
+    atividadeAdaptada: 'Atividade publicada na demonstração, com versão adaptada para 1 estudante',
+    evolucaoRegistrada: 'Evolução registrada na demonstração. A família vê no Plano de apoio.',
+    diarioRegistrado: 'Registro salvo no diário casa–escola da demonstração. Nada foi enviado.',
+    adaptacaoSalva: 'Notas e adaptação indicada salvas na demonstração'
   };
 
   // Tons do DS §10.3: ok · info · warn · bad · nv · '' (neutro)
@@ -96,13 +101,18 @@
     anoLetivo: { em_andamento: ['Em andamento', 'info', 'sync'], encerrado: ['Encerrado', '', 'check_circle'] },
     escola: { ativa: ['Ativa', 'ok', 'check_circle'], em_implantacao: ['Em implantação', 'info', 'sync'] },
     academyMatricula: { em_andamento: ['Em andamento', 'info', 'sync'], concluido: ['Concluído', 'ok', 'check_circle'], nao_iniciado: ['Não iniciado', '', 'remove'] },
-    leitura: { lida: ['Leitura confirmada', 'ok', 'check_circle'], pendente: ['Pendente', 'warn', 'pending'] }
+    leitura: { lida: ['Leitura confirmada', 'ok', 'check_circle'], pendente: ['Pendente', 'warn', 'pending'] },
+    // E11b: plano de apoio (PEI). Situação da meta e evolução descrevem o percurso, nunca a pessoa
+    pei: { em_elaboracao: ['Em elaboração', 'info', 'edit_note'], vigente: ['Vigente', 'ok', 'check_circle'], em_revisao: ['Em revisão', 'warn', 'pending'] },
+    metaPei: { iniciada: ['Iniciada', '', 'flag'], em_progresso: ['Em progresso', 'info', 'sync'], alcancada: ['Alcançada', 'ok', 'check_circle'] },
+    evolucao: { avancou: ['Avançou', 'ok', 'trending_up'], manteve: ['Manteve', '', 'trending_flat'], precisa_apoio: ['Precisa de mais apoio', 'warn', 'support'] },
+    acessibilidadeFisica: { tem: ['Tem', 'ok', 'check_circle'], falta: ['Falta', 'warn', 'warning'] }
   };
 
   var rotulos = {
     turno: { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' },
     zona: { urbana: 'Urbana', rural: 'Rural' },
-    funcao: { professor: 'Professor(a)', direcao: 'Direção', coordenacao: 'Coordenação', secretaria_escolar: 'Secretaria escolar', apoio: 'Apoio', nutricao: 'Nutrição', gestao_rede: 'Gestão da rede' },
+    funcao: { professor: 'Professor(a)', direcao: 'Direção', coordenacao: 'Coordenação', secretaria_escolar: 'Secretaria escolar', apoio: 'Apoio', nutricao: 'Nutrição', gestao_rede: 'Gestão da rede', professor_aee: 'Professor(a) de AEE', apoio_escolar: 'Profissional de apoio' },
     vinculo: { efetivo: 'Efetivo', contratado: 'Contratado' },
     parentesco: { mae: 'Mãe', pai: 'Pai', responsavel_legal: 'Responsável legal' },
     canalPreferido: { app: 'Aplicativo', atendimento_escola: 'Atendimento na escola' },
@@ -127,10 +137,20 @@
     tipoPendencia: { documentos: 'Documentos', justificativas: 'Justificativas', diarios: 'Diários pendentes', solicitacoes: 'Solicitações' },
     tipoAulaAcademy: { video_ilustrativo: 'Vídeo ilustrativo', texto: 'Leitura', exercicio: 'Exercício', projeto: 'Projeto' },
     nivelAcademy: { introdutorio: 'Introdutório' },
-    tipoSala: { aula: 'Sala de aula', laboratorio: 'Laboratório', biblioteca: 'Biblioteca', quadra: 'Quadra', refeitorio: 'Refeitório' },
+    tipoSala: { aula: 'Sala de aula', laboratorio: 'Laboratório', biblioteca: 'Biblioteca', quadra: 'Quadra', refeitorio: 'Refeitório', recursos: 'Sala de recursos' },
     tipoBiblioteca: { livro: 'Livro', digital: 'Digital' },
     layoutMobile: { celular: 'Celular', web: 'Web' },
-    marca: { bfco: 'BF&CO. Class', rede: 'Rede Municipal Exemplo' }
+    marca: { bfco: 'BF&CO. Class', rede: 'Rede Municipal Exemplo' },
+    // E11b: inclusão. Categorias dizem o tipo de apoio, nunca o motivo
+    categoriaApoio: { comunicacao: 'Comunicação', rotina: 'Rotina', sensorial: 'Conforto sensorial', leitura: 'Leitura', visao: 'Visão', audicao: 'Audição', mobilidade: 'Mobilidade', atencao: 'Atenção', altas_habilidades: 'Aprofundamento' },
+    areaMeta: { comunicacao: 'Comunicação', autonomia: 'Autonomia na rotina', leitura_escrita: 'Leitura e escrita', matematica: 'Matemática', interacao: 'Interação', motor: 'Movimento' },
+    tipoAdaptacao: { tempo_extra: 'Tempo extra', enunciado_audio: 'Enunciado em áudio', pictogramas: 'Pictogramas', fonte_ampliada: 'Letra ampliada', versao_simplificada: 'Versão simplificada', ledor: 'Ledor', interprete_libras: 'Intérprete de Libras' },
+    autorDiario: { familia: 'Família', escola: 'Escola' },
+    sono: { bem: 'Dormiu bem', regular: 'Sono regular', mal: 'Dormiu mal' },
+    alimentacao: { bem: 'Comeu bem', regular: 'Comeu pouco', mal: 'Quase não comeu' },
+    diaDiario: { tranquilo: 'Dia tranquilo', agitado: 'Dia agitado', dificil: 'Dia difícil' },
+    itemAcessibilidade: { rampa: 'Rampa de acesso', banheiro_adaptado: 'Banheiro adaptado', piso_tatil: 'Piso tátil', sinalizacao: 'Sinalização acessível' },
+    diaSemana: { 1: 'Segunda-feira', 2: 'Terça-feira', 3: 'Quarta-feira', 4: 'Quinta-feira', 5: 'Sexta-feira' }
   };
 
   function situacao(dominio, valor) {

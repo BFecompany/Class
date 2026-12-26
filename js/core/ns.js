@@ -11,7 +11,7 @@
   BFCO.ui = BFCO.ui || {};                     // componentes (E2)
   BFCO.shell = BFCO.shell || {};               // faixa de demonstração, sidebar, mobile (E1/E2)
   BFCO.views = BFCO.views || { secretaria: {}, gestao: {}, professor: {}, familia: {}, estudante: {}, academy: {}, comum: {} };
-  BFCO.apresentacao = BFCO.apresentacao || {}; // 13 passos (E8)
+  BFCO.apresentacao = BFCO.apresentacao || {}; // 14 passos (E8; E11b)
   BFCO.textos = BFCO.textos || {};             // rótulos e avisos fixos (E1)
   win.BFCO = BFCO;
 })(window);

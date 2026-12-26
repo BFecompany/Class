@@ -79,7 +79,7 @@
               h('li', null, h('b', null, 'Registros: '), 'como está a atualização dos diários e atividades.'),
               h('li', null, h('b', null, 'Ocupação: '), 'onde existe demanda por turmas, salas e espaços.'),
               h('li', null, h('b', null, 'Famílias: '), 'adesão medida em contas, não em pessoas únicas.')),
-            h('p', { class: 'small txt-3' }, 'Benefícios pretendidos, a medir após eventual piloto. Nenhum resultado aqui é apresentado como comprovado.')), { icone: 'info', familia: 'c-rede', sub: 'Perguntas de gestão, não diagnósticos' }))
+            h('p', { class: 'small txt-3' }, 'Benefícios pretendidos, a medir após eventual piloto. Nenhum resultado aqui é apresentado como comprovado.')), { icone: 'info', familia: 'c-rede', sub: 'Perguntas de gestão, não conclusões sobre pessoas' }))
       ]
     };
   }

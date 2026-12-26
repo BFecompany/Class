@@ -85,7 +85,9 @@
       return h('section', { class: 'view view-gestao-turma' },
         G.voltar('#/gestao/turmas', 'Voltar para Turmas'),
         P.cabecalho({ eyebrow: G.eyebrow(ctx, 'Turma'), titulo: t.nome, sub: (t.serie ? t.serie.nome : '') + ' · ' + T.rotulo('turno', t.turno) + (t.sala ? ' · ' + t.sala.nome : '') + ' · ' + (t.regente ? 'Regência: ' + t.regente.nome : 'sem regente definido'),
-          direita: [diario.aulas.length ? ui.selo('diario', diario.salvo ? 'salvo' : 'pendente', { sm: true }) : null, h('a', { class: 'btn-secondary btn-sm', href: '#/gestao/alunos?t=' + t.id }, ui.icone('person'), 'Alunos da turma')] }),
+          direita: [diario.aulas.length ? ui.selo('diario', diario.salvo ? 'salvo' : 'pendente', { sm: true }) : null, h('a', { class: 'btn-secondary btn-sm', href: '#/gestao/alunos?t=' + t.id }, ui.icone('person'), 'Alunos da turma'),
+            // E11b: atalho para a área restrita. A turma em si não mostra quem tem plano de apoio (chamada, lista e diário ficam iguais).
+            h('a', { class: 'btn-secondary btn-sm', href: '#/gestao/inclusao' }, ui.icone('diversity_3'), 'Inclusão')] }),
         h('div', { class: 'ind-band' },
           G.stat('person', 'c-aluno', 'Estudantes', String(t.estudantes), 'de ' + t.capacidade + ' vagas · ocupação de ' + Math.round(100 * t.estudantes / (t.capacidade || 1)) + '%'),
           G.stat('percent', 'c-pedag', 'Frequência no bimestre', t.freq.pct !== null ? T.percentual(t.freq.pct) : '—', t.freq.periodo ? t.freq.periodo.nome : ''),

@@ -672,6 +672,7 @@
       if (ref.escopo === 'turma') { return !!turma && ref.turma_id === turma.id; }
       return !!turma && ref.escola_id === turma.escola_id;
     }
+    if (n.ref_tabela === 'pei_registros') { var mt = db.get('pei_metas', ref.meta_id), pe = mt ? db.get('peis', mt.pei_id) : null; return !!pe && pe.estudante_id === estudanteId; }
     if ('estudante_id' in ref) { return !ref.estudante_id || ref.estudante_id === estudanteId; }
     return true;
   };
@@ -921,5 +922,97 @@
   q.destinatariosSecretaria = function (escolaId) {
     var lot = db.um('lotacoes', { escola_id: escolaId, funcao: 'secretaria_escolar' }), e = db.get('escolas', escolaId);
     return [lot ? lot.profissional_id : null, e ? e.responsavel_id : null].filter(function (id, i, a) { return !!id && a.indexOf(id) === i; });
+  };
+  /* ---------- E11b: inclusão, a escola organizando o apoio (PLANO §3.10; MD §3.9; CTX §22) ----------
+     Quem pode ver é decidido pela view (Gestão, professor da turma, família do estudante). Estas consultas nunca entram
+     em listas de turma, chamada ou diário: só as telas de inclusão as chamam. Nada aqui diz por que há apoio. */
+  var ORDEM_PEI = { vigente: 0, em_revisao: 1, em_elaboracao: 2 };
+  q.temPlanoDeApoio = function (estudanteId) { var e = db.get('estudantes', estudanteId); return !!(e && e.necessita_apoio); };
+  q.apoiosDoEstudante = function (estudanteId) { return db.select('apoios_estudante', { estudante_id: estudanteId }); };
+  q.atendimentosAeeDoEstudante = function (estudanteId) {
+    return db.select('atendimentos_aee', { estudante_id: estudanteId }).map(function (a) {
+      return Object.assign({}, a, { profissional: db.get('profissionais', a.profissional_id), sala: db.get('salas', a.sala_id) });
+    }).sort(function (a, b) { return a.dia_semana - b.dia_semana || (a.inicio < b.inicio ? -1 : 1); });
+  };
+  // PEI de um estudante, com metas (na ordem do plano) e registros de evolução (do mais novo para o mais antigo)
+  q.peiDoEstudante = function (estudanteId) {
+    var pei = db.um('peis', { estudante_id: estudanteId });
+    if (!pei) { return null; }
+    var metas = db.select('pei_metas', { pei_id: pei.id }).slice().sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); }).map(function (m) {
+      var regs = db.select('pei_registros', { meta_id: m.id }).map(function (r, i) { return Object.assign({}, r, { autor: db.get('profissionais', r.autor_id), _i: i }); })
+        .sort(function (a, b) { return a.data === b.data ? b._i - a._i : (a.data < b.data ? 1 : -1); });
+      return Object.assign({}, m, { registros: regs, ultimo: regs[0] || null });
+    });
+    var tb = q.turmaDoEstudante(estudanteId);
+    return Object.assign({}, pei, { estudante: db.get('estudantes', estudanteId), turma: tb ? q.turma(tb.id) : null, periodo: db.get('periodos', pei.periodo_id), aee: db.get('profissionais', pei.profissional_aee_id),
+      metas: metas, detalhado: metas.length > 0, apoios: q.apoiosDoEstudante(estudanteId), atendimentos: q.atendimentosAeeDoEstudante(estudanteId),
+      registros: metas.reduce(function (s, m) { return s + m.registros.length; }, 0) });
+  };
+  q.pei = function (peiId) { var p = db.get('peis', peiId); return p ? q.peiDoEstudante(p.estudante_id) : null; };
+  // Estudantes da turma com plano de apoio: orientações práticas e PEI (para o professor da turma; nunca para a chamada)
+  q.apoiosDaTurma = function (turmaId) {
+    return q.estudantesDaTurma(turmaId).filter(function (e) { return !!e.necessita_apoio; }).map(function (e) {
+      return { estudante: e, apoios: q.apoiosDoEstudante(e.id), pei: q.peiDoEstudante(e.id) };
+    });
+  };
+  // Planos de apoio da unidade (Gestão): vigentes primeiro, depois por nome
+  q.peisDaEscola = function (escolaId) {
+    return db.select('peis').map(function (p) { return q.peiDoEstudante(p.estudante_id); })
+      .filter(function (p) { return p && p.turma && p.turma.escola_id === escolaId; })
+      .sort(function (a, b) { return (ORDEM_PEI[a.situacao] - ORDEM_PEI[b.situacao]) || a.estudante.nome.localeCompare(b.estudante.nome, 'pt-BR', { numeric: true }); });
+  };
+  q.agendaAee = function (escolaId) {
+    return db.select('atendimentos_aee').map(function (a) {
+      var sala = db.get('salas', a.sala_id);
+      if (!sala || sala.escola_id !== escolaId) { return null; }
+      var tb = q.turmaDoEstudante(a.estudante_id);
+      return Object.assign({}, a, { estudante: db.get('estudantes', a.estudante_id), turma: tb ? db.get('turmas', tb.id) : null, profissional: db.get('profissionais', a.profissional_id), sala: sala });
+    }).filter(Boolean).sort(function (a, b) { return a.dia_semana - b.dia_semana || (a.inicio < b.inicio ? -1 : (a.inicio > b.inicio ? 1 : 0)); });
+  };
+  // Contagens da unidade, sem nomes (atalhos do dashboard da Gestão e painel da Secretaria)
+  q.inclusaoEscola = function (escolaId) {
+    var peis = q.peisDaEscola(escolaId), ids = {};
+    peis.forEach(function (p) { ids[p.estudante_id] = true; });
+    function conta(s) { return peis.filter(function (p) { return p.situacao === s; }).length; }
+    var atual = D.periodoAtual();
+    return { comPlano: q.estudantesDaEscola(escolaId).filter(function (e) { return !!e.necessita_apoio; }).length, peis: peis.length,
+      vigentes: conta('vigente'), emElaboracao: conta('em_elaboracao'), emRevisao: conta('em_revisao'),
+      emAee: db.select('atendimentos_aee').map(function (a) { return a.estudante_id; }).filter(function (id, i, a) { return ids[id] && a.indexOf(id) === i; }).length,
+      registrosPeriodo: db.select('pei_registros', function (r) { var m = db.get('pei_metas', r.meta_id), p = m ? db.get('peis', m.pei_id) : null; return !!p && ids[p.estudante_id] && (!atual || (r.data >= atual.inicio && r.data <= atual.fim)); }).length,
+      versoesAdaptadas: db.select('adaptacoes', function (a) { return a.ref_tabela === 'atividades' && ids[a.estudante_id]; }).length,
+      diario: db.select('diario_casa_escola', function (r) { return ids[r.estudante_id]; }).length };
+  };
+  // Diário casa–escola de um estudante: os dois lados, do mais novo para o mais antigo
+  q.diarioCasaEscola = function (estudanteId) {
+    return db.select('diario_casa_escola', { estudante_id: estudanteId }).map(function (r, i) {
+      var autor = r.autor_tipo === 'familia' ? db.get('responsaveis', r.autor_id) : db.get('profissionais', r.autor_id);
+      return Object.assign({}, r, { autor: autor, _i: i });
+    }).sort(function (a, b) { return a.data === b.data ? b._i - a._i : (a.data < b.data ? 1 : -1); });
+  };
+  // Adaptação de uma atividade ou avaliação para UM estudante. Sem estudante, não devolve nada: ninguém "descobre" que existe.
+  q.adaptacaoPara = function (refTabela, refId, estudanteId) {
+    if (!estudanteId) { return null; }
+    return db.um('adaptacoes', { ref_tabela: refTabela, ref_id: refId, estudante_id: estudanteId });
+  };
+  // Para quem publicou (professor) ou coordena (Gestão): as adaptações de um item, com o estudante
+  q.adaptacoesDe = function (refTabela, refId) {
+    return db.select('adaptacoes', { ref_tabela: refTabela, ref_id: refId }).map(function (a) { return Object.assign({}, a, { estudante: db.get('estudantes', a.estudante_id) }); });
+  };
+  // Rede: uma linha de agregados por escola, em ordem alfabética (sem classificação), e os totais
+  q.inclusaoRede = function () {
+    var linhas = db.select('indicadores_inclusao_escola').map(function (i) {
+      var e = db.get('escolas', i.escola_id), ind = db.get('indicadores_escola', i.escola_id);
+      return e ? Object.assign({}, i, { escola: e, estudantes: ind ? ind.estudantes : 0, pct: ind && ind.estudantes ? arred(100 * i.estudantes_plano_apoio / ind.estudantes, 1) : null }) : null;
+    }).filter(Boolean).sort(function (a, b) { return a.escola.nome_curto.localeCompare(b.escola.nome_curto, 'pt-BR'); });
+    var porTipo = {}, itens = {};
+    linhas.forEach(function (l) {
+      Object.keys(l.por_tipo_apoio || {}).forEach(function (c) { porTipo[c] = (porTipo[c] || 0) + l.por_tipo_apoio[c]; });
+      Object.keys(l.acessibilidade || {}).forEach(function (k) { itens[k] = itens[k] || { tem: 0, falta: 0 }; itens[k][l.acessibilidade[k] === 'tem' ? 'tem' : 'falta']++; });
+    });
+    var estudantes = soma(linhas, 'estudantes'), comPlano = soma(linhas, 'estudantes_plano_apoio');
+    return { escolas: linhas, porTipo: porTipo, acessibilidade: itens,
+      totais: { escolas: linhas.length, estudantes: estudantes, comPlano: comPlano, pct: estudantes ? arred(100 * comPlano / estudantes, 1) : null, emAee: soma(linhas, 'estudantes_aee'),
+        salasRecursos: soma(linhas, 'salas_recursos'), escolasComSala: linhas.filter(function (l) { return l.salas_recursos > 0; }).length, profissionaisApoio: soma(linhas, 'profissionais_apoio'),
+        interpretes: soma(linhas, 'interpretes_libras'), vagasTransporte: soma(linhas, 'vagas_transporte_adaptado') } };
   };
 })(window.BFCO);

@@ -1,4 +1,4 @@
-/* js/apresentacao/passos.js — conteúdo e composição dos 13 passos da apresentação (CTX §16; PLANO §3.2 C1, §6 E8).
+/* js/apresentacao/passos.js — conteúdo e composição dos 14 passos da apresentação (CTX §16; PLANO §3.2 C1, §6 E8).
    Cada passo: { rotulo, tom: 'navy' | 'claro', render(A, n) → <section class="ap-passo"> }. A = BFCO.apresentacao
    (apresentacao.js): A.coluna() monta a coluna de texto, A.previaDesktop()/A.previaCelular() montam a TELA REAL do perfil
    (mesma view, mesmos componentes, mesmo BFCO.db) dentro de uma moldura inerte, e A.verNaDemo() leva à rota exata.
@@ -166,7 +166,27 @@
       A.previaCelular('#/academy/curso/' + CURSO_EXEMPLO + e)]);
   }
 
-  /* ---------- 10. Indicadores e impacto pretendido ---------- */
+  /* ---------- 10. Inclusão e acessibilidade (E11a e E11b; CTX §16, §22) ---------- */
+  var RESP_INCLUSAO = 'resp-002', EST_INCLUSAO = 'est-002';   // Responsável 02 e Estudante 02: personas de inclusão da demonstração
+  function inclusao(A, n) {
+    var est = q.estudante(EST_INCLUSAO), nome = est ? est.nome : 'Estudante 02';
+    var eFam = '?responsavel=' + RESP_INCLUSAO + '&estudante=' + EST_INCLUSAO, eEst = '?estudante=' + EST_INCLUSAO;
+    return passoSecao('is-dividido is-celular', [
+      A.coluna({ n: n, rotulo: 'Inclusão e acessibilidade', icone: 'diversity_3', familia: 'c-aluno',
+        titulo: 'A mesma plataforma para todos.',
+        lead: 'Acessibilidade para quem usa e organização do apoio para a escola, dentro da rotina que a turma inteira já tem.',
+        extra: [
+          h('ul', { class: 'ap-pontos' },
+            A.ponto('view_timeline', 'c-aluno', 'Rotina visual e atividade adaptada para a ' + nome + ', com pictogramas e “Ouvir”. Os colegas veem a atividade da turma.'),
+            A.ponto('sign_language', 'c-com', 'Comunicado em linguagem simples e com quadro de Libras para o Responsável 02.'),
+            A.ponto('diversity_3', 'c-aluno', 'Plano de apoio (PEI) acompanhado pela escola e pela família, com diário casa–escola.'),
+            A.ponto('account_balance', 'c-rede', 'Na Secretaria, só números agregados por unidade, em ordem alfabética.'))],
+        acoes: [A.verNaDemo('#/familia/plano-de-apoio' + eFam), A.atalho('Rotina da ' + nome, '#/estudante/rotina' + eEst), A.atalho('Apoios da turma', '#/professor/apoios?turma=hz-5a'), A.atalho('Rede: só agregados', '#/secretaria/inclusao')],
+        nota: 'A plataforma registra o apoio, nunca o motivo: nenhuma informação de saúde aparece em nenhuma tela. Pictogramas e quadro de Libras são ilustrativos.' }),
+      A.previaCelular('#/familia/plano-de-apoio' + eFam)]);
+  }
+
+  /* ---------- 11. Indicadores e impacto pretendido ---------- */
   function indicadores(A, n) {
     var S = BFCO.views.secretaria.comum, t = q.totaisRede(), ac = q.academyRede().totais, rede = q.rede();
     var stats = [
@@ -199,7 +219,7 @@
           S.graficoFrequenciaEscolas(null, { nota: 'Escala de 0 a 100%. Ordem alfabética, sem classificação; a linha tracejada é a média ponderada da rede.' })))]);
   }
 
-  /* ---------- 11. White label ---------- */
+  /* ---------- 12. White label ---------- */
   function whiteLabel(A, n) {
     var marca = BFCO.store.get('marca');
     var seg = ui.seg({ rotulo: 'Identidade em uso', classe: 'ap-marca-seg', valor: marca,
@@ -219,7 +239,7 @@
       A.previaDesktop('#/gestao?escola=hz', { aberta: true })]);
   }
 
-  /* ---------- 12. Governança e implantação ---------- */
+  /* ---------- 13. Governança e implantação ---------- */
   var FASES = [
     ['Conceito e demonstração', 'Apresentação e protótipo interativo com dados fictícios, para validação comercial inicial.'],
     ['Descoberta', 'Ouvir Secretaria, direção, professores e famílias. Mapear processos, grade oficial, sistemas existentes e requisitos. Definir a oferta da Academy.'],
@@ -245,7 +265,7 @@
       h('p', { class: 'ap-nota' }, 'Roadmap proposto, a validar. Escopo, prioridades, cronograma e custos só se definem depois das conversas institucionais.')]);
   }
 
-  /* ---------- 13. Encerramento ---------- */
+  /* ---------- 14. Encerramento ---------- */
   var PROXIMOS = [
     'Conversa de descoberta com a Secretaria de Educação, direção, professores e famílias.',
     'Mapeamento dos processos, da grade oficial, dos sistemas existentes e dos requisitos da rede.',
@@ -278,6 +298,7 @@
     { rotulo: 'Família', tom: 'claro', render: familia },
     { rotulo: 'Estudante', tom: 'claro', render: estudante },
     { rotulo: 'BF&CO. Academy', tom: 'claro', render: academy },
+    { rotulo: 'Inclusão e acessibilidade', tom: 'claro', render: inclusao },
     { rotulo: 'Indicadores e impacto pretendido', tom: 'claro', render: indicadores },
     { rotulo: 'White label', tom: 'claro', render: whiteLabel },
     { rotulo: 'Governança e implantação', tom: 'claro', render: governanca },

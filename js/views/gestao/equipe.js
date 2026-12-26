@@ -5,8 +5,8 @@
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, q = BFCO.q;
   var P = BFCO.views.comum.partes, G = BFCO.views.gestao.comum, O = BFCO.views.comum.oper;
-  var FUNCOES = ['professor', 'direcao', 'coordenacao', 'secretaria_escolar', 'apoio', 'nutricao', 'gestao_rede'];
-  var ICONE = { professor: 'menu_book', direcao: 'school', coordenacao: 'supervisor_account', secretaria_escolar: 'badge', apoio: 'handyman', nutricao: 'restaurant', gestao_rede: 'account_balance' };
+  var FUNCOES = ['professor', 'professor_aee', 'direcao', 'coordenacao', 'secretaria_escolar', 'apoio_escolar', 'apoio', 'nutricao', 'gestao_rede'];
+  var ICONE = { professor: 'menu_book', direcao: 'school', coordenacao: 'supervisor_account', secretaria_escolar: 'badge', apoio: 'handyman', nutricao: 'restaurant', gestao_rede: 'account_balance', professor_aee: 'diversity_3', apoio_escolar: 'support' };
 
   BFCO.views.gestao.equipe = {
     titulo: function () { return 'Equipe'; },

@@ -76,7 +76,9 @@
           h('a', { class: 'atalho', href: '#/gestao/alunos' }, ui.cti('person', 'c-aluno', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Alunos'), h('span', { class: 'atalho-sub' }, 'Busca, filtros e cadastro simulado'))),
           h('a', { class: 'atalho', href: '#/gestao/turmas' }, ui.cti('class', 'c-rede', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Turmas'), h('span', { class: 'atalho-sub' }, 'Cards, tabela e grade'))),
           h('a', { class: 'atalho', href: '#/gestao/comunicacao' }, ui.cti('campaign', 'c-com', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Comunicação'), h('span', { class: 'atalho-sub' }, 'Comunicados, atendimento, reuniões'))),
-          h('a', { class: 'atalho', href: '#/gestao/merenda' }, ui.cti('restaurant', 'c-oper', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Merenda'), h('span', { class: 'atalho-sub' }, 'Cardápio, execução e estoque')))), { classe: 'card-liso' }),
+          h('a', { class: 'atalho', href: '#/gestao/merenda' }, ui.cti('restaurant', 'c-oper', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Merenda'), h('span', { class: 'atalho-sub' }, 'Cardápio, execução e estoque'))),
+          // E11b: atalho para a área restrita de inclusão. Nenhum nome e nenhum número de estudante aparece no dashboard.
+          h('a', { class: 'atalho', href: '#/gestao/inclusao' }, ui.cti('diversity_3', 'c-aluno', { tam: 'sm' }), h('span', { class: 'atalho-txt' }, h('span', { class: 'atalho-rotulo' }, 'Inclusão'), h('span', { class: 'atalho-sub' }, 'Planos de apoio e AEE · acesso restrito')))), { classe: 'card-liso' }),
         h('p', { class: 'legenda' }, T.avisos.dadosFicticios));
     },
     acoes: { usarHorizonte: G.usarHorizonte }

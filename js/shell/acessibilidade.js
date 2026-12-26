@@ -45,7 +45,7 @@
     if (!(l && l.ouvir) && ui.ouvir && !rotaLeEmVoz()) { ui.ouvir.parar(); }
   }
   // Rotina e cartões leem em voz alta por função própria, com a chave "ouvir" ligada ou não
-  function rotaLeEmVoz() { var a = BFCO.router.atual(); var def = a ? (a.rotaDef || a.def) : null; return !!def && (def.viewNome === 'rotina' || def.viewNome === 'comunicar'); }
+  function rotaLeEmVoz() { var a = BFCO.router.atual(); var def = a ? (a.rotaDef || a.def) : null; return !!def && ['rotina', 'comunicar', 'atividade', 'compromisso', 'planoApoio', 'apoios', 'pei'].indexOf(def.viewNome) >= 0; }
 
   /* ---------- chaves (popover, página cheia e F14 usam a mesma lista) ---------- */
   function estadoTxt(v) { return v ? 'Ligado' : 'Desligado'; }

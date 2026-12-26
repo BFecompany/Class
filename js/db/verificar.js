@@ -173,7 +173,7 @@
 
     /* ---- 8. Privacidade e conteúdo ---- */
     var nomesRuins = [];
-    var RE_PSEUDO = /^(Estudante( EM)? \d{2,3}|Responsável( EM)? \d{2,3}|Professor\(a\)( EM)? \d{2}|Direção \d{2}|Coordenação \d{2}|Secretaria escolar \d{2}|Nutricionista \d{2}|Gestão da rede \d{2}|Apoio escolar \d{2})$/;
+    var RE_PSEUDO = /^(Estudante( EM)? \d{2,3}|Responsável( EM)? \d{2,3}|Professor\(a\)( EM)? \d{2}|Direção \d{2}|Coordenação \d{2}|Secretaria escolar \d{2}|Nutricionista \d{2}|Gestão da rede \d{2}|Apoio escolar \d{2}|Professor\(a\) AEE \d{2}|Profissional de apoio \d{2})$/;
     ['estudantes', 'responsaveis', 'profissionais'].forEach(function (n) { db.select(n).forEach(function (l) { if (!RE_PSEUDO.test(l.nome)) { nomesRuins.push(n + ':' + l.nome); } }); });
     conferir('Nomes de pessoas são só pseudônimos numerados', nomesRuins.length === 0, nomesRuins.slice(0, 5).join(' · '));
     var camposProibidos = [];
@@ -207,6 +207,27 @@
     esquema.nomes.forEach(function (n) { var l0 = db.select(n)[0]; if (l0) { Object.keys(l0).forEach(function (k) { if (/diagn|^cid$|cid_|laudo|defici|transtorno|condicao|sindrome/i.test(k)) { camposSaude.push(n + '.' + k); } }); } });
     conferir('Nenhum campo de diagnóstico, CID, laudo ou condição em tabela alguma', camposSaude.length === 0, camposSaude.join(' · '));
     conferir('Nenhum texto do dataset cita diagnóstico, CID, laudo, portador ou nome de condição', !/diagn[oó]stic|\bCID\b|\blaudo|portador|autis|\bTEA\b|\bTDAH\b|s[ií]ndrome|defici[eê]n|transtorno/i.test(db.serializar(db.snapshot())));
+
+    /* ---- 8c. Inclusão, camada 2 (E11b; PLANO §5.6; CTX §22) ---- */
+    var hzPlano = q.estudantesDaEscola('hz').filter(function (e) { return !!e.necessita_apoio; }), incHz = db.um('indicadores_inclusao_escola', { escola_id: 'hz' }), incRede = q.inclusaoRede();
+    conferir('Inclusão: Estudante 02 tem plano de apoio e o Estudante 01 não', q.temPlanoDeApoio('est-002') && !q.temPlanoDeApoio('est-001'));
+    conferir('Inclusão: agregado da Horizonte = estudantes com plano de apoio nos registros', !!incHz && incHz.estudantes_plano_apoio === hzPlano.length, (incHz ? incHz.estudantes_plano_apoio : '?') + ' · ' + hzPlano.length);
+    conferir('Inclusão: todo estudante com plano de apoio da Horizonte tem PEI e orientações; ninguém sem plano tem', hzPlano.every(function (e) { return db.count('peis', { estudante_id: e.id }) === 1 && db.count('apoios_estudante', { estudante_id: e.id }) >= 1; }) && db.select('peis').concat(db.select('apoios_estudante'), db.select('atendimentos_aee'), db.select('diario_casa_escola'), db.select('adaptacoes')).every(function (l) { return q.temPlanoDeApoio(l.estudante_id); }));
+    conferir('Inclusão: por tipo de apoio da Horizonte bate com apoios_estudante', !!incHz && Object.keys(incHz.por_tipo_apoio).every(function (c) { return incHz.por_tipo_apoio[c] === db.select('apoios_estudante', { categoria: c }).map(function (a) { return a.estudante_id; }).filter(function (id, i, a) { return a.indexOf(id) === i; }).length; }));
+    conferir('Inclusão: sala de recursos, profissional de apoio e estudantes em AEE da Horizonte batem com os registros', !!incHz && incHz.salas_recursos === db.count('salas', { escola_id: 'hz', tipo: 'recursos' }) && incHz.profissionais_apoio === db.count('lotacoes', { escola_id: 'hz', funcao: 'apoio_escolar' }) && incHz.estudantes_aee === q.inclusaoEscola('hz').emAee, incHz ? incHz.estudantes_aee : '');
+    var pei2 = q.peiDoEstudante('est-002');
+    conferir('Inclusão: PEI da Estudante 02 vigente no 3º bimestre, com 3 metas e 2 a 3 registros em cada', !!pei2 && pei2.situacao === 'vigente' && pei2.periodo_id === 'per-2026-3' && pei2.metas.length === 3 && pei2.metas.every(function (m) { return m.registros.length >= 2 && m.registros.length <= 3 && !!m.descricao_simples; }) && pei2.familia_participou === true);
+    conferir('Inclusão: 4 orientações de apoio e AEE 2 vezes por semana no contraturno, na sala de recursos', !!pei2 && pei2.apoios.length === 4 && pei2.atendimentos.length === 2 && pei2.atendimentos.every(function (a) { return a.sala_id === 'hz-srm' && a.inicio >= '13:00' && a.profissional_id === 'prof-aee-01'; }));
+    conferir('Inclusão: os demais PEIs da Horizonte não têm metas detalhadas', q.peisDaEscola('hz').filter(function (p) { return p.estudante_id !== 'est-002'; }).every(function (p) { return !p.detalhado && (p.situacao === 'vigente' || p.situacao === 'em_elaboracao'); }));
+    var dce = q.diarioCasaEscola('est-002');
+    conferir('Inclusão: diário casa–escola com 6 registros da semana anterior, dos dois lados', dce.length === 6 && dce.some(function (r) { return r.autor_tipo === 'familia'; }) && dce.some(function (r) { return r.autor_tipo === 'escola'; }) && dce.every(function (r) { return r.data < D.HOJE && r.data >= D.somarDias(D.HOJE, -7) && !!r.autor; }));
+    conferir('Inclusão: nenhuma atividade do seed tem versão adaptada', db.count('adaptacoes', { ref_tabela: 'atividades' }) === 0);
+    igual('Inclusão: 8 linhas de indicadores, uma por escola', incRede.escolas.length, 8);
+    conferir('Inclusão: escolas em ordem alfabética', incRede.escolas.map(function (l) { return l.escola.nome_curto; }).join('|') === incRede.escolas.map(function (l) { return l.escola.nome_curto; }).slice().sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).join('|'));
+    conferir('Inclusão: nas demais escolas, plano de apoio em cerca de 4% das matrículas', incRede.escolas.filter(function (l) { return l.escola_id !== 'hz'; }).every(function (l) { return l.pct >= 3.5 && l.pct <= 4.5; }), incRede.escolas.map(function (l) { return l.pct; }).join(' · '));
+    conferir('Inclusão: cada item de acessibilidade física tem ao menos uma escola com "falta"', ['rampa', 'banheiro_adaptado', 'piso_tatil', 'sinalizacao'].every(function (k) { return incRede.acessibilidade[k] && incRede.acessibilidade[k].falta >= 1 && incRede.acessibilidade[k].tem + incRede.acessibilidade[k].falta === 8; }));
+    conferir('Inclusão: os indicadores da rede não trazem nome nem id de estudante', !/est-|Estudante/.test(JSON.stringify(db.select('indicadores_inclusao_escola'))));
+    conferir('Comunicado da reunião pedagógica bate com a grade (aula da manhã às 7h)', (function () { var c = db.get('comunicados', 'com-003'), h1 = q.horariosDoDia('hz-5a', D.HOJE)[0]; return !!c && !!h1 && h1.inicio === '07:00' && /começam às 7h/.test(c.corpo) && /começa às 7h/.test(c.texto_simples) && !/9h na segunda|aulas?[^.]*9h/.test(c.titulo + ". " + c.corpo + " " + c.texto_simples); })());
 
     /* ---- 9. Determinismo ---- */
     var soma1 = db.somaVerificacao();

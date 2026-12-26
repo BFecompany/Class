@@ -782,3 +782,71 @@ div.atv-card:hover,li.atv-card:hover{border-color:var(--border);box-shadow:none;
 .caa-cheio-aviso:empty{display:none;}
 .caa-cheio-ft{flex-wrap:wrap;justify-content:center;}
 .caa-cheio-nota{flex-basis:100%;text-align:center;}
+
+/* ---------- E11b: inclusão, a escola organizando o apoio (PLANO §3.10; CTX §22) ----------
+   Versão adaptada (.adapt), orientações de apoio (.apoio-*), metas do PEI (.meta-pei, .evo-*), diário casa–escola (.dce-*)
+   e as telas S13, G17, G18, P9, F15 e F16. Pictogramas reaproveitam .rotina-pic; nada aqui usa cor como único sinal. */
+.adapt,.adapt-form{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--border);border-left:3px solid var(--cat-violet);border-radius:var(--r);background:var(--surface-2);}
+.adapt-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);}
+.adapt-hd-txt{display:flex;flex-direction:column;gap:4px;flex:1 1 16ch;min-width:0;}
+.adapt-titulo{font-family:var(--font-serif);font-size:calc(16px * var(--txt-escala));font-weight:700;line-height:1.25;color:var(--txt-1);}
+.adapt-passos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.adapt-passo{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2);background:var(--surface);border:1px solid var(--border-2);border-radius:var(--r);}
+.adapt-passo-txt{flex:1 1 auto;min-width:0;font-size:calc(15px * var(--txt-escala));line-height:1.45;color:var(--txt-1);overflow-wrap:anywhere;}
+.adapt.is-ampliada .adapt-passo-txt{font-size:calc(18px * var(--txt-escala));}
+.adapt-nota{display:flex;align-items:center;gap:var(--space-2);font-size:calc(13px * var(--txt-escala));color:var(--txt-2);}
+.adapt-tipos{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);}
+.adapt-tipos .check{min-height:32px;}
+.adapt-fieldset{margin:0;padding:0;border:0;min-width:0;}
+.adapt-fieldset > legend{padding:0;margin-bottom:var(--space-2);}
+.adapt-orienta{display:flex;flex-direction:column;gap:var(--space-2);}
+
+.apoio-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.apoio-item{display:flex;align-items:flex-start;gap:var(--space-3);}
+.apoio-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.apoio-k{font-size:calc(11.5px * var(--txt-escala));font-weight:600;letter-spacing:.02em;color:var(--txt-3);}
+.apoio-orientacao{font-size:calc(14px * var(--txt-escala));line-height:1.45;color:var(--txt-1);overflow-wrap:anywhere;}
+.apoio-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;}
+@container (min-width: 1100px){.apoio-grade{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.apoio-grade > *{min-width:0;}
+.apoio-corpo{gap:var(--space-4);}
+
+.meta-pei-lista{display:flex;flex-direction:column;gap:var(--space-3);}
+.meta-pei{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);}
+.meta-pei-hd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2) var(--space-3);}
+.meta-pei-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 18ch;min-width:0;}
+.meta-pei-k{font-size:calc(11.5px * var(--txt-escala));font-weight:600;letter-spacing:.02em;color:var(--txt-3);}
+.meta-pei-titulo{font-family:var(--font);font-size:calc(14.5px * var(--txt-escala));font-weight:600;line-height:1.4;color:var(--txt-1);overflow-wrap:anywhere;}
+.evo-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.evo-item{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);padding:var(--space-2) 0;border-top:1px solid var(--border-2);font-size:calc(13px * var(--txt-escala));}
+.evo-quando{flex:0 0 auto;font-size:calc(12px * var(--txt-escala));color:var(--txt-3);}
+.evo-txt{flex:1 1 20ch;min-width:0;color:var(--txt-1);overflow-wrap:anywhere;}
+.evo-autor{color:var(--txt-3);}
+
+.dce-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.dce-item{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border-hover);border-radius:var(--r);}
+.dce-item.is-escola{border-left-color:var(--navy);}
+.dce-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);font-size:calc(12.5px * var(--txt-escala));color:var(--txt-2);}
+.dce-quem{font-weight:600;color:var(--txt-1);}
+.dce-quando{color:var(--txt-3);}
+.dce-marcas{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);}
+.dce-marca{display:inline-flex;align-items:center;gap:var(--space-2);min-width:0;}
+.dce-pic{width:36px;height:36px;border-radius:var(--r);}
+.dce-pic .mat{font-size:calc(22px * var(--txt-escala));}
+.dce-marca-txt{font-size:calc(13.5px * var(--txt-escala));font-weight:500;color:var(--txt-1);}
+.dce-txt{font-size:calc(14px * var(--txt-escala));line-height:1.5;color:var(--txt-1);overflow-wrap:anywhere;}
+.dce-escolha{margin:0;padding:0;border:0;min-width:0;}
+.dce-escolha > legend{padding:0;margin-bottom:var(--space-2);}
+.dce-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);}
+.dce-opcao{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-height:76px;padding:var(--space-2);background:var(--surface);border:2px solid var(--border);border-radius:var(--r);text-align:center;cursor:pointer;}
+.dce-opcao input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.dce-opcao:has(input:checked){border-color:var(--brand-primary);background:var(--acc-bg);}
+.dce-opcao:has(input:focus-visible){outline:2px solid var(--brand-primary);outline-offset:2px;}
+.dce-opcao:has(input:checked) .dce-opcao-txt{font-weight:700;}
+.dce-opcao:has(input:checked) .dce-opcao-txt::after{content:" ✓";}
+.dce-opcao-txt{font-size:calc(12.5px * var(--txt-escala));line-height:1.25;color:var(--txt-1);overflow-wrap:anywhere;}
+
+.det-pei .det-sec{padding-top:var(--space-3);border-top:1px solid var(--border-2);}
+.view-fam-plano .meta-pei-lista > .mais-titulo{margin:0;}
+.inc-falta{margin:0;}
+.view-gestao-inicio .atalhos{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));}

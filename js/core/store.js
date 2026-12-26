@@ -14,7 +14,7 @@
     personaFamilia: 'resp-001',      // resp-001 · resp-002 (persona de inclusão, E11a): qual responsável o perfil Família representa
     layoutMobile: 'celular',         // celular · web
     marca: 'bfco',                   // bfco · rede
-    passoApresentacao: 1             // 1–13
+    passoApresentacao: 1             // 1 ao total de passos (BFCO.apresentacao.TOTAL)
   };
   var VALORES = {
     perfil: [null, 'secretaria', 'gestao', 'professor', 'familia', 'estudante'],

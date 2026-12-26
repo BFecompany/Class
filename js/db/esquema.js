@@ -95,7 +95,18 @@
     /* 3.9 Inclusão e acessibilidade (E11a; CTX §22). Nenhuma tabela guarda diagnóstico, CID, laudo ou nome de condição */
     preferencias_acessibilidade: { prefixo: 'pac', fks: {}, ref: { tabela: 'pessoa_tipo', id: 'pessoa_id', mapa: { responsavel: 'responsaveis', estudante: 'estudantes', profissional: 'profissionais' } } },
     mudancas_rotina:    { prefixo: 'mud', fks: { turma_id: 'turmas' } },
-    cartoes_comunicacao: { prefixo: 'caa', fks: {} }
+    cartoes_comunicacao: { prefixo: 'caa', fks: {} },
+
+    /* 3.9 (E11b) A escola organizando o apoio: o que ajuda, plano, metas e evolução. Sem diagnóstico, CID ou laudo.
+       adaptacoes nasce vazia (só em tempo de execução para atividades); indicadores_inclusao_escola é só agregado */
+    apoios_estudante:   { prefixo: 'apo', fks: { estudante_id: 'estudantes' } },
+    peis:               { prefixo: 'pei', fks: { estudante_id: 'estudantes', periodo_id: 'periodos', profissional_aee_id: 'profissionais' } },
+    pei_metas:          { prefixo: 'meta', fks: { pei_id: 'peis' } },
+    pei_registros:      { prefixo: 'peir', fks: { meta_id: 'pei_metas', autor_id: 'profissionais' } },
+    atendimentos_aee:   { prefixo: 'aee', fks: { estudante_id: 'estudantes', profissional_id: 'profissionais', sala_id: 'salas' } },
+    adaptacoes:         { prefixo: 'adp', fks: { estudante_id: 'estudantes' }, ref: { tabela: 'ref_tabela', id: 'ref_id' } },
+    diario_casa_escola: { prefixo: 'dce', fks: { estudante_id: 'estudantes' }, ref: { tabela: 'autor_tipo', id: 'autor_id', mapa: { familia: 'responsaveis', escola: 'profissionais' } } },
+    indicadores_inclusao_escola: { prefixo: 'iinc', fks: { escola_id: 'escolas' } }
   };
 
   Object.keys(T).forEach(function (nome) { T[nome].nome = nome; T[nome].pk = T[nome].pk || 'id'; });

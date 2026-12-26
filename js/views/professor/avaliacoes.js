@@ -3,7 +3,9 @@
    chave "Publicar à família e ao estudante". Salvar escreve em `notas` e em `avaliacoes.publicada_familia`; o boletim da
    Família (F6) e as avaliações do Estudante (E8) leem as mesmas tabelas e só mostram o que está publicado.
    Lista sempre em ordem alfabética: sem ranking, sem média da turma, sem comparação entre estudantes (CLAUDE.md regra 6).
-   Nota digitada é convertida em número antes de gravar e nunca vira HTML (K10). Um .btn-primary só na janela. */
+   Nota digitada é convertida em número antes de gravar e nunca vira HTML (K10). Um .btn-primary só na janela.
+   E11b: a adaptação indicada para a avaliação (tempo extra, ledor, enunciado em áudio) de quem tem plano de apoio na turma
+   aparece SÓ dentro das janelas do professor ("Lançar notas" e "Preparar"), nunca na lista da página nem para a turma. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, D = BFCO.datas, q = BFCO.q, db = BFCO.db;
@@ -52,6 +54,62 @@
     return { passouAPublicar: passouAPublicar, recolheu: !publicar && a.publicada_familia };
   }
 
+  /* ---------- E11b: adaptação indicada na avaliação (só nas janelas do professor) ---------- */
+  function salvarAdaptacoes(avaliacaoId, mapa) {
+    db.lote(function () {
+      Object.keys(mapa).forEach(function (estId) {
+        var tipos = mapa[estId], atual = q.adaptacaoPara('avaliacoes', avaliacaoId, estId);
+        if (!tipos.length) { if (atual) { db.remove('adaptacoes', atual.id); } return; }
+        if (atual) { if ((atual.tipos || []).join(',') !== tipos.join(',')) { db.update('adaptacoes', atual.id, { tipos: tipos }); } }
+        else if (q.temPlanoDeApoio(estId)) { db.insert('adaptacoes', { ref_tabela: 'avaliacoes', ref_id: avaliacaoId, estudante_id: estId, tipos: tipos, texto_adaptado: null }); }
+      });
+    });
+  }
+  // Uma linha por estudante da turma com plano de apoio, com as três adaptações de avaliação. Sem ninguém: não existe bloco.
+  function blocoAdaptacao(a, marcar) {
+    var I = BFCO.views.comum.inclusao, lista = q.apoiosDaTurma(a.turma_id), caixas = {};
+    if (!lista.length) { return null; }
+    var el = h('section', { class: 'adapt-form', 'aria-labelledby': 'ava-adapt-h' },
+      h('div', { class: 'adapt-hd' }, ui.cti('tune', 'c-pedag', { tam: 'sm' }), h('div', { class: 'adapt-hd-txt' }, h('h3', { class: 'adapt-titulo', id: 'ava-adapt-h' }, 'Adaptação indicada'), h('span', { class: 'field-hint' }, 'Só você vê este bloco. Vale para esta avaliação e não muda a nota nem o conteúdo cobrado.'))),
+      lista.map(function (item) {
+        var atual = q.adaptacaoPara('avaliacoes', a.id, item.estudante.id), tipos = atual ? atual.tipos || [] : [];
+        caixas[item.estudante.id] = {};
+        return h('fieldset', { class: 'field adapt-fieldset' }, h('legend', { class: 'field-label' }, item.estudante.nome),
+          h('div', { class: 'adapt-tipos' }, I.TIPOS_AVALIACAO.map(function (t) {
+            var id = 'ava-adapt-' + item.estudante.id + '-' + t;
+            var c = caixas[item.estudante.id][t] = h('input', { type: 'checkbox', id: id, checked: tipos.indexOf(t) >= 0, onchange: marcar });
+            return h('label', { class: 'check', for: id }, c, T.rotulo('tipoAdaptacao', t));
+          })));
+      }));
+    return { el: el, salvar: function () {
+      var mapa = {};
+      Object.keys(caixas).forEach(function (estId) { mapa[estId] = I.TIPOS_AVALIACAO.filter(function (t) { return caixas[estId][t].checked; }); });
+      salvarAdaptacoes(a.id, mapa);
+    } };
+  }
+  // Avaliação ainda não aplicada: a janela "Preparar" só traz os dados e a adaptação indicada
+  function abrirPreparo(abridor, avaliacaoId) {
+    var a = db.get('avaliacoes', avaliacaoId);
+    if (!a) { return null; }
+    var disc = db.get('disciplinas', a.disciplina_id), turma = q.turma(a.turma_id), sujo = false, janela;
+    var bloco = blocoAdaptacao(a, function () { sujo = true; });
+    function salvar() {
+      if (bloco) { bloco.salvar(); }
+      sujo = false;
+      janela.fechar('acao');
+      ui.toast(bloco ? 'Adaptação indicada salva na demonstração' : T.toasts.acaoSimulada, { icone: 'tune' });
+      O.refoco('ava-prep-' + avaliacaoId);
+    }
+    var form = h('form', { class: 'stack', novalidate: true, onsubmit: function (ev) { ev.preventDefault(); salvar(); } },
+      P.dl([['Componente', disc ? disc.nome : '—'], ['Aplicação em', h('span', { class: 'mono' }, D.fmt(a.data))], ['Bimestre', (db.get('periodos', a.periodo_id) || {}).nome || '—']]),
+      bloco ? bloco.el : h('div', { class: 'callout' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, 'Sem adaptação a indicar'), h('p', null, 'Nenhum estudante desta turma tem plano de apoio registrado.'))),
+      h('p', { class: 'small txt-3' }, 'As notas são lançadas depois da aplicação.'),
+      h('button', { type: 'submit', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' }, 'Salvar'));
+    janela = ui.janela.abrir({ titulo: 'Preparar avaliação', subtitulo: a.titulo + (turma ? ' · ' + turma.nome : ''), icone: 'grading', familia: 'c-pedag', largura: 560, corpo: form, abridor: abridor, sujo: function () { return sujo; },
+      rodape: [h('button', { type: 'button', class: 'btn-secondary', onclick: function () { janela.fechar('cancelar'); } }, 'Cancelar'), h('button', { type: 'button', class: 'btn-primary', onclick: salvar }, ui.icone('save'), 'Salvar')] });
+    return janela;
+  }
+
   /* ---------- janela "Lançar notas" ---------- */
   function abrirNotas(abridor, avaliacaoId) {
     var a = db.get('avaliacoes', avaliacaoId);
@@ -82,6 +140,8 @@
         h('span', { class: 'field-hint' }, 'Publicada, a nota aparece no boletim da família e nas avaliações do estudante. Cada um vê só a própria nota.')),
       h('div', { class: 'cfg-ctl' }, estado, h('span', { class: 'tgl' }, chk, h('span', { class: 'tgl-track' }), h('span', { class: 'tgl-thumb' }))));
 
+    var blocoAd = blocoAdaptacao(a, marcar);
+
     function salvar() {
       var valores = {}, primeiro = null, preenchidas = 0;
       campos.forEach(function (c) {
@@ -96,6 +156,7 @@
       if (chk.checked && !preenchidas) { erro('Lance pelo menos uma nota antes de publicar.'); campos[0] && campos[0].input.focus(); return; }
       erro(null);
       var r = salvarNotas(avaliacaoId, valores, chk.checked);
+      if (blocoAd) { blocoAd.salvar(); }
       sujo = false;
       janela.fechar('acao');
       var familiaVe = chk.checked && valores['est-001'] !== undefined && valores['est-001'] !== null;
@@ -108,7 +169,7 @@
       h('div', { class: 'callout info' }, ui.icone('info'), h('div', null, h('span', { class: 'callout-k' }, 'Notas do currículo oficial'),
         h('p', null, 'Escala de 0 a 10. Deixe em branco quem ainda não tem nota. A lista está em ordem alfabética: não há ranking nem média da turma.'))),
       P.dl([['Componente', disc ? disc.nome : '—'], ['Aplicada em', h('span', { class: 'mono' }, D.fmt(a.data))], ['Bimestre', (db.get('periodos', a.periodo_id) || {}).nome || '—']]),
-      erroGeral, lista, publicar,
+      erroGeral, lista, blocoAd ? blocoAd.el : null, publicar,
       h('button', { type: 'submit', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' }, 'Salvar notas'));
 
     janela = ui.janela.abrir({
@@ -125,7 +186,7 @@
   /* ---------- página ---------- */
   BFCO.views.professor.avaliacoes = {
     titulo: function () { return 'Avaliações e notas'; },
-    tabelas: ['avaliacoes', 'notas'],
+    tabelas: ['avaliacoes', 'notas'],   // adaptacoes fica de fora de propósito: a página não mostra nada sobre adaptação
     render: function (ctx) {
       var local = ctx.local;
       local.filtro = local.filtro || 'todas';
@@ -153,7 +214,7 @@
           } },
           { chave: 'situacao', rotulo: 'Situação', valor: function (a) { return estadoDe(a); }, render: seloEstado },
           { chave: 'acoes', rotulo: 'Ações', sr: true, classeTd: 'td-acoes', render: function (a) {
-            if (!a.aplicada) { return h('span', { class: 'td-sec small' }, 'Aplicação em ' + D.fmtCurta(a.data)); }
+            if (!a.aplicada) { return h('button', { type: 'button', class: 'btn-secondary btn-sm', id: 'ava-prep-' + a.id, 'aria-haspopup': 'dialog', 'aria-label': 'Preparar ' + a.titulo + ', aplicação em ' + D.fmtCurta(a.data), onclick: function (ev) { abrirPreparo(ev.currentTarget, a.id); } }, ui.icone('edit_calendar'), 'Preparar'); }
             return h('button', { type: 'button', class: 'btn-secondary btn-sm', id: 'ava-notas-' + a.id, 'aria-haspopup': 'dialog', 'aria-label': (a.lancadas ? 'Editar notas de ' : 'Lançar notas de ') + a.titulo, onclick: function (ev) { abrirNotas(ev.currentTarget, a.id); } }, ui.icone(a.lancadas ? 'edit' : 'grading'), a.lancadas ? 'Editar notas' : 'Lançar notas');
           } }
         ]
@@ -172,4 +233,5 @@
     }
   };
   BFCO.views.professor.salvarNotas = salvarNotas;
+  BFCO.views.professor.salvarAdaptacoes = salvarAdaptacoes;
 })(window.BFCO);

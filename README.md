@@ -12,7 +12,7 @@ Tudo o que a página precisa está no repositório: fontes e ícones em `assets/
 
 ## O que tem dentro
 
-- **Apresentação em 13 passos** (`#/apresentacao/1`, a tela inicial). Setas ou PageUp/PageDown trocam de passo; Home e End vão às pontas. Os passos de perfil mostram a tela real em miniatura e o botão **Ver na demonstração**.
+- **Apresentação em 14 passos** (`#/apresentacao/1`, a tela inicial). Setas ou PageUp/PageDown trocam de passo; Home e End vão às pontas. Os passos de perfil mostram a tela real em miniatura e o botão **Ver na demonstração**.
 - **Demonstração dos cinco perfis** (`#/demo`): Secretaria, Gestão escolar, Professor, Família e Estudante, mais a BF&CO. Academy em área separada. São 71 telas: as 70 do inventário (`documentacao/PLANO.md` §3) e a Supervisão de conversas da coordenação.
 - **Faixa de demonstração** no topo: troca de perfil, de persona do Estudante (Estudante 01, 5º ano; Estudante EM 01, 2ª série do ensino médio), de unidade na Gestão e de marca (BF&CO. Class ou a rede fictícia do white label), **Voltar à apresentação** e **Reiniciar demonstração**.
 - **Dados fictícios em memória**: uma rede com 8 escolas e 3.420 estudantes. A E. M. Horizonte tem lista nominal completa (428 estudantes); a E. M. Mirante tem uma amostra nominal (1 das 28 turmas, com 31 estudantes); as outras seis têm só indicadores agregados. Recarregar a página ou usar Reiniciar volta tudo ao estado inicial.
@@ -71,7 +71,7 @@ js/db/                     esquema, seeds (seed-mirante.js por último), consult
 js/ui/                     componentes (janela, modal, toast, popover, tabela, filtros, gráficos…)
 js/shell/                  menus por perfil, faixa de demonstração, sino, desktop, mobile, aparelho
 js/views/<perfil>/         uma view por tela
-js/apresentacao/           os 13 passos
+js/apresentacao/           os 14 passos
 ferramentas/conferir.sh    greps de conformidade
 documentacao/              contexto do produto, design system, plano de execução, modelo de dados
 ```

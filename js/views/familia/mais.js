@@ -7,6 +7,8 @@
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, q = BFCO.q, P = BFCO.views.comum.partes, nav = BFCO.shell.nav, db = BFCO.db;
   var INFO = {
     boletim: { familia: 'c-pedag', sub: 'Notas publicadas e presença por bimestre' },
+    planoApoio: { familia: 'c-aluno', sub: 'Metas combinadas com a escola e como está indo' },
+    diario: { familia: 'c-com', sub: 'Recados curtos entre a casa e a escola' },
     merenda: { familia: 'c-oper', sub: 'Cardápio do dia e da semana' },
     documentos: { familia: 'c-equipe', sub: 'Declarações e justificativas de ausência' },
     autorizacoes: { familia: 'c-com', sub: 'Passeios, eventos e confirmações' },
@@ -20,7 +22,7 @@
   BFCO.views.familia.mais = {
     titulo: function () { return 'Mais'; },
     descricao: 'Lista das demais áreas da Família. Boletim, merenda, documentos e justificativas, autorizações, galeria, transporte, Academy (se o vínculo autorizar) e configurações.',
-    tabelas: ['vinculos'],
+    tabelas: ['vinculos', 'peis'],
     render: function (ctx) {
       var ud = q.usuarioDemoAtual(), respId = ud ? ud.ref_id : 'resp-001', estId = ctx.store.get('estudanteFamiliaId'), est = q.estudante(estId);
       var vinculo = db.um('vinculos', { responsavel_id: respId, estudante_id: estId });

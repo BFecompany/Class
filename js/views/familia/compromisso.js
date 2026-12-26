@@ -2,7 +2,9 @@
    PLANO §3.6): entrega de atividade (ids "atv:…"), reunião ("reu:…") ou evento ("evt-…"). Para a atividade: componente,
    professor(a), tipo, prazo, instruções, anexo fictício, situação da entrega do estudante e devolutiva. Abrir o detalhe
    marca a notificação "Nova" como lida. "Falar com o professor" leva à conversa institucional já existente (canal com
-   registro), nunca a um chat livre. Só leitura. */
+   registro), nunca a um chat livre. Só leitura.
+   E11b: a família do estudante que recebeu versão adaptada vê essa versão (passo a passo, pictogramas, "Ouvir") antes
+   da instrução da turma. As outras famílias veem a tela de sempre. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, D = BFCO.datas, q = BFCO.q, P = BFCO.views.comum.partes, db = BFCO.db;
@@ -30,7 +32,7 @@
       return r.evento.titulo;
     },
     descricao: 'Detalhe do compromisso: para uma atividade, o componente, o professor, o prazo, as instruções e a situação da entrega do estudante.',
-    tabelas: ['atividades', 'entregas', 'eventos', 'reunioes'],
+    tabelas: ['atividades', 'entregas', 'eventos', 'reunioes', 'adaptacoes'],
     render: function (ctx) {
       var respId = responsavelAtual(), estId = ctx.store.get('estudanteFamiliaId'), est = q.estudante(estId);
       var r = resolver(ctx.params.id);
@@ -42,6 +44,7 @@
         P.lerNotificacao('responsavel', respId, 'atividades', a.id);
         var ent = db.um('entregas', { atividade_id: a.id, estudante_id: estId });
         var sit = ent ? ent.situacao : 'pendente';
+        var adaptada = q.adaptacaoPara('atividades', a.id, estId);
         var conversa = db.um('conversas', function (c) { return c.canal === 'professor' && c.responsavel_id === respId && c.profissional_id === a.profissional_id && c.estudante_id === estId && c.situacao !== 'encerrada'; });
         return h('div', { class: 'det' },
           h('div', { class: 'det-topo' }, ui.cti('assignment', 'c-pedag', { tam: 'big' }),
@@ -53,7 +56,8 @@
             ['Publicada em', a.publicada_em ? D.fmtDataHora(a.publicada_em) : ''],
             ['Anexo', a.anexo_ficticio ? P.anexo(a.anexo_ficticio) : null]
           ]),
-          h('div', { class: 'det-leitura' }, h('span', { class: 'legenda' }, 'Instruções'), BFCO.a11y.leitura({ titulo: a.titulo, completo: a.descricao || 'Sem instruções registradas.', simples: a.texto_simples, chave: 'atv-' + a.id, classe: 'det-texto' })),
+          adaptada ? BFCO.views.comum.inclusao.versaoAdaptada(adaptada, { para: 'familia', nome: est.nome, titulo: a.titulo, chave: 'adapt-' + adaptada.id }) : null,
+          h('div', { class: 'det-leitura' }, h('span', { class: 'legenda' }, adaptada ? 'Instrução da turma' : 'Instruções'), BFCO.a11y.leitura({ titulo: a.titulo, completo: a.descricao || 'Sem instruções registradas.', simples: a.texto_simples, chave: 'atv-' + a.id, classe: 'det-texto' })),
           h('div', { class: 'det-entrega' },
             h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'legenda' }, 'Entrega de ' + est.nome), ui.selo('entrega', sit)),
             ent && ent.atualizada_em ? h('p', { class: 'small txt-3' }, 'Atualizada em ' + D.fmtDataHora(ent.atualizada_em)) : null,

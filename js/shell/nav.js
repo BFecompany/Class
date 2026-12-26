@@ -6,6 +6,12 @@
 (function (BFCO) {
   'use strict';
 
+  // Família do estudante selecionado, com vínculo autorizado e plano de apoio registrado (E11b; CTX §22.3)
+  function familiaComPlano() {
+    var st = BFCO.store, q = BFCO.q, est = st.get('estudanteFamiliaId');
+    return !!est && q.vinculoAutorizado(st.get('personaFamilia'), est) && q.temPlanoDeApoio(est) && !!BFCO.db.um('peis', { estudante_id: est });
+  }
+
   var PERFIS = {
     secretaria: { layout: 'desktop', inicial: '#/secretaria', itens: [
       { chave: 'inicio', rotulo: 'Visão geral', rota: '#/secretaria', icone: 'account_balance' },
@@ -15,6 +21,7 @@
       { chave: 'equipe', rotulo: 'Equipe', rota: '#/secretaria/equipe', icone: 'badge' },
       { chave: 'planos', rotulo: 'Planos de ação', rota: '#/secretaria/planos', icone: 'flag' },
       { chave: 'servicos', rotulo: 'Serviços', rota: '#/secretaria/servicos', icone: 'support_agent' },
+      { chave: 'inclusao', rotulo: 'Educação inclusiva', rota: '#/secretaria/inclusao', icone: 'diversity_3', rail: 'Inclusão' },
       { chave: 'academy', rotulo: 'Academy na rede', rota: '#/secretaria/academy', icone: 'auto_stories' },
       { chave: 'comunicados', rotulo: 'Comunicados', rota: '#/secretaria/comunicados', icone: 'campaign' },
       { chave: 'relatorios', rotulo: 'Relatórios', rota: '#/secretaria/relatorios', icone: 'description' },
@@ -26,6 +33,7 @@
       { chave: 'turmas', rotulo: 'Turmas', rota: '#/gestao/turmas', icone: 'class' },
       { chave: 'equipe', rotulo: 'Equipe', rota: '#/gestao/equipe', icone: 'badge' },
       { chave: 'pedagogico', rotulo: 'Pedagógico', rota: '#/gestao/pedagogico', icone: 'menu_book' },
+      { chave: 'inclusao', rotulo: 'Inclusão', rota: '#/gestao/inclusao', icone: 'diversity_3' },
       { chave: 'agenda', rotulo: 'Agenda', rota: '#/gestao/agenda', icone: 'event' },
       { chave: 'comunicacao', rotulo: 'Comunicação', rota: '#/gestao/comunicacao', icone: 'campaign' },
       { chave: 'documentos', rotulo: 'Documentos', rota: '#/gestao/documentos', icone: 'description' },
@@ -43,6 +51,7 @@
       { chave: 'atividades', rotulo: 'Atividades', rota: '#/professor/atividades', icone: 'assignment' },
       { chave: 'avaliacoes', rotulo: 'Avaliações', rota: '#/professor/avaliacoes', icone: 'grading' },
       { chave: 'materiais', rotulo: 'Materiais', rota: '#/professor/materiais', icone: 'folder_open' },
+      { chave: 'apoios', rotulo: 'Apoios da turma', rota: '#/professor/apoios', icone: 'diversity_3', rail: 'Apoios' },
       { chave: 'agenda', rotulo: 'Agenda', rota: '#/professor/agenda', icone: 'event' },
       { chave: 'mensagens', rotulo: 'Mensagens', rota: '#/professor/mensagens', icone: 'chat' }
     ] },
@@ -52,6 +61,9 @@
       { chave: 'mensagens', rotulo: 'Mensagens', rota: '#/familia/mensagens', icone: 'chat', aba: 'mensagens' },
       { chave: 'mais', rotulo: 'Mais', rota: '#/familia/mais', icone: 'more_horiz', aba: 'mais' },
       { chave: 'boletim', rotulo: 'Boletim e frequência', rota: '#/familia/boletim', icone: 'grading' },
+      // E11b: só aparecem quando o estudante selecionado tem plano de apoio (PEI); para as outras famílias, o menu é o de sempre
+      { chave: 'planoApoio', rotulo: 'Plano de apoio', rota: '#/familia/plano-de-apoio', icone: 'diversity_3', rail: 'Plano', visivel: familiaComPlano },
+      { chave: 'diario', rotulo: 'Diário casa–escola', rota: '#/familia/diario', icone: 'edit_note', rail: 'Diário', visivel: familiaComPlano },
       { chave: 'merenda', rotulo: 'Merenda', rota: '#/familia/merenda', icone: 'restaurant' },
       { chave: 'documentos', rotulo: 'Documentos e justificativas', rota: '#/familia/documentos', icone: 'description' },
       { chave: 'autorizacoes', rotulo: 'Autorizações', rota: '#/familia/autorizacoes', icone: 'verified_user' },
@@ -116,6 +128,7 @@
     r('/secretaria/equipe', 'secretaria', 'equipe', 'Equipe da rede', 'equipe', 'E9a'),
     r('/secretaria/planos', 'secretaria', 'planos', 'Planos de ação', 'planos', 'E9a'),
     r('/secretaria/servicos', 'secretaria', 'servicos', 'Serviços da rede', 'servicos', 'E9a'),
+    r('/secretaria/inclusao', 'secretaria', 'inclusao', 'Educação inclusiva', 'inclusao', 'E11b'),
     r('/secretaria/academy', 'secretaria', 'academy', 'Academy na rede', 'academy', 'E9a'),
     r('/secretaria/comunicados', 'secretaria', 'comunicados', 'Comunicados', 'comunicados', 'E9a'),
     r('/secretaria/relatorios', 'secretaria', 'relatorios', 'Relatórios', 'relatorios', 'E9a'),
@@ -139,6 +152,8 @@
     r('/gestao/operacoes', 'gestao', 'operacoes', 'Outros módulos', 'operacoes', 'E9a'),
     r('/gestao/galeria', 'gestao', 'galeria', 'Galeria autorizada', 'galeria', 'E9a'),
     r('/gestao/configuracoes', 'gestao', 'configuracoes', 'Configurações da unidade', 'configuracoes', 'E9a'),
+    r('/gestao/inclusao', 'gestao', 'inclusao', 'Inclusão', 'inclusao', 'E11b'),
+    r('/gestao/inclusao/pei/:id', 'gestao', 'pei', 'Plano de apoio (PEI)', 'inclusao', 'E11b', { janela: true, pai: '/gestao/inclusao', largura: 880, icone: 'diversity_3', familia: 'c-aluno' }),
 
     /* Professor (PLANO §3.5) */
     r('/professor', 'professor', 'meuDia', 'Meu dia', 'inicio', 'E3'),
@@ -150,6 +165,7 @@
     r('/professor/mensagens', 'professor', 'mensagens', 'Mensagens', 'mensagens', 'E3'),
     r('/professor/avaliacoes', 'professor', 'avaliacoes', 'Avaliações e notas', 'avaliacoes', 'E9b'),
     r('/professor/materiais', 'professor', 'materiais', 'Materiais de apoio', 'materiais', 'E9b'),
+    r('/professor/apoios', 'professor', 'apoios', 'Apoios da turma', 'apoios', 'E11b'),
 
     /* Família (PLANO §3.6) */
     r('/familia', 'familia', 'inicio', 'Início', 'inicio', 'E3'),
@@ -168,6 +184,8 @@
     r('/familia/autorizacoes', 'familia', 'autorizacoes', 'Autorizações', 'autorizacoes', 'E9b'),
     r('/familia/galeria', 'familia', 'galeria', 'Galeria', 'galeria', 'E9b'),
     r('/familia/configuracoes', 'familia', 'configuracoes', 'Configurações', 'configuracoes', 'E9b'),
+    r('/familia/plano-de-apoio', 'familia', 'planoApoio', 'Plano de apoio', 'planoApoio', 'E11b'),
+    r('/familia/diario', 'familia', 'diario', 'Diário casa–escola', 'diario', 'E11b'),
     r('/familia/acessibilidade', 'familia', 'acessibilidade', 'Acessibilidade', 'acessibilidade', 'E11a', { janela: true, pai: '/familia/mais', largura: 560, icone: 'accessibility_new', familia: 'c-aluno' }),
 
     /* Estudante (PLANO §3.7) */
@@ -199,7 +217,7 @@
 
   // Menu da Academy conforme quem está vendo: Estudante (cursos) ou Família (só acompanhamento)
   function chaveMenu(perfil) { return perfil === 'academy' && BFCO.store && BFCO.store.get('perfil') === 'familia' ? 'academyFamilia' : perfil; }
-  function itens(perfil) { perfil = chaveMenu(perfil); return PERFIS[perfil] ? PERFIS[perfil].itens.slice() : []; }
+  function itens(perfil) { perfil = chaveMenu(perfil); return PERFIS[perfil] ? PERFIS[perfil].itens.filter(function (it) { return !it.visivel || it.visivel(); }) : []; }
   function abas(perfil) { return itens(perfil).filter(function (i) { return !!i.aba; }); }
   function demais(perfil) { return itens(perfil).filter(function (i) { return !i.aba; }); }
   function rotaInicial(perfil) { perfil = chaveMenu(perfil); return PERFIS[perfil] ? PERFIS[perfil].inicial : '#/demo'; }

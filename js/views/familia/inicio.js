@@ -74,6 +74,11 @@
         { href: '#/familia/mensagens', icone: 'chat', familia: 'c-com', rotulo: 'Mensagens' },
         { href: '#/familia/documentos', icone: 'description', familia: 'c-equipe', rotulo: 'Documentos' }
       ];
+      // E11b: só a família do estudante com plano de apoio ganha estes dois atalhos
+      if (q.temPlanoDeApoio(estId) && db.um('peis', { estudante_id: estId })) {
+        atalhos.unshift({ href: '#/familia/diario', icone: 'edit_note', familia: 'c-com', rotulo: 'Diário casa–escola' });
+        atalhos.unshift({ href: '#/familia/plano-de-apoio', icone: 'diversity_3', familia: 'c-aluno', rotulo: 'Plano de apoio' });
+      }
       if (vinculo && vinculo.pode_ver_academy) { atalhos.push({ href: '#/familia/academy', icone: 'auto_stories', familia: 'c-pedag', rotulo: 'Academy', sub: T.avisos.formacao }); }
 
       return h('section', { class: 'view view-fam-inicio' },

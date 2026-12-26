@@ -74,7 +74,7 @@
       comunicados: {
         'com-001': 'Sexta-feira, 18/09, das 9h às 11h30, tem mostra de projetos na escola. As famílias estão convidadas. Confirme sua presença pelo aplicativo até quarta-feira.',
         'com-002': 'O cardápio de 14 a 16/09 já está no aplicativo, em Merenda. Os outros dias serão publicados depois.',
-        'com-003': 'Segunda-feira, 14/09, a aula da manhã começa às 9h. Antes disso, os professores estarão em reunião.',
+        'com-003': 'Segunda-feira, 14/09, a aula da manhã começa às 7h, como sempre. A secretaria da escola atende a partir das 9h.',
         'com-004': 'Dia 12/10 é feriado. Não tem aula em nenhuma escola da rede.',
         'com-007': 'De 28/09 a 02/10 é a Semana da leitura. Escolha um livro na biblioteca até sexta-feira.',
         'com-008': 'Confira seus dados de contato na secretaria da escola até 30/09.'

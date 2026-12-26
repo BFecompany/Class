@@ -35,6 +35,8 @@
     if (perfilAtual() !== 'gestao') { irParaPerfil('gestao'); }
   }
   function trocarMarca(marca) { BFCO.store.set('marca', marca); }
+  // Total de passos: vem do motor da apresentação (PASSOS.length), lido na hora de desenhar; nunca um número fixo
+  function totalPassos() { return (BFCO.apresentacao && BFCO.apresentacao.TOTAL) || 14; }
   function irApresentacao() { BFCO.router.ir('#/apresentacao/' + (BFCO.store.get('passoApresentacao') || 1)); }
   function reiniciar(ev) {
     var abridor = ev && ev.currentTarget && ev.currentTarget.focus ? ev.currentTarget : null;
@@ -80,7 +82,7 @@
     }));
   }
   function itensCompacto() {
-    return itensPerfil().concat([{ sep: true }, { rotulo: 'Voltar à apresentação', descricao: 'passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13', icone: 'slideshow', aoClicar: irApresentacao }], itensMarca().slice(1), [{ sep: true }, { rotulo: 'Reiniciar demonstração', icone: 'restart_alt', perigo: true, aoClicar: reiniciar }]);
+    return itensPerfil().concat([{ sep: true }, { rotulo: 'Voltar à apresentação', descricao: 'passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de ' + totalPassos(), icone: 'slideshow', aoClicar: irApresentacao }], itensMarca().slice(1), [{ sep: true }, { rotulo: 'Reiniciar demonstração', icone: 'restart_alt', perigo: true, aoClicar: reiniciar }]);
   }
   function abrirMenu(btn, itens, titulo, alinhar) {
     BFCO.ui.popover.abrir(btn, { itens: itens, rotulo: titulo, alinhar: alinhar || 'esquerda' });
@@ -110,7 +112,7 @@
         h('span', { class: 'pill nv sm demo-selo-curto' }, h('span', { class: 'mat', 'aria-hidden': 'true' }, 'science'), T.avisos.demoCurto)),
       h('div', { class: 'demo-bar-acoes' },
         botao('demo-perfil', perfilAtual() ? T.perfis[perfilAtual()].icone : 'group', 'Perfil: ' + rotuloPerfil() + (persona ? ' (' + persona + ')' : ''), function (ev) { abrirMenu(ev.currentTarget, itensPerfil(), 'Perfil da demonstração'); }, { menu: true, curto: rotuloPerfil() }),
-        botao('demo-apresentacao', 'slideshow', 'Voltar à apresentação', irApresentacao, { curto: 'Apresentação', ariaLabel: 'Voltar à apresentação, passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de 13' }),
+        botao('demo-apresentacao', 'slideshow', 'Voltar à apresentação', irApresentacao, { curto: 'Apresentação', ariaLabel: 'Voltar à apresentação, passo ' + (BFCO.store.get('passoApresentacao') || 1) + ' de ' + totalPassos() }),
         botao('demo-marca', 'palette', 'Marca: ' + rotuloMarca(), function (ev) { abrirMenu(ev.currentTarget, itensMarca(), 'Marca'); }, { menu: true, curto: 'Marca' }),
         botao('demo-reiniciar', 'restart_alt', 'Reiniciar demonstração', reiniciar, { curto: 'Reiniciar' })),
       h('div', { class: 'demo-bar-compacto' },

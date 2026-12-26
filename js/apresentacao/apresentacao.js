@@ -1,7 +1,7 @@
-/* js/apresentacao/apresentacao.js — casca e motor da apresentação em 13 passos (PLANO §1.14, §3.2 C1, §6 E8; CTX §16).
+/* js/apresentacao/apresentacao.js — casca e motor da apresentação em 14 passos (PLANO §1.14, §3.2 C1, §6 E8; CTX §16).
    Rota #/apresentacao/:n (shell 'apresentacao' em nav.js; layout.js entrega a montagem a BFCO.apresentacao.montar).
-   - Casca própria: topo (marca, selo "Demonstração · dados fictícios", n / 13, tela cheia), palco e rodapé com
-     Anterior / Próximo e os 13 passos numerados. Sem a faixa de demonstração (html.ap-ativa).
+   - Casca própria: topo (marca, selo "Demonstração · dados fictícios", n / total, tela cheia), palco e rodapé com
+     Anterior / Próximo e os passos numerados (o total vem de PASSOS.length). Sem a faixa de demonstração (html.ap-ativa).
    - Teclado: ← / PageUp e → / PageDown trocam de passo, Home e End vão às pontas, F alterna a tela cheia.
      Ignorado com modificador, dentro de campo, com camada aberta ou quando o componente focado já tratou a tecla.
    - Prévias: a view REAL da rota (mesma função render, mesmos componentes, mesmo BFCO.db), montada dentro de uma
@@ -59,6 +59,8 @@
     var def = r.def, qy = r.query, sim = { perfil: def.perfil || null };
     if (qy.turma) { sim.turmaId = qy.turma; }
     if (qy.escola) { sim.escolaId = qy.escola; }
+    // E11b: a prévia pode pedir o Responsável 02 (?responsavel=resp-002&estudante=est-002), como a rota real faz
+    if (qy.responsavel && def.perfil === 'familia' && BFCO.db.um('usuarios_demo', { perfil: 'familia', ref_id: qy.responsavel })) { sim.personaFamilia = qy.responsavel; }
     if (qy.estudante && def.perfil === 'familia') { sim.estudanteFamiliaId = qy.estudante; }
     if (qy.estudante && def.perfil === 'estudante') { sim.personaEstudante = qy.estudante; }
     return BFCO.store.simular(sim, function () {

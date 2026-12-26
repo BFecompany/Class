@@ -61,6 +61,14 @@
     if (n.ref_tabela === 'autorizacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'gestao') { return '#/gestao/documentos?aba=autorizacoes'; } if (perfil === 'familia') { return '#/familia/autorizacoes'; } }
     if (n.ref_tabela === 'avaliacoes' && db.get(n.ref_tabela, id)) { if (perfil === 'familia') { return '#/familia/boletim'; } if (perfil === 'estudante') { return '#/estudante/avaliacoes'; } }
     if (n.ref_tabela === 'materiais' && db.get(n.ref_tabela, id) && perfil === 'estudante') { return '#/estudante/materiais'; }
+    // E11b: plano de apoio e diário casa–escola (só família do estudante e equipe autorizada recebem esses avisos)
+    if (n.ref_tabela === 'pei_registros' && db.get(n.ref_tabela, id) && perfil === 'familia') { return '#/familia/plano-de-apoio'; }
+    if (n.ref_tabela === 'diario_casa_escola' && db.get(n.ref_tabela, id)) {
+      if (perfil === 'familia') { return '#/familia/diario'; }
+      var tDce = BFCO.q.turmaDoEstudante(db.get(n.ref_tabela, id).estudante_id);
+      if (perfil === 'professor') { return '#/professor/apoios' + (tDce ? '?turma=' + tDce.id : ''); }
+      if (perfil === 'gestao') { return '#/gestao/inclusao'; }
+    }
     // E10: chamados, planos de ação e demais avisos de gestão abrem a tela que resolve; reunião e evento abrem a agenda
     if (n.ref_tabela === 'chamados' && db.get(n.ref_tabela, id) && perfil === 'gestao') { return '#/gestao/manutencao?chamado=' + id; }
     if (n.ref_tabela === 'planos_acao' && db.get(n.ref_tabela, id) && perfil === 'secretaria') { return '#/secretaria/planos?plano=' + id; }

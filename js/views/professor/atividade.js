@@ -1,13 +1,15 @@
 /* js/views/professor/atividade.js — detalhe da atividade (#/professor/atividades/:id; rota-janela 720; PLANO §3.5 P4):
    componente, tipo, prazo, publicação, instruções, anexo fictício, visibilidade, passos do ciclo, andamento das entregas e a
-   lista de entregas em ordem alfabética (sem ranking) com devolutiva. Só leitura. */
+   lista de entregas em ordem alfabética (sem ranking) com devolutiva. Só leitura.
+   E11b: quem publicou vê a versão adaptada que escreveu (para quem é, adaptações e passo a passo). A lista de entregas
+   continua igual para todos: nenhuma linha marca quem recebeu outra versão. */
 (function (BFCO) {
   'use strict';
   var h = BFCO.h, ui = BFCO.ui, T = BFCO.textos, D = BFCO.datas, q = BFCO.q, P = BFCO.views.comum.partes;
 
   BFCO.views.professor.atividade = {
     titulo: function (ctx) { var a = q.atividade(ctx.params.id); return a ? a.titulo : 'Atividade'; },
-    tabelas: ['atividades', 'entregas'],
+    tabelas: ['atividades', 'entregas', 'adaptacoes'],
     render: function (ctx) {
       var a = q.atividade(ctx.params.id);
       if (!a) { return P.vazio({ icone: 'search_off', titulo: 'Atividade não encontrada', texto: 'Ela pode ter sido removida ao reiniciar a demonstração.', acao: { rotulo: 'Voltar às atividades', href: '#/professor/atividades' } }); }
@@ -41,6 +43,7 @@
           ['Anexo', a.anexo_ficticio ? P.anexo(a.anexo_ficticio) : 'Sem anexo']
         ]),
         h('div', null, h('span', { class: 'legenda' }, 'Instruções'), h('p', { class: 'det-texto' }, a.descricao || 'Sem instruções registradas.')),
+        q.adaptacoesDe('atividades', a.id).map(function (ad) { return BFCO.views.comum.inclusao.versaoAdaptada(ad, { para: 'professor', nome: ad.estudante ? ad.estudante.nome : null, titulo: a.titulo, chave: 'adapt-prof-' + ad.id }); }),
         a.situacao === 'publicada'
           ? h('div', { class: 'stack' },
             h('div', null, h('span', { class: 'legenda' }, 'Entregas recebidas'), h('div', { class: 'row', style: { marginTop: '6px' } }, ui.trilho({ total: c.total, feitas: recebidas, unidade: 'entregas recebidas', classe: 'trk-largo' }),

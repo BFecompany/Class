@@ -10,7 +10,7 @@
 
   // Referências internas da demonstração para destacar um sinal (a validar com a rede; não são metas, notas nem classificação)
   var REF = { frequencia: 92, ocupacao: 93, diariosEmDia: 88 };
-  var SINAL_TEXTO = 'Indicadores agregados não identificam estudantes nem classificam unidades. Variações de frequência, ocupação e registros são sinais para análise com a equipe da unidade, não diagnósticos nem decisões automáticas.';
+  var SINAL_TEXTO = 'Indicadores agregados não identificam estudantes nem classificam unidades. Variações de frequência, ocupação e registros são sinais para análise com a equipe da unidade, não conclusões sobre pessoas nem decisões automáticas.';
 
   function curto(e) { return e ? String(e.nome_curto || e.nome || '').replace(/^E\. M\. /, '') : ''; }
   function eyebrow(ctx, extra) { var r = q.rede(); return P.eyebrowPerfil(ctx.def, [r ? r.nome : '', extra].filter(Boolean).join(' · ')); }
