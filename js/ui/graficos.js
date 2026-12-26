@@ -23,8 +23,10 @@
       return h('li', null, h('span', { class: 'chart-sw ' + (classes ? classes[i] : 's' + passo(i, dados.length)), 'aria-hidden': 'true' }), d.rotulo + ' ', h('span', { class: 'v' }, formato(d.valor)));
     }));
   }
+  // Junta valor formatado e unidade sem repetir a unidade quando o formato já a traz (ex.: T.percentual → "94,7%")
+  function comUnidade(texto, unidade) { texto = String(texto); return unidade && texto.slice(-unidade.length) !== unidade ? texto + unidade : texto; }
   function descricao(titulo, dados, formato, unidade) {
-    return (titulo ? titulo + '. ' : '') + dados.map(function (d) { return d.rotulo + ': ' + formato(d.valor) + (unidade || ''); }).join('; ') + '.';
+    return (titulo ? titulo + '. ' : '') + dados.map(function (d) { return d.rotulo + ': ' + comUnidade(formato(d.valor), unidade); }).join('; ') + '.';
   }
 
   /* Barras horizontais: rótulo em HTML, barra em SVG, valor em mono. Ordem = a passada (alfabética quando são unidades: sem ranking). */
@@ -75,7 +77,7 @@
     var el = h('div', { class: 'chart chart-colunas' + (opts.classe ? ' ' + opts.classe : '') },
       opts.titulo ? h('span', { class: 'chart-titulo' }, opts.titulo) : null,
       svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.rotulo || descricao(opts.titulo, dados, formato, opts.unidade), focusable: 'false' }, filhos),
-      opts.semLegenda ? null : h('span', { class: 'chart-nota' }, dados.map(function (d) { return d.rotulo + ' ' + formato(d.valor) + (opts.unidade || ''); }).join(' · ')),
+      opts.semLegenda ? null : h('span', { class: 'chart-nota' }, dados.map(function (d) { return d.rotulo + ' ' + comUnidade(formato(d.valor), opts.unidade); }).join(' · ')),
       opts.nota ? h('span', { class: 'chart-nota' }, opts.nota) : null);
     return el;
   }
@@ -106,7 +108,7 @@
     var el = h('div', { class: 'chart chart-linha' + (opts.classe ? ' ' + opts.classe : '') },
       opts.titulo ? h('span', { class: 'chart-titulo' }, opts.titulo) : null,
       svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.rotulo || descricao(opts.titulo, dados, formato, opts.unidade), focusable: 'false' }, filhos),
-      opts.semLegenda ? null : h('span', { class: 'chart-nota' }, dados.map(function (d) { return d.rotulo + ' ' + formato(d.valor) + (opts.unidade || ''); }).join(' · ')),
+      opts.semLegenda ? null : h('span', { class: 'chart-nota' }, dados.map(function (d) { return d.rotulo + ' ' + comUnidade(formato(d.valor), opts.unidade); }).join(' · ')),
       opts.nota ? h('span', { class: 'chart-nota' }, opts.nota) : null);
     return el;
   }
