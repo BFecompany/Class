@@ -272,6 +272,15 @@ Tokens novos vão no `:root` de `design-system.css`, num bloco comentado "Tokens
 | Diário casa–escola | `edit_note` | com. |
 | Acessibilidade física da escola | `accessible` | oper. |
 
+Pictogramas em uso no protótipo (E11a; fonte: `js/db/consultas.js` `ICONE_DISCIPLINA` e `js/db/seed-inclusao.js`), sempre com rótulo em texto:
+
+| Onde | Pictogramas |
+|---|---|
+| Rotina visual: componentes | Língua Portuguesa `menu_book` · Matemática `calculate` · Ciências `science` · História `history_edu` · Geografia `public` · Arte `palette` · Educação Física `sports_soccer` · Língua Inglesa `translate` · Biologia `eco` · Física `bolt` · Química `science` · outro `school` |
+| Rotina visual: outros itens | Recreio `restaurant` · Mudou `published_with_changes` · Agora `play_circle` · Depois `arrow_forward` · Já foi `check` |
+| Mudanças de rotina | troca de horário `swap_vert` · outro(a) professor(a) `co_present` · passeio `directions_walk` |
+| Cartões de comunicação (12) | Quero água `water_drop` · Quero ir ao banheiro `wc` · Preciso de pausa `pause_circle` · Estou com dor `healing` · Sim `thumb_up` · Não `thumb_down` · Preciso de ajuda `help` · Terminei `task_alt` · Não entendi `question_mark` · Quero brincar `toys` · Preciso descansar `bedtime` · Tem barulho demais `volume_off` |
+
 ---
 
 ## 2. Famílias de cor e vocabulário de ícones do Class

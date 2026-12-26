@@ -522,7 +522,7 @@ Esta é uma sequência recomendada; o apresentador deve conseguir navegar livrem
 7. **Família:** alternar para o celular, mostrar a mesma atividade, agenda, merenda, boletim e contato direto institucional.
 8. **Estudante:** consultar conteúdo escolar e transitar para o ambiente separado da Academy.
 9. **Academy:** apresentar as linhas Kids, Junior e Future, abrir um curso online, mostrar a jornada e o certificado meramente ilustrativo.
-10. **Inclusão e acessibilidade (§22):** a mesma plataforma para todos — rotina visual e atividade adaptada da Estudante 02, comunicado com Libras e linguagem simples para o Responsável 02, PEI acompanhado por escola e família, visão agregada na Secretaria. Sem diagnóstico na tela.
+10. **Inclusão e acessibilidade (§22):** a mesma plataforma para todos — rotina visual e atividade adaptada da Estudante 02, comunicado com Libras e linguagem simples para o Responsável 02, PEI acompanhado por escola e família, visão agregada na Secretaria. A plataforma registra o apoio, nunca o motivo: nenhuma informação de saúde aparece em nenhuma tela.
 11. **Indicadores e impacto:** big numbers e painel demonstrativo; benefícios que podem ser medidos depois de eventual piloto.
 12. **White label:** a plataforma se adapta à identidade de cada rede sem reconstruir todo o sistema.
 13. **Governança e implantação:** acesso por perfil, proteção de dados, validação de processos e roadmap.
